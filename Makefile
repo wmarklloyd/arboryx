@@ -28,8 +28,19 @@ proof:            ## glyph-book pages for every block -> build/proof/
 	  set -- $$r; $(PY) $(SRC)/book.py $(FONTS)/ArborMono-Regular.ttf build/proof/R-$$1.png $$1 $$2 40; \
 	  $(PY) $(SRC)/book.py $(FONTS)/ArborMono-Bold.ttf build/proof/B-$$1.png $$1 $$2 40; done
 
-check:            ## Google Fonts QA (needs fontspector: cargo install fontspector)
-	fontspector --profile googlefonts $(FONTS)/*.ttf --html build/fontspector-report.html || true
+# fontspector: `cargo install --locked fontspector`, or point FONTSPECTOR at a release binary.
+# Default: the 1.9.1 Windows binary in the sister project (arbor-mono).
+FONTSPECTOR ?= $(HOME)/arbor-mono/out/tools/extract/fontspector-1.9.1-x86_64-pc-windows-gnu/fontspector.exe
+
+# Fonts are checked from build/fontspector/arbormono/, the directory name google/fonts would use
+# (ofl/arbormono), so dirname_matches_nameid_1 passes.
+check:            ## Google Fonts QA -> build/fontspector/report-googlefonts.{html,md}
+	rm -rf build/fontspector && mkdir -p build/fontspector/arbormono
+	cp $(FONTS)/*.ttf build/fontspector/arbormono/
+	"$(FONTSPECTOR)" -p googlefonts -l warn --full-lists --succinct \
+	  --html build/fontspector/report-googlefonts.html \
+	  --ghmarkdown build/fontspector/report-googlefonts.md \
+	  build/fontspector/arbormono/*.ttf || true
 
 clean:
 	rm -rf build $(SRC)/__pycache__

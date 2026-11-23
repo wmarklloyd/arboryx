@@ -100,7 +100,7 @@ pip install -r requirements.txt          # fonttools numpy scipy scikit-image Pi
 make build        # both weights → fonts/ttf/  (~65 s each on 2 cores; uses multiprocessing)
 make specimen     # specimens/ArborMono-academic-specimen.png
 make proof        # glyph-book PNGs per block → build/proof/
-make check        # fontspector --profile googlefonts (install: cargo install fontspector)
+make check        # fontspector googlefonts profile -> build/fontspector/ (no make? `sh check.sh`)
 ```
 
 From `sources/`:
@@ -264,10 +264,56 @@ Mirror pairs must move symmetrically.
 
 ## 9. NEXT TASK — pass fontspector (googlefonts profile)
 
-Status: researched, **not implemented**. fontspector could not be run in the original environment (no
-package network), so after implementing, **run `make check` and iterate on the real report.** The
-items below are based on the googlefonts profile as documented for fontbakery/fontspector; treat
-exact strings as things to verify against the report.
+Status: **baseline measured, fixes not implemented.** `make check` runs fontspector 1.9.1 (Windows
+binary borrowed from the sister project, see §9a) and writes `build/fontspector/report-googlefonts.md`.
+Iterate on that report. The "likely" lists further down were written before fontspector could run;
+the baseline below is the real state and takes precedence.
+
+### Baseline run (2026-11-23, fonts as committed in 0f05cce)
+Summary: 39 FAIL items / 42 WARN / 175 PASS. Failing checks:
+- `googlefonts/font_copyright`: name ID 0 lacks the repo URL (`… Project Authors (https://github.com/…)`).
+- `family/vertical_metrics` + `family/win_ascent_and_descent`: usWinAscent/Descent differ between
+  Regular and Bold and are too small (need ≥ 1012 / 327; highest Ṏ U+1E4E, lowest Ģ U+0122). Set the
+  **same family-wide** win values from the max bbox of both weights.
+- `opentype/family/underline_thickness`: post.underlineThickness 61 vs 93 — use one value for both.
+- `case_mapping`: the 23 gaps in `docs/case_mapping_gaps.txt` (14 per style reported).
+- `googlefonts/glyphsets/shape_languages`: missing African Latin bases — Ɓ ɓ Ɗ ɗ Ƙ ƙ Ƴ ƴ (Hausa, Fulah),
+  Ɔ Ɛ (Twi, Fanti, Bambara), Ɲ ɲ (Bambara); Ɔ/Ɛ also fix case mapping. Auxiliary: polytonic Greek
+  (ὰ ᾶ ῖ ὦ …) — WARN only.
+Warnings worth fixing: no `meta` table (script/lang tags), no STAT table, `overlaps_bit` (set
+OVERLAP_SIMPLE), dotted circle ◌ missing, soft hyphen present (remove U+00AD as GF now prefers), U+2028/
+2029 separator glyphs missing, soft-dotted ccmp gaps, `fsselection_wws`, `numberOfHMetrics` (fontTools
+compacts hmtx only if trailing widths repeat — sort marks first or accept), a degenerate single-point
+contour in U+0299 ʙ, contour_count, jaggy/semi-vertical outline segments, vendor ID.
+Already passing: name IDs 13/14 (license), smart dropout / gasp, monospace flags, GF_Latin_Core.
+
+### 9a. Lessons from the sister project `C:\Users\Mark\arbor-mono` (Noto Serif Mono)
+The owner's other monospace serif (repo `wmarklloyd/noto-serif-mono`, v2.502) went from 21 FAIL to 1
+FAIL under the same profile. Reuse its practice:
+- **fontspector binary:** `C:\Users\Mark\arbor-mono\out\tools\extract\fontspector-1.9.1-x86_64-pc-windows-gnu\fontspector.exe`
+  (not on PATH; `make check FONTSPECTOR=…` or the Makefile default). Flags it uses:
+  `-p googlefonts -l warn --full-lists --succinct --html … --ghmarkdown …`.
+- **Check a copy in a directory named like google/fonts** (`build/fontspector/arbormono/`), so
+  `dirname_matches_nameid_1` passes.
+- **Post-build fix-up script** (its `scripts/hint.py`): set head.flags bit 3, add STAT (wght + ital
+  axes; GF requires STAT on statics), add `meta` (`dlng`/`slng`), set OVERLAP flags, rewrite WOFF2 from
+  the final TTFs. Here this belongs at the end of `buildx.py`.
+- **Hinting:** ttfautohint (via `ttfautohint-py`) with per-style control files; it built a FreeType QA
+  harness (`scripts/qa/`: pedantic bytecode, clipping at win metrics, alignment). Roadmap item 4.
+- **Repo layout GF expects:** `AUTHORS.txt`, `CONTRIBUTORS.txt`, `OFL.txt` (copyright line = name ID 0),
+  `documentation/DESCRIPTION.en_us.html`, `CHANGELOG.md`, `ONBOARDING.md` checklist, GitHub Actions
+  build + fontspector on push, tagged releases with a fixed-name ZIP.
+- **Sources:** it ships UFO sources + `sources/config.yaml` for `gftools builder`, and a
+  `verify_sources.py` round-trip check — the model for option (b) in the strategic questions below.
+- **Its remaining WARNs are accepted ones:** `numberOfHMetrics`, alt_caron "decomposed-outline",
+  outline_colinear/jaggy/semi_vertical, contour_count, vendor ID, unreachable_subsetting, file_size.
+- **Mark positioning lessons:** anchors on every letter that can take marks (including ◌ with a
+  `center`/top anchor); compare precomposed letters with base + combining mark ink (`inkcmp.py`) and
+  fit anchor corrections; give the ogonek its own anchor; soft-dotted letters lose their dot under
+  every above-mark even with a below-mark in between. shaperglot also FAILed there on `m̀` (Yoruba)
+  when m had no top anchor.
+- **Process:** one-off fix scripts kept in `scripts/history/<version>/` with a README, backups of
+  sources before each pass, changelog entry with FAIL/WARN counts before and after.
 
 ### Already compliant (verify)
 - GF_Latin_Core fully covered (`docs/gf_latin_core.txt`).
