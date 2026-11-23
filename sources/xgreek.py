@@ -1,0 +1,428 @@
+"""Greek alphabet (monotonic), math variants. Lowercase Greek follows the unserifed academic
+tradition (Porson/Didot), drawn with the same pen and weights as the Latin."""
+import math
+import numpy as np
+
+import glyphs as G
+import xcore as X
+import xcompose
+from xcore import reg, field, shift, mirror_x, mirror_y, rot180, scale, resample, bbox
+from engine import (rect, circle, ellipse, halfplane, poly, line, U, I, D, SU, Pen, stroke, empty,
+                    keep_right, keep_left, keep_above, keep_below)
+from glyphs import (foot, bracket, stem_with_flag, ring, dbowl, diag, dgw, c_stroke, hook_with_ball,
+                    n_arch, ustem, userifs, beak, HS, vee)
+
+F = lambda ch, p: field(ord(ch), p)
+
+# capitals shared with Latin
+for _g, _l in zip('ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ', 'ABEZHIKMNOPTYX'):
+    reg(ord(_g))((lambda l: (lambda p: F(l, p)))(_l))
+reg(0x03BF)(lambda p: F('o', p))          # omicron
+reg(0x03BA)(lambda p: field(0x0138, p))   # kappa = kra form
+reg(0x2126)(lambda p: field(0x03A9, p))   # ohm sign
+reg(0x2206)(lambda p: field(0x0394, p))   # increment
+reg(0x212A)(lambda p: F('K', p))          # kelvin
+reg(0x212B)(lambda p: xcompose.get(0x00C5, p))  # angstrom
+
+
+def _pen(p, k=1.0):
+    return Pen(p.S * k, p.C, angle=10, power=1.5)
+
+
+# ------------------------------------------------------------------ capitals
+@reg(0x0393)
+def g_Gamma(p):
+    S = p.SC
+    sl, sr = 110, 110 + S
+    f = U(ustem(p, sl, sr), rect(sl, p.cap - p.Hb, 510, p.cap), beak(p, 510, p.cap, 180, 'down', 'right'))
+    return bracket(p, f, foot(p, sl - 56, sr, y=p.cap, top=True), foot(p, sl - 70, sr + 80))
+
+
+@reg(0x0394)
+def g_Delta(p):
+    flat = 26
+    L = HS.by_left((300 - flat / 2, p.cap + 8), (56, 0), p.HC * 1.2)
+    # thin left side: its LEFT edge is outer; thick right side
+    left = I(diag(300 - 12, p.cap + 8, 64, 0, p.HC * 1.25), keep_below(p.cap + 8))
+    right = I(diag(300 + 12, p.cap + 8, 540, 0, p.SC * 0.96), keep_below(p.cap + 8))
+    base = rect(44, 0, 556, p.Hb + 10)
+    f = U(left, right, base)
+    return I(f, keep_above(0), keep_right(40), keep_left(560))
+
+
+@reg(0x0398)
+def g_Theta(p):
+    o = F('O', p)
+    b = rect(190, 330, 410, 330 + p.Hb + 4)
+    t = rect(190 - 4, 290, 190 + p.T * 0.8, 410)
+    t2 = rect(410 - p.T * 0.8, 290, 414, 410)
+    return U(o, b, t, t2)
+
+
+@reg(0x039B)
+def g_Lambda(p):
+    apex_x = 300
+    left = diag(88, 0, apex_x - 16, p.cap, dgw(70, 0, 300, p.cap, p.HC * 1.2), ylo=0, yhi=p.cap)
+    right = diag(apex_x - 30, p.cap, 512, 0, dgw(300, p.cap, 512, 0, p.SC * 1.08), ylo=0, yhi=p.cap)
+    f = I(U(left, right), keep_below(p.cap + 4))
+    return bracket(p, f, foot(p, 36, 190), foot(p, 398, 566), k=p.k * 0.7)
+
+
+@reg(0x039E)
+def g_Xi(p):
+    top = rect(90, p.cap - p.Hb, 510, p.cap)
+    bot = rect(80, 0, 520, p.Hb + 6)
+    mid = rect(170, 340, 430, 340 + p.Hb)
+    f = U(top, bot, mid, beak(p, 90, p.cap, 150, 'down', 'left'), beak(p, 510, p.cap, 150, 'down', 'right'),
+          beak(p, 80, 0, 160, 'up', 'left'), beak(p, 520, 0, 160, 'up', 'right'))
+    f = U(f, rect(170, 340 - 50, 170 + p.T * 0.8, 340 + p.Hb + 50), rect(430 - p.T * 0.8, 340 - 50, 430, 340 + p.Hb + 50))
+    return f
+
+
+@reg(0x03A0)
+def g_Pi(p):
+    S = p.SC * 0.96
+    l0, l1 = 86, 86 + S
+    r1 = 514
+    r0 = r1 - S
+    f = U(ustem(p, l0, l1), ustem(p, r0, r1), rect(l0, p.cap - p.Hb, r1, p.cap))
+    return bracket(p, f, foot(p, l0 - 48, r1 + 48, y=p.cap, top=True), foot(p, l0 - 48, l1 + 40),
+                   foot(p, r0 - 40, r1 + 48))
+
+
+@reg(0x03A3)
+def g_Sigma(p):
+    top = rect(80, p.cap - p.Hb, 500, p.cap)
+    bot = rect(70, 0, 520, p.Hb + 6)
+    d1 = diag(100, p.cap - 10, 330, 350, p.SC * 0.95, ylo=340, yhi=p.cap - 10)
+    d2 = diag(330, 350, 96, p.Hb, p.HC * 1.25, ylo=p.Hb / 2, yhi=360)
+    f = U(top, bot, d1, d2, beak(p, 500, p.cap, 170, 'down', 'right'), beak(p, 520, 0, 180, 'up', 'right'))
+    return I(f, keep_right(60))
+
+
+@reg(0x03A6)
+def g_Phi(p):
+    S = p.SC
+    st = rect(300 - S / 2, 0, 300 + S / 2, p.cap)
+    o = ring(300, 350, 250, 215, S * 0.95, p.C, rot=0)
+    f = U(st, o)
+    return bracket(p, f, foot(p, 300 - S / 2 - 90, 300 + S / 2 + 90, y=p.cap, top=True),
+                   foot(p, 300 - S / 2 - 90, 300 + S / 2 + 90))
+
+
+@reg(0x03A8)
+def g_Psi(p):
+    S = p.SC
+    st = rect(300 - S / 2, 0, 300 + S / 2, p.cap)
+    cup = stroke([(100, p.cap, -90), (130, 420, -70), (300, 250, 0), (470, 420, 70), (500, p.cap, 90)],
+                 p.penU, widths=[p.HC * 1.4, None, p.C, None, p.HC * 1.4])
+    f = U(st, I(cup, keep_below(p.cap)))
+    return bracket(p, f, foot(p, 300 - S / 2 - 90, 300 + S / 2 + 90, y=p.cap, top=True),
+                   foot(p, 300 - S / 2 - 100, 300 + S / 2 + 100), foot(p, 40, 160, y=p.cap, top=True),
+                   foot(p, 440, 560, y=p.cap, top=True), k=p.k * 0.7)
+
+
+@reg(0x03A9)
+def g_Omega(p):
+    S = p.SC
+    pen = p.penU
+    wt = pen.width(0) + 2
+    nodes = [(196, p.Hb + 2, 110), (80 + S / 2, 380, 90), (300, p.cap + p.o - wt / 2, 0),
+             (520 - S / 2, 380, -90), (404, p.Hb + 2, -110)]
+    arc = stroke(nodes, pen, widths=[p.HC * 1.3, S, wt, S, p.HC * 1.3])
+    f = U(arc, rect(60, 0, 250, p.Hb + 4), rect(350, 0, 540, p.Hb + 4))
+    return U(f, beak(p, 60, 0, 90, 'up', 'left'), beak(p, 540, 0, 90, 'up', 'right'))
+
+
+# ------------------------------------------------------------------ lowercase
+@reg(0x03B1)
+def g_alpha(p):
+    S = p.S
+    o = ring(250, p.xh / 2, 182, p.xh / 2 + p.o, S * p.rnd, p.C)
+    st = stroke([(452, p.xh + 6, -96), (440, 220, -88), (468, 40, -60), (540, 6, -8)], _pen(p),
+                widths=[S * 0.9, S * 0.95, S * 0.85, p.C])
+    return U(o, I(st, keep_below(p.xh + 6)))
+
+
+@reg(0x03B2)
+def g_beta(p):
+    S = p.S
+    sl = 108
+    up = ring(272, 560, 164, 190 + p.o, S, p.C, rot=0)
+    lo = ring(296, 200, 196, 200 + p.o, S * p.rnd, p.C, rot=0)
+    lo = D(lo, I(rect(100, 300, 300, 420), keep_left(250)))
+    st = rect(sl, p.desc, sl + S, 560)
+    return U(up, lo, st)
+
+
+@reg(0x03B3)
+def g_gamma(p):
+    S = p.S
+    pen = _pen(p)
+    left = stroke([(96, p.xh, -62), (200, 300, -64), (300, 40, -80), (306, -90, -90)], pen,
+                  widths=[S * 0.9, S * 0.8, p.C * 1.3, S * 0.6])
+    right = diag(498, p.xh, 316, -40, p.HC * 1.15, ylo=-40, yhi=p.xh)
+    loop = ring(300, -150, 64, 92, p.C * 1.4, p.C * 1.1, rot=0)
+    return U(I(left, keep_below(p.xh)), right, I(loop, keep_below(-40)))
+
+
+@reg(0x03B4)
+def g_delta(p):
+    S = p.S
+    o = ring(300, 240, 204, 240 + p.o, S * p.rnd, p.C)
+    hook = stroke([(196, 440, 124), (170, 580, 80), (300, p.asc + p.o - p.C / 2 - 4, 0), (452, 670, -40)],
+                  _pen(p), widths=[S * 0.75, S * 0.85, p.C + 4, p.C])
+    hook = SU(hook, circle(440, 660, p.ball * 0.9), p.k)
+    return U(o, I(hook, keep_above(400)))
+
+
+@reg(0x03B5)
+def g_epsilon(p):
+    S = p.S
+    pen = _pen(p)
+    wt = pen.width(0) + 2
+    nodes = [(450, p.xh - 92, 104), (300, p.xh + p.o - wt / 2, 180), (160, p.xh - 120, -90),
+             (290, 272, -10), (370, 270, 0)]
+    up = stroke(nodes, pen, widths=[p.C, wt, S * 0.85, p.C * 1.1, p.C])
+    lo = stroke([(300, 272, 190), (118 + S / 2, 140, -90), (300, -p.o + wt / 2, 0), (470, 88, 44)], pen,
+                widths=[p.C * 1.1, S, wt, p.C * 1.05])
+    return U(SU(up, circle(440, p.xh - 108, p.ball * 0.9), p.k), lo)
+
+
+reg(0x025B)(lambda p: field(0x03B5, p))   # latin open e
+reg(0x025C)(lambda p: mirror_x(field(0x03B5, p)))
+
+
+@reg(0x03B6)
+def g_zeta(p):
+    S = p.S
+    top = rect(150, p.asc - p.Hb, 470, p.asc)
+    nodes = [(450, p.asc - 30, -132), (180, 330, -100), (210, 40, -30), (380, -20, -10), (440, -110, -110),
+             (360, -210, 200)]
+    st = stroke(nodes, _pen(p), widths=[p.HC * 1.3, S, S * 0.6, p.C, S * 0.7, p.C])
+    return U(top, st)
+
+
+@reg(0x03B7)
+def g_eta(p):
+    S = p.S
+    sl, sr = 98, 98 + S
+    rr = 492
+    rl = rr - S
+    left = stem_with_flag(p, sl, sr, 0, p.xh + 4, 54)
+    right = rect(rl, p.desc, rr, p.xh - 210)
+    arch = n_arch(p, sl, sr, rl, rr)
+    return U(left, arch, right)
+
+
+@reg(0x03B8)
+def g_theta(p):
+    S = p.S
+    r = ring(300, p.asc / 2, 196, p.asc / 2 + p.o, S * p.rnd, p.C, rot=0)
+    return U(r, rect(130, p.asc / 2 - p.Hb / 2, 470, p.asc / 2 + p.Hb / 2))
+
+
+@reg(0x03B9)
+def g_iota(p):
+    S = p.S
+    sl = 250
+    st = rect(sl, 160, sl + S, p.xh)
+    tail = stroke([(sl + S / 2, 170, -90), (sl + S / 2 + 120, p.C / 2 - p.o + 4, 0), (470, 70, 52)], p.pen,
+                  widths=[S, None, p.C * 1.1])
+    return U(st, tail)
+
+
+@reg(0x03BB)
+def g_lambda(p):
+    S = p.S
+    d1 = diag(150, p.asc, 496, 0, S * 0.95, ylo=0, yhi=p.asc)
+    d2 = diag(308, 390, 96, 0, p.HC * 1.15, ylo=0, yhi=400)
+    top = stroke([(80, p.asc - 40, 30), (150, p.asc - 6, 0), (200, p.asc - 40, -60)], _pen(p),
+                 widths=[p.C, p.C * 1.2, S * 0.9])
+    return U(I(d1, keep_below(p.asc - 30)), d2, top)
+
+
+@reg(0x03BC)
+def g_mu(p):
+    u = F('u', p)
+    S = p.S
+    return U(u, rect(98 + 3 * 0 - 3, p.desc, 98 + S - 3, 220))
+
+
+@reg(0x03BD)
+def g_nu(p):
+    S = p.S
+    left = stroke([(104, p.xh, -70), (220, 240, -66), (300, -8, -74)], _pen(p), widths=[S * 0.95, S * 0.95, S * 0.7])
+    right = stroke([(300, -8, 66), (440, 300, 72), (492, p.xh, 84)], _pen(p), widths=[p.HC, p.HC * 1.1, p.HC * 1.4])
+    return I(U(left, right), keep_above(-8), keep_below(p.xh))
+
+
+@reg(0x03BE)
+def g_xi(p):
+    S = p.S
+    top = rect(160, p.asc - p.Hb, 460, p.asc)
+    up = stroke([(420, p.asc - 40, -150), (210, 600, -110), (300, 430, -10), (380, 420, 0)], _pen(p),
+                widths=[p.HC * 1.2, S * 0.85, p.C, p.C])
+    lo = stroke([(370, 420, 190), (170, 250, -100), (240, 30, -20), (400, -20, -20), (430, -110, -120),
+                 (360, -210, 200)], _pen(p), widths=[p.C, S, p.C * 1.2, p.C, S * 0.7, p.C])
+    return U(top, up, lo)
+
+
+@reg(0x03C0)
+def g_pi(p):
+    S = p.S
+    bar = stroke([(70, p.xh - 70, 60), (140, p.xh - p.Hb / 2, 10), (540, p.xh - p.Hb / 2, 0)], _pen(p),
+                 widths=[p.C, p.Hb, p.Hb])
+    l = rect(168, 0, 168 + S, p.xh - 10)
+    r = stroke([(400, p.xh - 10, -90), (400, 110, -90), (450, 6, -30), (520, 30, 40)], _pen(p),
+               widths=[S, S, S * 0.7, p.C])
+    return U(bar, l, r)
+
+
+@reg(0x03C1)
+def g_rho(p):
+    S = p.S
+    o = ring(310, p.xh / 2, 200, p.xh / 2 + p.o, S * p.rnd, p.C)
+    st = rect(110, p.desc, 110 + S, p.xh / 2)
+    return U(o, st)
+
+
+@reg(0x03C2)
+def g_finalsigma(p):
+    S = p.S
+    wt = p.pen.width(0) + 4
+    nodes = [(470, p.xh - 96, 104), (310, p.xh + p.o - wt / 2, 180), (120 + S / 2, 270, -90),
+             (300, 60, -10), (430, -40, -70), (360, -190, 220)]
+    f = stroke(nodes, p.pen, widths=[p.C, wt, S, p.C * 1.3, S * 0.7, p.C])
+    return SU(f, circle(452, p.xh - 112, p.ball), p.k)
+
+
+@reg(0x03C3)
+def g_sigma(p):
+    S = p.S
+    o = ring(270, 250, 186, 250 + p.o, S * p.rnd, p.C)
+    o = D(o, rect(330, 380, 560, 600))
+    bar = rect(260, p.xh - p.Hb, 548, p.xh)
+    return U(o, bar)
+
+
+@reg(0x03C4)
+def g_tau(p):
+    S = p.S
+    bar = stroke([(66, p.xh - 70, 60), (140, p.xh - p.Hb / 2, 10), (530, p.xh - p.Hb / 2, 0)], _pen(p),
+                 widths=[p.C, p.Hb, p.Hb])
+    st = rect(250, 160, 250 + S, p.xh)
+    tail = stroke([(250 + S / 2, 170, -90), (250 + S / 2 + 120, p.C / 2 - p.o + 4, 0), (470, 70, 52)], p.pen,
+                  widths=[S, None, p.C * 1.1])
+    return U(bar, st, tail)
+
+
+@reg(0x03C5)
+def g_upsilon(p):
+    S = p.S
+    nodes = [(80, p.xh - 50, 40), (140 + S / 2 - 20, p.xh - 20, -80), (140 + S / 2, 200, -90),
+             (300, -p.o + p.C / 2 + 4, 0), (500 - S * 0.45, 260, 90), (480, p.xh, 104)]
+    return stroke(nodes, _pen(p), widths=[p.C, S * 0.9, S, None, S * 0.9, S * 0.8])
+
+
+@reg(0x03C6)
+def g_phi(p):
+    S = p.S
+    left = stroke([(220, p.xh - 10, 200), (90 + S / 2, 260, -90), (300, -p.o + p.C / 2 + 2, 0),
+                   (510 - S / 2, 260, 90), (330, p.xh, 180), (300, 400, -90)], _pen(p),
+                  widths=[p.C, S, None, S, None, S * 0.9])
+    st = rect(300 - S / 2, p.desc, 300 + S / 2, 380)
+    return U(left, st)
+
+
+@reg(0x03C7)
+def g_chi(p):
+    S = p.S
+    a = diag(110, p.xh, 490, p.desc, S * 0.95, ylo=p.desc, yhi=p.xh)
+    b = diag(110, p.desc, 490, p.xh, p.HC * 1.05, ylo=p.desc, yhi=p.xh)
+    return U(a, b)
+
+
+@reg(0x03C8)
+def g_psi(p):
+    S = p.S
+    cup = stroke([(100, p.xh, -96), (120, 200, -80), (300, 40, 0), (480, 200, 80), (500, p.xh, 96)], _pen(p),
+                 widths=[S * 0.8, S * 0.9, p.C, S * 0.9, S * 0.8])
+    st = rect(300 - S / 2, p.desc, 300 + S / 2, p.asc)
+    return U(cup, st)
+
+
+@reg(0x03C9)
+def g_omega(p):
+    S = p.S * 0.86
+    pen = Pen(S, p.C, angle=10, power=1.5)
+    l = stroke([(150, p.xh, -110), (60 + S / 2, 220, -90), (180, -p.o + p.C / 2 + 2, 0), (300 - S * 0.0, 220, 90)],
+               pen, widths=[S * 0.7, S, None, p.C * 1.3])
+    r = stroke([(300, 220, -90), (420, -p.o + p.C / 2 + 2, 0), (540 - S / 2, 220, 90), (450, p.xh, 110)],
+               pen, widths=[p.C * 1.3, None, S, S * 0.7])
+    return U(l, r, rect(300 - p.C * 0.65, 150, 300 + p.C * 0.65, 300))
+
+
+# variants used in mathematics
+@reg(0x03D1)
+def g_thetasym(p):
+    S = p.S
+    nodes = [(110, 330, 60), (230, 420, 0), (330, 300, -100), (230, 160, -170), (250, 520, 70),
+             (380, p.asc + p.o - p.C / 2, 0), (470, 560, -90), (440, 100, -100), (520, 0, -10)]
+    return stroke(nodes, _pen(p, 0.9), widths=[p.C, p.C * 1.2, S * 0.7, p.C, S * 0.7, p.C, S * 0.9, S * 0.85, p.C])
+
+
+@reg(0x03D5)
+def g_phisym(p):
+    S = p.S
+    r = ring(300, p.xh / 2, 200, p.xh / 2 + p.o, S * 0.9, p.C, rot=0)
+    st = rect(300 - S * 0.42, p.desc, 300 + S * 0.42, p.asc)
+    return U(r, st)
+
+
+@reg(0x03D6)
+def g_pisym(p):
+    om = field(0x03C9, p)
+    bar = rect(60, p.xh - p.Hb, 540, p.xh)
+    return U(I(om, keep_below(p.xh - p.Hb / 2)), bar)
+
+
+@reg(0x03F1)
+def g_rhosym(p):
+    S = p.S
+    o = ring(310, p.xh / 2, 200, p.xh / 2 + p.o, S * p.rnd, p.C)
+    tail = stroke([(110 + S / 2, p.xh / 2, -90), (180, -60, -60), (360, -110, -10), (480, -150, -20)], _pen(p),
+                  widths=[S, S * 0.8, p.C * 1.2, p.C])
+    return U(o, tail)
+
+
+@reg(0x03F5)
+def g_lunateepsilon(p):
+    S = p.S
+    c = c_stroke(p, 318, p.xh + p.o, -p.o, 96, 470, 496, S=S * p.rnd, ball=False)
+    return U(c, rect(120, p.xh / 2 - p.Hb / 2, 400, p.xh / 2 + p.Hb / 2))
+
+
+reg(0x03F6)(lambda p: mirror_x(field(0x03F5, p)))
+reg(0x03D0)(lambda p: field(0x03B2, p))
+reg(0x0263)(lambda p: field(0x03B3, p))   # latin gamma
+reg(0x0278)(lambda p: field(0x03C6, p))   # latin phi
+reg(0x03DC)(lambda p: field(0x0046, p))   # digamma ~ F
+
+# ------------------------------------------------------------------ tonos capitals
+def _tonos_cap(cp, base):
+    def fn(p):
+        f = field(base, p)
+        b = bbox(f)
+        g = resample(f, 0.86, 1.0, b[2], 0, min(b[2] + 20, 588), 0)
+        acc = X.mark_field(0x0301, p, True)
+        return U(g, shift(acc, 92 - 300, p.cap - 120))
+    reg(cp)(fn)
+
+
+for _cp, _b in ((0x0386, 0x0391), (0x0388, 0x0395), (0x0389, 0x0397), (0x038A, 0x0399), (0x038C, 0x039F),
+                (0x038E, 0x03A5), (0x038F, 0x03A9)):
+    _tonos_cap(_cp, _b)
+reg(0x0387)(lambda p: field(0x00B7, p))   # ano teleia
+reg(0x037E)(lambda p: F(';', p))          # greek question mark
+reg(0x0384)(lambda p: shift(X.mark_field(0x0301, p), 0, p.xh + X.TOP_GAP_LC))  # tonos

@@ -1,0 +1,357 @@
+# monoserif — Arbor Mono
+
+Project file for Claude Code. Read this first; it is the complete context for the project.
+
+---
+
+## 1. What this is
+
+**Arbor Mono** is an original serifed monospace typeface, built entirely in code (Python). It is meant
+to be elegant enough for academic writing and robust enough for terminals and code editors.
+
+- Two styles: **Regular** (400) and **Bold** (700). Static TTFs in `fonts/ttf/`.
+- **1,339 glyphs per style, 1,351 code points.** Every spacing glyph advances exactly 600 units
+  (UPM 1000); the 36 combining marks are zero-width.
+- Coverage: complete Basic Latin, Latin-1, Latin Extended-A; Latin Extended Additional (Vietnamese,
+  scholarly transliteration) 246/256; Latin Extended-B essentials; monotonic Greek + math variants;
+  common IPA; combining diacritics with GPOS mark positioning; mathematical operators; arrows;
+  letterlike symbols (ℕℤℚℝℂ…); super/subscripts; fractions; currency; complete box drawing; block
+  elements; geometric shapes. Full list: `docs/COVERAGE.md`.
+- Fully covers Google Fonts **GF_Latin_Core** (verified; list in `docs/gf_latin_core.txt`).
+- License intent: **SIL OFL 1.1**. Goal: publish on GitHub and onboard to **Google Fonts**.
+
+The project directory is `monoserif`; the font's family name is currently **"Arbor Mono"** (see §2,
+naming).
+
+---
+
+## 2. Owner's goals, preferences and decisions (from the design conversation)
+
+Treat these as requirements unless the owner changes them.
+
+- **Concept:** "an elegant monospace font, using lessons from Go Mono, but the formal elegance of
+  Georgia and Noto Serif." These fonts are **guidance and inspiration only — never copy outlines.**
+  (Georgia is proprietary Microsoft/Matthew Carter; copying it would block OFL/Google Fonts. Noto Serif
+  is OFL and Go Mono BSD-style, but this project draws everything from scratch anyway.)
+  The original brief is preserved in `docs/original-brief.txt`.
+- Must work **both as a terminal/code font and as an academic typeface.**
+- Feedback history (keep these decisions):
+  - v0.1 → "The **A is excellent**" — do not redesign the A (Regular A has no centering shift on purpose).
+  - "The capital **M** needs work" → redrawn in v0.2 (thin left stem, heavy diagonal to a sharp
+    baseline vertex with overshoot, hairline to heavy right stem).
+  - Owner **prefers a slashed zero** → slash confined inside the counter (cannot be read as Ø).
+  - Owner asked for an expert pass on **stroke widths** (v0.2) and on **optical centering** in the cell,
+    e.g. P Q R (v0.3). Watch for one correction creating another imbalance.
+  - Owner asked for a **complete Latin + mathematics** set for academic work (v1.0).
+  - Owner's next request: make the fonts **pass Google's fontspector** (googlefonts profile). Started,
+    not yet implemented — the full plan is §9.
+- **Naming is not final.** The owner asked about "Puget": a typeface named *Puget* already exists
+  (Pretend Foundry / Fuzzco, Helen Rice, 2019, an ink-trapped rounded sans), so avoid it. To rename,
+  change `FAMILY` in `sources/buildx.py` (file names follow), then update `OFL.txt`, the drafts in
+  `docs/google-fonts-drafts/`, `academic_specimen.py`, `Makefile` and this file. Check name
+  availability (Google Fonts, MyFonts, Fontspring, Luc Devroye's index) before committing.
+- Repository owner/URL is unknown: `OWNER` placeholders appear in `OFL.txt` and the GF drafts.
+
+---
+
+## 3. Repository layout
+
+```
+monoserif/
+├── CLAUDE.md                 ← this file
+├── README.md                 ← short public readme
+├── OFL.txt                   ← SIL OFL 1.1 (GF header format; replace OWNER in the copyright line)
+├── Makefile                  ← build / specimen / proof / check targets
+├── requirements.txt
+├── fonts/ttf/                ← built fonts (ArborMono-Regular.ttf, ArborMono-Bold.ttf)
+├── specimens/                ← PNG specimens (academic specimen, before/after comparisons)
+├── build/                    ← generated: features-*.fea, proofs, reports (git-ignored)
+├── docs/
+│   ├── COVERAGE.md           ← per-block coverage + full character list
+│   ├── gf_latin_core.txt     ← GF_Latin_Core code points (319), all covered
+│   ├── case_mapping_gaps.txt ← 23 case pairs missing (fontspector case_mapping) — see §9
+│   ├── original-brief.txt    ← the owner's original design brief / prior AI conversation
+│   └── google-fonts-drafts/  ← METADATA.pb, DESCRIPTION.en_us.html drafts for onboarding
+└── sources/                  ← all Python (run scripts from here)
+    ├── engine.py             ← SDF geometry engine, pen strokes, tracing + Bézier fitting
+    ├── glyphs.py             ← ASCII glyphs, weight parameters (class P), SHIFT table
+    ├── xcore.py              ← registry, field transforms, diacritic marks, anchors, composition
+    ├── xcompose.py           ← Unicode-decomposition → precomposed letters; SPECIAL overrides
+    ├── xlatin.py             ← extended Latin, Latin-1 symbols, IPA, modifiers, sups/subs, fractions
+    ├── xgreek.py             ← Greek
+    ├── xmath.py              ← punctuation, currency, letterlike, math operators, arrows
+    ├── xbox.py               ← box drawing, blocks, geometric shapes, ✓ ✗
+    ├── buildx.py             ← THE BUILD: charset, parallel tracing, tables, OpenType features
+    ├── preview.py, prev.py, xprev.py   ← fast raster proofs straight from fields (no font build)
+    ├── measure.py            ← stroke cross-sections and ink coverage per glyph
+    ├── center.py             ← optical-centering analysis (depth-limited side areas)
+    ├── hoh.py                ← HxH / nxn spacing proof sheets from a TTF
+    ├── book.py               ← glyph-book page for a code-point range from a TTF
+    └── academic_specimen.py  ← the academic specimen (uses Raqm shaping)
+```
+
+---
+
+## 4. Setup and commands
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt          # fonttools numpy scipy scikit-image Pillow
+make build        # both weights → fonts/ttf/  (~65 s each on 2 cores; uses multiprocessing)
+make specimen     # specimens/ArborMono-academic-specimen.png
+make proof        # glyph-book PNGs per block → build/proof/
+make check        # fontspector --profile googlefonts (install: cargo install fontspector)
+```
+
+From `sources/`:
+
+```bash
+python3 buildx.py r            # Regular only (b = Bold)
+SC=0.25 python3 xprev.py "ÀßΩ∑ℝ" r /tmp/p.png 8     # instant proof of any characters from fields
+SC=0.3 python3 prev.py "nMQ" b /tmp/p.png 3          # proof ASCII glyphs (applies SHIFT)
+YB=1060 SC=0.2 python3 xprev.py "ǗẪ" r /tmp/p.png    # taller crop for stacked accents (YA/YB env)
+python3 measure.py "nobdM" r    # stroke widths + ink %
+python3 center.py "PQRFL" r     # centering metrics
+python3 hoh.py ../fonts/ttf/ArborMono-Regular.ttf /tmp/hoh.png
+python3 book.py ../fonts/ttf/ArborMono-Regular.ttf /tmp/greek.png 0370 0400 46
+```
+
+Shaped proofs (combining marks, `sups`/`subs`) need Pillow with **libraqm**
+(`PIL.features.check('raqm')`); `academic_specimen.py` relies on it.
+
+Always **look at proofs** (Read the PNG) after changing a glyph; build only when the fields look right.
+
+---
+
+## 5. Architecture
+
+### 5.1 Geometry engine (`engine.py`)
+- Every glyph is a **signed distance field** (negative = ink) on a fixed grid:
+  x −120…720, y −340…1020, step 1 unit (`XX`, `YY`, shape 1361×841, float32).
+  The grid is **symmetric about x = 300** (needed by `mirror_x`) and Y0+Y1 = 680 (used by `rot180`).
+- Primitives: `rect`, `circle`, `ellipse` (superellipse, rotatable), `poly` (convex), `line`,
+  `halfplane`, `keep_left/right/above/below`, `wedge`.
+- Operations: `U` (union/min), `I` (intersect/max), `D` (difference), `SU` (smooth union → bracketed
+  serifs and soft joins; k ≈ fillet radius), `SD`.
+- **Pen strokes** `stroke(nodes, pen, widths)`: Metafont-like Hermite path through
+  `(x, y, direction_deg[, {'t': tension}])` nodes; width from a transitional broad-nib model
+  `Pen(thick, thin, angle=10°, power=1.5)` or explicit per-node widths (None = pen model),
+  smoothstep-blended. Implemented as a union of quads with an exact outline-distance magnitude.
+  `_handles` derives handle lengths from tangent-line intersections (clamped 0.18–0.62 × chord;
+  nearly parallel tangents → chord/3) — this prevents loops and cracks.
+- **Tracing:** `trace()` = marching squares on the zero level set (scikit-image). `fit_contour()`
+  detects corners, splits at extrema, fits cubic Béziers (Schneider), converts to TrueType quadratics
+  (cu2qu). Vectorised; ~0.06 s per glyph. Because the outline is the boundary of the *union*, contours
+  do **not** overlap by construction.
+
+### 5.2 Glyph definitions
+- `glyphs.py`: class `P(bold)` holds all metrics and weights; ASCII glyph functions registered with
+  `@glyph('x')`; `SHIFT` table (per weight) for optical centering; `G.draw(ch, p)` applies the shift.
+  Helpers: `foot` (serif slab), `bracket` (smooth-union serifs), `flag`/`stem_with_flag` (lowercase
+  head serifs), `ring`, `dbowl` (D-shaped bowls), `n_arch`, `c_stroke`, `hook_with_ball`, `diag`,
+  `HS` + `vee` (edge-defined straight strokes for sharp vertices), `beak`, `mirror`, `rot180`.
+- `xcore.py`: `UNI` registry `{codepoint: builder(p) -> field}` (`@reg(cp)`), per-process field cache,
+  transforms (`shift`, `mirror_x`, `mirror_y`, `rot180`, `resample`/`scale` with emboldening,
+  `fit_width`), **marks** (`MARKS` table: name, attachment class, drawing function; normal and flatter
+  `case` variants), `anchors()` (top/bottom/ogonek/horn computed from the field), `compose()`
+  (precomposed letters incl. stacking, dotless i/j, Vietnamese side-by-side tone marks, compact capital
+  stacks, clamping marks inside the cell).
+- `xcompose.py`: `get(cp, p)` → registered field, or NFD decomposition (base + supported marks) →
+  `compose`. `SPECIAL` holds overrides (Latvian comma-below, ģ turned comma). **Adding one mark or one
+  base letter automatically adds every Unicode precomposed combination.**
+- `xlatin.py` (`squeeze`, `sup`, `inf`, `smallcap` helpers), `xgreek.py`, `xmath.py`, `xbox.py`
+  (box drawing parsed from Unicode character names; double lines = pipe minus channel).
+
+### 5.3 Build (`buildx.py`)
+- `charset()` scans `RANGES`, keeps every code point that is drawn or composable. Space variants
+  U+2000–200A, 202F, 205F map to `space`.
+- Parallel `work()` (Pool of 2): field → trace → TTGlyph; base letters also return anchors.
+  Combining marks are drawn at lowercase height and offset −600 (sit over the previous cell).
+- Tables via `FontBuilder`: glyf, hmtx (lsb = xMin), hhea/OS2 metrics, name, post (fixed pitch),
+  gasp (0xFFFF → 0x000F), OS/2 code pages + recalculated Unicode ranges.
+- `features()` writes feaLib code (dumped to `build/features-<style>.fea`): `mark` (classes @TOP,
+  @BOTTOM, @CEDILLA, @OGONEK, @HORN with anchors for every base letter), `mkmk` (top-mark stacking),
+  `ccmp` (i/j → dotless before top marks), `sups`, `subs`, `sinf`, GDEF glyph classes.
+- Glyph names: AGL (`fontTools.agl.UV2AGL`) or `uniXXXX`; marks use names from `MARKS`.
+
+---
+
+## 6. Design system
+
+### Metrics (UPM 1000, advance 600 for everything)
+| | value |
+|---|---|
+| x-height | 520 |
+| cap height | 700 |
+| ascender | 750 |
+| descender | −230 |
+| overshoot (rounds) | 12 |
+| math axis (`p.ma`) | 290 (+ − = < > × ÷ ∈ … centre here) |
+| hhea / typo ascender, descender, gap | 960 / −280 / 0 (USE_TYPO_METRICS set) |
+| win ascent / descent | bbox (currently 1016 / 299) |
+| box-drawing line box | −280 … 960 (glyphs extend 2 units past to avoid seams) |
+
+### Weights (Regular / Bold) — class `P` in `glyphs.py`
+| stroke | Regular | Bold |
+|---|---|---|
+| lowercase stem `S` | 88 | 134 |
+| uppercase stem `SC` | 94 | 142 |
+| round strokes | S × 1.07 (`p.rnd`) | S × 1.04 |
+| thick diagonals | perpendicular ≈ 0.95–0.99 × stem | same |
+| thin of curves `C` | 46 | 64 |
+| bars `Hb` / hairline diagonals `HC` / serifs `T` | 44 / 40 / 34 | 60 / 56 / 46 |
+| operators & punctuation `OP` | 68 | 104 |
+| bracket radius `k` | 22 | 26 |
+| density relief in busy bold glyphs `p.dn` | 1.0 | 0.80 |
+
+### Conventions
+- Transitional stress (pen angle 10°), bracketed serifs, ball terminals on a c f j r y 2 3 5 6 9 J,
+  two-storey a and g, tailed l, slashed zero, flagged 1, beaked capitals E F L T Z.
+- Vertices (v w y V W M) are built from **outer edges** (`HS.by_left/by_right/by_lr`, `vee`) with
+  narrow flats and overshoot below the baseline.
+- **Optical centering:** `center.py` measures white on each side, row by row, limited to 100 units
+  past the glyph's extreme (the HT Letterspacer idea); the `SHIFT` table applies ≈60% of the balancing
+  shift. Deliberate exceptions: operators/brackets stay geometric (so `<=`, `[i]` align); **r is not
+  moved right** (would make "rn" read as "m"); j is left as drawn; l only −12; b/d and p/q move by
+  equal and opposite amounts; O and Q share one bowl; Regular A untouched.
+- Lowercase Greek is unserifed (academic Porson/Didot tradition) with the same pen and weights.
+- Language conventions: Latvian comma-below (ģ with turned comma above); ď ľ ť Ľ use the apostrophe
+  caron; Vietnamese acute/hook to the right of the circumflex, grave to the left, tones stacked above
+  the breve; Romanian Ș Ț comma-below (from Unicode decomposition); Turkish/Gagauz Ş ş keep cedilla.
+
+---
+
+## 7. Recipes
+
+**Add a new glyph:** write a function returning a field in the right module and register it:
+```python
+@reg(0x2A00)                    # in xmath.py
+def g_ncircledot(p):
+    return ...                  # build from primitives / existing fields: field(0x2299, p)
+```
+Proof with `xprev.py`, then `make build`. It is picked up automatically if its code point is inside
+`RANGES` in `buildx.py` (extend `RANGES` for new blocks).
+
+**Add a diacritic:** add a drawing function `m_xxx(p, case=False)` (centered on x=300; top marks sit on
+y=0, bottom marks hang from y=0) and an entry in `MARKS` with its attachment class. All composable
+precomposed letters appear on the next build, and GPOS anchors are generated.
+
+**Precomposed letter needs a different construction:** add to `xcompose.SPECIAL` (different marks) or
+register it explicitly with `@reg` (e.g. `_caronalt` in `xlatin.py`).
+
+**Tune weights:** edit class `P`; check `measure.py` before/after; rebuild both weights.
+
+**Recenter a glyph:** run `center.py`, edit `SHIFT[bold]` in `glyphs.py`, check with `hoh.py`.
+Mirror pairs must move symmetrically.
+
+---
+
+## 8. Gotchas
+
+- `np.roll` shifts wrap around the grid: keep ink within roughly −100…700 horizontally.
+- Pen strokes crack when the inner offset folds (radius of curvature < half the width) or when Bézier
+  handles degenerate: use gentler curves or more nodes. `preview.py` shows such cracks as white lines.
+- Fields are cached per process (`xcore._cache`); call `X.clear_cache()` if you change `P` in-process.
+- Composites and anchors are computed from the **shifted** base fields (`G.draw`).
+- `resample` multiplies distances by min(sx, sy); `squeeze` uses a horizontal min-filter to restore
+  stem weight after compression — counters shrink accordingly.
+- `SU` (smooth union) needs reasonably accurate distances near the join; don't apply it after heavy
+  anisotropic resampling.
+- The old ASCII-only `build.py` from early versions is gone; `buildx.py` is the only build.
+- Preview tiles crop y −280…940 by default (`YA`, `YB` env vars to change).
+
+---
+
+## 9. NEXT TASK — pass fontspector (googlefonts profile)
+
+Status: researched, **not implemented**. fontspector could not be run in the original environment (no
+package network), so after implementing, **run `make check` and iterate on the real report.** The
+items below are based on the googlefonts profile as documented for fontbakery/fontspector; treat
+exact strings as things to verify against the report.
+
+### Already compliant (verify)
+- GF_Latin_Core fully covered (`docs/gf_latin_core.txt`).
+- Monospace: `post.isFixedPitch = 1`, PANOSE bFamilyType 2 / bProportion 9, all spacing glyphs 600,
+  marks zero-width, `hhea.advanceWidthMax = 600`, xAvgCharWidth 600.
+- Vertical metrics: typo = hhea = 960 / −280, lineGap 0, USE_TYPO_METRICS (fsSelection bit 7);
+  sum 1240 (1.24 × UPM); win metrics cover the bbox.
+- fsType 0; fsSelection/macStyle consistent; usWeightClass 400/700; RIBBI names; PostScript names;
+  file names `ArborMono-Regular.ttf` / `ArborMono-Bold.ttf`; version string "Version 1.000".
+- gasp 0xFFFF → 0x000F (correct for unhinted fonts). No DSIG, no unwanted tables.
+- Space and NBSP (`uni00A0`) are inkless with equal widths; .notdef has contours.
+- GDEF classes: combining marks in the mark class, no spacing glyphs in it; legacy spacing accents are
+  spacing glyphs without anchors; ď ľ ť Ľ use the alternate caron.
+- Contours are non-overlapping by construction (boundary of a union) — confirm with the overlap checks.
+
+### Must fix (likely FAIL)
+1. **Name ID 13 (license):** exactly
+   `This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org`
+2. **Name ID 14 (license URL):** `https://openfontlicense.org`
+3. **Name ID 0 (copyright):** must match `Copyright YYYY The <Family> Project Authors (<repo URL>)`,
+   e.g. `Copyright 2026 The Arbor Mono Project Authors (https://github.com/OWNER/monoserif)` — identical
+   to the first line of `OFL.txt` and to `copyright` in METADATA.pb.
+4. **Smart dropout control** (`googlefonts/smart_dropout`): unhinted fonts need a `prep` table with
+   `PUSHW[] 511, SCANCTRL[], PUSHB[] 4, SCANTYPE[]` (bytes `B8 01 FF 85 B0 04 8D`). Set maxp accordingly
+   (`maxStackElements ≥ 1`, `maxZones = 1`, others 0). Also set head.flags bit 3 (integer ppem).
+5. **Dotted circle** (`opentype/dotted_circle`): add U+25CC ◌ and give it top/bottom/ogonek/cedilla/horn
+   anchors in the `mark` feature so marks attach to it.
+6. **Case mapping** (`googlefonts/case_mapping`): 23 lowercase/uppercase partners missing —
+   `docs/case_mapping_gaps.txt`. Add the capitals (Ƒ Ɐ Ɑ Ɒ Ɔ Ɛ Ɜ Ɡ Ɣ Ɥ Ɨ Ɪ Ɫ Ɯ Ɵ Ʀ Ʃ Ʉ Ʊ Ʌ; small roman
+   numerals ⅱ ⅲ) or remove the unpaired characters. Remove U+03DC Ϝ (currently just an F) or add ϝ.
+   Many capitals are cheap with existing transforms (Ɐ = rot180 A, Ɔ = mirror C, Ʌ = rot180 V,
+   Ɯ = rot180 M, Ɵ = O + bar, Ʉ = U + bar, Ɨ = I + bar, Ʃ = Σ shape, Ʊ = rot180 Ω).
+7. **Repository files for onboarding:** `OFL.txt` (done — replace OWNER), `METADATA.pb` and
+   `DESCRIPTION.en_us.html` (drafts in `docs/google-fonts-drafts/`; DESCRIPTION must contain the git URL,
+   be valid HTML, be at least 200 characters and end with a newline).
+
+### Should fix (likely WARN / INFO)
+- Drop Macintosh (platform 1) name records: `fb.setupNameTable(..., mac=False)`.
+- Add name IDs 8 (manufacturer), 11 (vendor URL), 12 (designer URL).
+- `achVendID` is `NONE`: choose a vendor ID (register it with Microsoft) or accept the WARN.
+- **Soft-dotted** (`googlefonts/soft_dotted`): extend `ccmp` so į ị ỉ ɨ ĳ etc. also lose their dot under
+  top marks (needs dotless variants of those bases).
+- Outline checks (short segments, collinear vectors, jaggy/semi-vertical segments) will WARN because
+  outlines are curve-fitted from a raster contour. Possible post-pass in `fit_contour`: merge collinear
+  line segments, snap nearly vertical/horizontal lines, drop sub-2-unit segments.
+- Contour-count expectations (WARN) may differ for some glyphs; review case by case.
+- Stacked capital accents reach y = 1016 (> 960 ascent) — clipped in tight terminals; consider
+  compressing stacks further.
+- `googlefonts/glyphsets/shape_languages` (shaperglot) will test languages claimed by the glyphsets;
+  review and fix any mark-positioning failures it reports.
+
+### Strategic questions for Google Fonts onboarding (raise with the owner)
+- Google Fonts expects **reproducible builds from standard sources** (usually `.glyphs`, `.ufo` or
+  `.designspace` via `gftools builder`). This project's source *is* Python code. Options: (a) ask GF if
+  a scripted build is acceptable; (b) add a UFO export (e.g. `ufoLib2`) as the canonical source and
+  build with gftools.
+- Google Fonts strongly prefers **variable fonts** for new families. Weights here are drawn
+  independently (point structures differ), so a `wght` axis would need a compatible-outline pipeline
+  (e.g. sample the fields on a shared topology, or interpolate parameters and fit with a fixed point
+  structure). Big project — discuss before starting.
+- Final family name (see §2).
+
+---
+
+## 10. Roadmap after compliance
+
+1. **Italic** — true cursive italic, as the original brief asks (single-storey a, descending f,
+   entry/exit strokes instead of serifs), same 600 grid; then Bold Italic.
+2. **Glyph quality pass:** ℵ ℘ ϑ are rough; & @ % are the weakest; ≺ ≻ are basic; ∡ is missing its arc;
+   Æ Œ æ œ ĳ are condensed composites; Greek tonos capitals are squeezed.
+3. **Cyrillic** (GF_Cyrillic_Core), **polytonic Greek**.
+4. **Hinting** (ttfautohint or manual) for crisp Windows rendering at terminal sizes.
+5. More math (U+27C0–27EF, U+2980–29FF, more arrows), `frac` and `zero` features, `case` forms.
+6. CI: build + fontspector on every push (GitHub Actions).
+
+---
+
+## 11. Version history
+
+- **v0.1** — ASCII Regular/Bold from the distance-field engine.
+- **v0.2** — new M; slashed zero; vertices built from outer edges; optical weight corrections (rounds
+  +7%, b/d/p/q bowls 79→93, diagonals measured perpendicular, m 66→73, bars/operators heavier);
+  Bold k and @ fixed.
+- **v0.3** — optical centering pass (SHIFT table); F longer arms, L longer base, P wider bowl; Q tail
+  kept inside its cell and Q bowl matched to O.
+- **v1.0** — extended Latin, Greek, IPA, combining marks with GPOS/ccmp, maths, arrows, letterlike,
+  super/subscripts, fractions, currency, box drawing, blocks, shapes; 10× faster tracer; parallel build.
