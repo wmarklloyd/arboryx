@@ -3,15 +3,21 @@ PY ?= python3
 SRC = sources
 FONTS = fonts/ttf
 
-.PHONY: all venv build regular bold specimen proof check clean
+.PHONY: all venv build regular bold hint hintqa specimen proof check clean
 
 all: build specimen
 
 venv:
 	$(PY) -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
 
-build:            ## both weights (~1 min each on 2 cores)
+build:            ## both weights (~1 min each on 2 cores), then hinting (hint.py)
 	cd $(SRC) && $(PY) buildx.py r b
+
+hint:             ## re-hint fonts/ttf from build/unhinted (regenerates sources/hinting/)
+	cd $(SRC) && $(PY) hint.py
+
+hintqa:           ## pedantic bytecode check + Regular/Bold pixel alignment
+	cd $(SRC) && $(PY) hintqa.py pedantic && $(PY) hintqa.py align
 
 regular:
 	cd $(SRC) && $(PY) buildx.py r

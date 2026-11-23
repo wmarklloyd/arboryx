@@ -89,6 +89,9 @@ monoserif/
     ├── center.py             ← optical-centering analysis (depth-limited side areas)
     ├── hoh.py                ← HxH / nxn spacing proof sheets from a TTF
     ├── book.py               ← glyph-book page for a code-point range from a TTF
+    ├── hint.py               ← ttfautohint (strongest settings) + accent-gap control files
+    ├── hintqa.py             ← FreeType QA: pedantic bytecode, Regular/Bold alignment, proofs
+    ├── hinting/              ← generated ttfautohint control files (one per style)
     └── academic_specimen.py  ← the academic specimen (uses Raqm shaping)
 ```
 
@@ -103,6 +106,8 @@ make build        # both weights → fonts/ttf/  (~65 s each on 2 cores; uses mu
 make specimen     # specimens/ArborMono-academic-specimen.png
 make proof        # glyph-book PNGs per block → build/proof/
 make check        # fontspector googlefonts profile -> build/fontspector/ (no make? `sh check.sh`)
+make hint         # re-hint fonts/ttf from build/unhinted/ (buildx.py already hints; --no-hint skips)
+make hintqa       # pedantic bytecode check (7-72 ppem, v35/v40, gray/mono) + weight alignment
 ```
 
 From `sources/`:
@@ -170,11 +175,32 @@ Always **look at proofs** (Read the PNG) after changing a glyph; build only when
 - Parallel `work()` (Pool of 2): field → trace → TTGlyph; base letters also return anchors.
   Combining marks are drawn at lowercase height and offset −600 (sit over the previous cell).
 - Tables via `FontBuilder`: glyf, hmtx (lsb = xMin), hhea/OS2 metrics, name, post (fixed pitch),
-  gasp (0xFFFF → 0x000F), OS/2 code pages + recalculated Unicode ranges.
+  gasp (0xFFFF → 0x000F; ttfautohint rewrites it), OS/2 code pages + recalculated Unicode ranges.
+- After `finalize()`, `hint.hint_family()` (§5.4) hints fonts/ttf in place; the unhinted fonts stay
+  in `build/unhinted/` and hinting always starts from them, so `hint.py` can be re-run.
 - `features()` writes feaLib code (dumped to `build/features-<style>.fea`): `mark` (classes @TOP,
   @BOTTOM, @CEDILLA, @OGONEK, @HORN with anchors for every base letter), `mkmk` (top-mark stacking),
   `ccmp` (i/j → dotless before top marks), `sups`, `subs`, `sinf`, GDEF glyph classes.
 - Glyph names: AGL (`fontTools.agl.UV2AGL`) or `uniXXXX`; marks use names from `MARKS`.
+
+
+### 5.4 Hinting (`hint.py`, v1.300)
+- **ttfautohint at its strongest:** hinting at every size (`-G 0`, range 6–96 ppem), strong stem
+  widths in grayscale, GDI and DirectWrite ClearType (`-a sss`: stems snap to whole pixels),
+  x-height rounded up to 14 ppem (`-x 14`), Windows compatibility (`-W`), Latin default and fallback
+  script (symbols and maths are hinted too).
+- **Family alignment:** Bold is hinted with Regular as reference font (`-R`), so x-height, cap
+  height, figures and baseline land on the same pixel rows at every size (`hintqa.py align`; the
+  ascender has slanted head serifs and no flat zone, so only its anti-aliased tip differs).
+- **Control files** (`sources/hinting/*.ttfa.txt`, regenerated on every run because they address
+  points by index): box drawing, blocks and ◌ get no-direction segments (scaled, not grid-fitted:
+  lines meet across cells and rows); accent deltas move an accent 1 px off its letter where hinting
+  closed the gap (method from the sister project). 9 stacked capitals still touch at 14/16 px because
+  lifting them would cross usWinAscent (GDI clipping).
+- No ttfautohint info string and no TTFA table: the pip build reports a dev version
+  (`1.8.4.16-eb64`) that fontspector's `old_ttfautohint` cannot parse (FAIL); the sister project omits
+  the string too. head.flags bit 3 (integer ppem) is set.
+- QA: `hintqa.py pedantic` (0 errors in both weights), `hintqa.py align`, `hintqa.py proof OUT.png`.
 
 ---
 
@@ -411,7 +437,8 @@ FAIL under the same profile. Reuse its practice:
 2. **Glyph quality pass:** ℵ ℘ ϑ are rough; & @ % are the weakest; ≺ ≻ are basic; ∡ is missing its arc;
    Æ Œ æ œ ĳ are condensed composites; Greek tonos capitals are squeezed.
 3. **Cyrillic** (GF_Cyrillic_Core), **polytonic Greek**.
-4. **Hinting** (ttfautohint or manual) for crisp Windows rendering at terminal sizes.
+4. ~~Hinting~~ — done in v1.300 (§5.4). Possible next step: manual deltas for the 9 stacked-accent
+   capitals that still touch at 14/16 px, or a lower usWinAscent trade-off.
 5. More math (U+27C0–27EF, U+2980–29FF, more arrows), `frac` and `zero` features, `case` forms.
 6. CI: build + fontspector on every push (GitHub Actions).
 
@@ -432,3 +459,5 @@ FAIL under the same profile. Reuse its practice:
   Build on Windows: `python -m venv .venv`, `.venv/Scripts/python sources/buildx.py` (no make).
 - **v1.200** — GF_Latin_African complete (70 letters/modifiers, tone marks U+1DC4–1DC7, U+035F),
   Ǥ ǥ; marks at `MARK_X = -299` so shapers never see a (0, 0) attachment. fontspector: 0 FAIL.
+- **v1.300** — hinted: ttfautohint strongest settings, Bold referenced to Regular, box drawing
+  unhinted-scaled, accent-gap deltas; `hint.py`, `hintqa.py`, `make hint`/`hintqa`. fontspector: 0 FAIL.

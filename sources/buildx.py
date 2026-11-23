@@ -15,7 +15,7 @@ from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.agl import UV2AGL
 
 FAMILY = "Arbor Mono"          # single source of truth for the family name
-VERSION = "1.200"
+VERSION = "1.300"
 REPO_URL = "https://github.com/wmarklloyd/monoserif"
 COPYRIGHT = f"Copyright 2026 The {FAMILY} Project Authors ({REPO_URL})"
 UNDERLINE = (-150, 70)      # post.underlinePosition / Thickness, shared by every style
@@ -411,10 +411,13 @@ def finalize(paths):
 
 if __name__ == '__main__':
     os.makedirs(FONT_DIR, exist_ok=True)
-    which = sys.argv[1:] or ['r', 'b']
+    which = [a for a in sys.argv[1:] if a in ('r', 'b')] or ['r', 'b']
     paths = {s: os.path.join(FONT_DIR, f'{FILE_STEM}-{s}.ttf') for s in ('Regular', 'Bold')}
     if 'r' in which:
         build(False, paths['Regular'])
     if 'b' in which:
         build(True, paths['Bold'])
     finalize(paths.values())
+    if '--no-hint' not in sys.argv:
+        import hint                  # ttfautohint, strongest settings (see hint.py)
+        hint.hint_family(list(paths.values()))

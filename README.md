@@ -12,12 +12,15 @@ modulated strokes, bracketed serifs, ball terminals. Every outline is original.
   currency, box drawing and block elements
 - Slashed zero; distinct 1 l I |; operators on a common math axis
 - OpenType features: `mark`, `mkmk`, `ccmp`, `sups`, `subs`, `sinf`
+- Hinted with ttfautohint for crisp screen and terminal rendering; Regular and Bold share x-height,
+  cap height and baseline at every pixel size
+- Covers the Google Fonts Latin Core and Latin African glyph sets
 
 ## Build
 
 ```bash
 pip install -r requirements.txt
-make build      # fonts/ttf/
+make build      # fonts/ttf/ (built, then hinted)
 make specimen   # specimens/
 ```
 
