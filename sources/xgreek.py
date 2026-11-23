@@ -407,7 +407,7 @@ reg(0x03F6)(lambda p: mirror_x(field(0x03F5, p)))
 reg(0x03D0)(lambda p: field(0x03B2, p))
 reg(0x0263)(lambda p: field(0x03B3, p))   # latin gamma
 reg(0x0278)(lambda p: field(0x03C6, p))   # latin phi
-reg(0x03DC)(lambda p: field(0x0046, p))   # digamma ~ F
+# U+03DC digamma removed: it was a copy of F with no lowercase partner (case_mapping)
 
 # ------------------------------------------------------------------ tonos capitals
 def _tonos_cap(cp, base):

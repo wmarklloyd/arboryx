@@ -241,7 +241,7 @@ def g_logicalnot(p):
     return U(rect(90, p.ma + 40 - w / 2, 510, p.ma + 40 + w / 2), rect(510 - w, p.ma - 130, 510, p.ma + 40))
 
 
-reg(0x00AD)(lambda p: F('-', p))
+# U+00AD soft hyphen: not encoded (fontspector soft_hyphen; GF drops it)
 
 
 @reg(0x00B0)

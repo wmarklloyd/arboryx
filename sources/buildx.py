@@ -15,8 +15,15 @@ from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.agl import UV2AGL
 
 FAMILY = "Arbor Mono"          # single source of truth for the family name
-VERSION = "1.000"
+VERSION = "1.200"
+REPO_URL = "https://github.com/wmarklloyd/monoserif"
+COPYRIGHT = f"Copyright 2026 The {FAMILY} Project Authors ({REPO_URL})"
+UNDERLINE = (-150, 70)      # post.underlinePosition / Thickness, shared by every style
 ADV = 600
+# Combining marks are drawn 1 unit right of the previous cell's centre, with their anchor there
+# too: rendering is unchanged, but GPOS never positions a mark by exactly (0, 0), which shapers
+# and shaperglot read as "not attached" on centred letters such as I and U.
+MARK_X = -299
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONT_DIR = os.path.join(ROOT, 'fonts', 'ttf')
 BUILD_DIR = os.path.join(ROOT, 'build')
@@ -26,12 +33,14 @@ RANGES = [(0x0020, 0x007F), (0x00A0, 0x0100), (0x0100, 0x0180), (0x0180, 0x0250)
           (0x02B0, 0x0300), (0x0370, 0x0400), (0x1D00, 0x1DC0), (0x1E00, 0x1F00), (0x2000, 0x2070),
           (0x2070, 0x20A0), (0x20A0, 0x20C0), (0x2100, 0x2150), (0x2150, 0x2190), (0x2190, 0x2200),
           (0x2200, 0x2300), (0x2300, 0x2400), (0x2500, 0x2600), (0x2600, 0x2800), (0x27C0, 0x2800),
-          (0x2C60, 0x2C80), (0x3008, 0x300A)]
-SPACES = [0x2000, 0x2001, 0x2002, 0x2003, 0x2004, 0x2005, 0x2006, 0x2007, 0x2008, 0x2009, 0x200A, 0x202F, 0x205F]
+          (0x2C60, 0x2C80), (0x3008, 0x300A), (0xA720, 0xA800),
+          (0x2460, 0x2500)]
+SPACES = [0x2000, 0x2001, 0x2002, 0x2003, 0x2004, 0x2005, 0x2006, 0x2007, 0x2008, 0x2009, 0x200A, 0x202F, 0x205F,
+          0x2028, 0x2029]   # line / paragraph separators: blank, like space
 
 
 def load():
-    import xcore, xlatin, xgreek, xmath, xbox, xcompose  # noqa: registers everything
+    import xcore, xlatin, xgreek, xmath, xbox, xextra, xafrican, xcompose  # noqa: registers everything
     return xcore, xcompose
 
 
@@ -72,7 +81,45 @@ def _trace(field, dx=0.0):
         E.field_to_glyph(field, lambda: tp)
     else:
         E.field_to_glyph(field, lambda: pen)
-    return pen.glyph()
+    return clean_glyph(pen.glyph())
+
+
+def clean_glyph(g):
+    """After rounding to integers: drop repeated points (zero-length / degenerate quadratic
+    segments) and contours that collapsed to a speck (fontspector overlapping_path_segments,
+    outline_direction, contour_count)."""
+    from array import array
+    from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
+    if g.numberOfContours <= 0:
+        return g
+    coords, flags, start = list(g.coordinates), list(g.flags), 0
+    nc, nf, ne = [], [], []
+    for end in g.endPtsOfContours:
+        pts = list(zip(coords[start:end + 1], flags[start:end + 1]))
+        start = end + 1
+        out = []
+        for pt in pts:
+            if out and pt[0] == out[-1][0]:
+                if pt[1] & 1:            # keep the on-curve one
+                    out[-1] = pt
+                continue
+            out.append(pt)
+        while len(out) > 1 and out[0][0] == out[-1][0]:
+            if out[-1][1] & 1:
+                out[0] = out[-1]
+            out.pop()
+        xs = [c[0] for c, _ in out]
+        ys = [c[1] for c, _ in out]
+        if len(out) < 3 or (max(xs) - min(xs)) * (max(ys) - min(ys)) < 9:
+            continue
+        nc += [c for c, _ in out]
+        nf += [f for _, f in out]
+        ne.append(len(nc) - 1)
+    g.coordinates = GlyphCoordinates(nc)
+    g.flags = array('B', nf)
+    g.endPtsOfContours = ne
+    g.numberOfContours = len(ne)
+    return g
 
 
 def work(args):
@@ -90,13 +137,21 @@ def work(args):
                 anc = None
                 ch = chr(cp)
                 cat = unicodedata.category(ch)
-                if cat.startswith('L') and cp not in (0x02B0,):
-                    k = X.base_kind(ch)
+                if (cat.startswith('L') and cp not in (0x02B0,)) or cp == 0x25CC or cp in X.KIND_OVERRIDE:
+                    k = 'lc' if cp == 0x25CC else X.base_kind(ch)
                     A = X.anchors(f, k, p)
                     if cp in X.STEM_TOP:
                         A['top'] = (X.STEM_TOP[cp], A['top'][1])
                     anc = {kk: (int(round(v[0])), int(round(v[1]))) for kk, v in A.items()}
                 out.append((kind, cp, g, anc, None))
+            elif kind == 'extra':  # dotless form of a soft-dotted letter (unencoded)
+                import xextra
+                f = xextra.DOTLESS[cp](p)
+                A = X.anchors(f, 'lc', p)
+                if cp in (0x012F, 0x1ECB, 0x1E2D, 0x0268):            # i-based: over the stem of ı
+                    A['top'] = (X.STEM_TOP[0x0131], A['top'][1])
+                anc = {kk: (int(round(v[0])), int(round(v[1]))) for kk, v in A.items()}
+                out.append((kind, cp, _trace(f), anc, None))
             else:  # combining mark
                 att = X.MARKS[cp][1]
                 mf = X.mark_field(cp, p, False)
@@ -105,14 +160,16 @@ def work(args):
                     dy = p.xh + X.TOP_GAP_LC
                     f = X.shift(mf, 0, dy)
                     top = b[3] + dy
-                    extra = {'mkmk': (-300, int(top + X.STACK_GAP - X.TOP_GAP_LC))}
+                    extra = {'mkmk': (MARK_X, int(top + X.STACK_GAP - X.TOP_GAP_LC))}
                 elif att == 'bottom':
                     f = X.shift(mf, 0, -X.BOTTOM_GAP + 30)
                     extra = {}
                 else:
                     f = mf
                     extra = {}
-                out.append((kind, cp, _trace(f, -600), None, extra))
+                import xafrican
+                dx = MARK_X + (0 if cp in xafrican.DOUBLE_MARKS else -300)   # double marks span two cells
+                out.append((kind, cp, _trace(f, dx), None, extra))
         except Exception as e:  # keep going; report
             out.append((kind, cp, None, None, repr(e)))
     return out
@@ -131,7 +188,7 @@ def notdef():
     return pen.glyph()
 
 
-def features(glyph_of, anchors, mark_info, p):
+def features(glyph_of, anchors, mark_info, p, dotless_of=None):
     import xcore as X
     lines = ["languagesystem DFLT dflt;", "languagesystem latn dflt;", "languagesystem grek dflt;", ""]
     marks_by = {'top': [], 'bottom': [], 'cedilla': [], 'ogonek': [], 'horn': []}
@@ -142,18 +199,23 @@ def features(glyph_of, anchors, mark_info, p):
         if not cps:
             continue
         names = ' '.join(mark_name(c) for c in cps)
-        lines.append(f"markClass [{names}] <anchor -300 {p.xh if att == 'top' else 0}> @{cls[att]};")
+        lines.append(f"markClass [{names}] <anchor {MARK_X} {p.xh if att == 'top' else 0}> @{cls[att]};")
     lines.append("")
     # mark feature
     lines.append("feature mark {")
     lines.append("  lookupflag 0;")
-    for cp, A in sorted(anchors.items()):
-        g = glyph_of[cp]
+    zx = ADV + MARK_X          # a base anchor here (at the mark's height) would mean a (0, 0) offset
+
+    def nz(x, y, ymark):
+        return x + 1 if (x == zx and y == ymark) else x
+
+    for g, A in sorted(anchors.items()):
         tx, ty = A['top']
         bx, by = A['bottom']
         ox, oy = A['ogonek']
         hx, hy = A['horn']
         ytop = ty
+        tx, bx, ox = nz(tx, ty, p.xh), nz(bx, 0, 0), nz(ox, 0, 0)
         parts = [f"<anchor {tx} {ytop}> mark @TOP", f"<anchor {bx} 0> mark @BOTTOM",
                  f"<anchor {bx} 0> mark @CEDILLA", f"<anchor {ox} 0> mark @OGONEK",
                  f"<anchor {hx - 30} {hy - 40}> mark @HORN"]
@@ -167,10 +229,21 @@ def features(glyph_of, anchors, mark_info, p):
             lines.append(f"  pos mark {mark_name(mcp)} <anchor {ax} {ay}> mark @TOP;")
     lines.append("} mkmk;")
     lines.append("")
+    # soft-dotted letters lose their dot before a top mark, also when below-marks come between
     tops = ' '.join(mark_name(c) for c in marks_by['top'])
+    below = ' '.join(mark_name(c) for att in ('bottom', 'cedilla', 'ogonek') for c in marks_by[att])
     if 0x0131 in glyph_of and 0x0237 in glyph_of:
-        lines.append("lookup DOTLESS { sub i by %s; sub j by %s; } DOTLESS;" % (glyph_of[0x0131], glyph_of[0x0237]))
-        lines.append("feature ccmp { sub [i j]' lookup DOTLESS [%s]; } ccmp;" % tops)
+        pairs = [('i', glyph_of[0x0131]), ('j', glyph_of[0x0237])] + sorted((dotless_of or {}).items())
+        lines.append("@SOFT = [%s];" % ' '.join(a for a, b in pairs))
+        lines.append("@SOFT_DOTLESS = [%s];" % ' '.join(b for a, b in pairs))
+        lines.append("@TOPMARK = [%s];" % tops)
+        lines.append("@BELOWMARK = [%s];" % below)
+        lines.append("lookup DOTLESS { sub @SOFT by @SOFT_DOTLESS; } DOTLESS;")
+        lines += ["feature ccmp {",
+                  "  sub @SOFT' lookup DOTLESS @TOPMARK;",
+                  "  sub @SOFT' lookup DOTLESS @BELOWMARK @TOPMARK;",
+                  "  sub @SOFT' lookup DOTLESS @BELOWMARK @BELOWMARK @TOPMARK;",
+                  "} ccmp;"]
     # superscripts / subscripts
     sups = {'zero': 0x2070, 'one': 0x00B9, 'two': 0x00B2, 'three': 0x00B3, 'four': 0x2074, 'five': 0x2075,
             'six': 0x2076, 'seven': 0x2077, 'eight': 0x2078, 'nine': 0x2079, 'plus': 0x207A, 'equal': 0x207C,
@@ -182,7 +255,8 @@ def features(glyph_of, anchors, mark_info, p):
         rules = [f"  sub {k} by {glyph_of[v]};" for k, v in table.items() if v in glyph_of]
         lines.append(f"feature {feat} {{\n" + "\n".join(rules) + f"\n}} {feat};")
     # GDEF
-    bases = ' '.join(glyph_of[c] for c in sorted(glyph_of) if c not in mark_info)
+    bases = ' '.join([glyph_of[c] for c in sorted(glyph_of) if c not in mark_info] +
+                     sorted((dotless_of or {}).values()))
     markg = ' '.join(mark_name(c) for c in mark_info)
     lines.append(f"table GDEF {{ GlyphClassDef [{bases}], , [{markg}], ; }} GDEF;")
     return "\n".join(lines)
@@ -194,7 +268,8 @@ def build(bold, out, procs=2):
     X, C = load()
     cps = charset()
     marks = sorted(X.MARKS)
-    items = [('char', cp) for cp in cps] + [('mark', cp) for cp in marks]
+    import xextra
+    items = [('char', cp) for cp in cps] + [('mark', cp) for cp in marks] +             [('extra', cp) for cp in sorted(xextra.DOTLESS) if cp in cps]
     # interleave to balance cost
     chunks = [items[i::procs * 6] for i in range(procs * 6)]
     t = time.time()
@@ -214,8 +289,19 @@ def build(bold, out, procs=2):
     anchors = {}
     mark_info = {}
     used = set(order)
-    for kind, cp, g, anc, extra in sorted(res, key=lambda r: (r[0] != 'char', r[1])):
+    dotless_of = {}
+    korder = {'char': 0, 'mark': 1, 'extra': 2}
+    for kind, cp, g, anc, extra in sorted(res, key=lambda r: (korder[r[0]], r[1])):
         if g is None:
+            continue
+        if kind == 'extra':
+            if cp not in glyph_of:
+                continue
+            name = glyph_of[cp] + '.dotless'
+            glyf[name] = g
+            order.append(name)
+            dotless_of[glyph_of[cp]] = name
+            anchors[name] = anc
             continue
         name = gname(cp) if kind == 'char' else mark_name(cp)
         if name in used:
@@ -226,7 +312,7 @@ def build(bold, out, procs=2):
         cmap[cp] = name
         glyph_of[cp] = name
         if kind == 'char' and anc:
-            anchors[cp] = anc
+            anchors[name] = anc
         if kind == 'mark':
             mark_info[cp] = (X.MARKS[cp][1], extra)
     for sp in SPACES:
@@ -257,15 +343,19 @@ def build(bold, out, procs=2):
         'uniqueFontIdentifier': f"{FAMILY.replace(' ', '')}-{style};{VERSION}",
         'fullName': f"{FAMILY} {style}", 'psName': f"{FAMILY.replace(' ', '')}-{style}",
         'version': f"Version {VERSION}",
-        'copyright': "Copyright 2026 The Arbor Mono Project Authors",
-        'licenseDescription': "This Font Software is licensed under the SIL Open Font License, Version 1.1.",
+        'copyright': COPYRIGHT,
+        'licenseDescription': "This Font Software is licensed under the SIL Open Font License, Version 1.1. "
+                              "This license is available with a FAQ at: https://openfontlicense.org",
         'licenseInfoURL': "https://openfontlicense.org",
-        'designer': "Arbor Mono Project",
+        'designer': "Mark Lloyd",
+        'manufacturer': "Mark Lloyd",
+        'vendorURL': REPO_URL,
+        'designerURL': REPO_URL,
         'description': "A serifed monospace for code, terminals and academic writing: extended Latin, "
                        "Greek, IPA, mathematics, arrows and box drawing.",
-    })
+    }, mac=False)
     fb.setupOS2(version=4, xAvgCharWidth=ADV, usWeightClass=700 if bold else 400, usWidthClass=5, fsType=0,
-                achVendID='NONE', fsSelection=(0x20 if bold else 0x40) | 0x80,
+                achVendID='NONE', fsSelection=(0x20 if bold else 0x40) | 0x80 | 0x100,   # + USE_TYPO_METRICS, WWS
                 sTypoAscender=asc, sTypoDescender=desc, sTypoLineGap=gap,
                 usWinAscent=max(asc, ymax), usWinDescent=max(-desc, -ymin),
                 sxHeight=p.xh, sCapHeight=p.cap,
@@ -273,12 +363,12 @@ def build(bold, out, procs=2):
                 panose=dict(bFamilyType=2, bSerifStyle=2, bWeight=8 if bold else 5, bProportion=9, bContrast=4,
                             bStrokeVariation=0, bArmStyle=0, bLetterForm=0, bMidline=0, bXHeight=0),
                 yStrikeoutPosition=p.ma - 10, yStrikeoutSize=p.OP, usDefaultChar=0, usBreakChar=32, usMaxContext=3)
-    fb.setupPost(isFixedPitch=1, underlinePosition=-150, underlineThickness=int(p.OP * 0.9))
+    fb.setupPost(isFixedPitch=1, underlinePosition=UNDERLINE[0], underlineThickness=UNDERLINE[1])
     fb.font['head'].macStyle = 1 if bold else 0
     gasp = newTable('gasp')
     gasp.gaspRange = {0xFFFF: GASP_SYMMETRIC_SMOOTHING | GASP_SYMMETRIC_GRIDFIT | GASP_DOGRAY | GASP_GRIDFIT}
     fb.font['gasp'] = gasp
-    fea = features(glyph_of, anchors, mark_info, p)
+    fea = features(glyph_of, anchors, mark_info, p, dotless_of)
     os.makedirs(BUILD_DIR, exist_ok=True)
     with open(os.path.join(BUILD_DIR, f'features-{style}.fea'), 'w') as fh:
         fh.write(fea)
@@ -291,10 +381,40 @@ def build(bold, out, procs=2):
 
 
 
+def finalize(paths):
+    """Family-level fix-ups after the styles are built (also when only one was rebuilt):
+    one set of win metrics covering every glyph of every style, STAT and meta tables."""
+    from fontTools.ttLib import TTFont
+    from fontTools.otlLib.builder import buildStatTable
+    paths = [p for p in paths if os.path.exists(p)]
+    fonts = [TTFont(p) for p in paths]
+    ymax = max(f['head'].yMax for f in fonts)
+    ymin = min(f['head'].yMin for f in fonts)
+    for f, path in zip(fonts, paths):
+        f['head'].fontRevision = float(VERSION)
+        os2 = f['OS/2']
+        os2.usWinAscent = max(os2.sTypoAscender, ymax)
+        os2.usWinDescent = max(-os2.sTypoDescender, -ymin)
+        bold = os2.usWeightClass == 700
+        buildStatTable(f, [
+            dict(tag='wght', name='Weight', values=[
+                dict(value=700, name='Bold') if bold else
+                dict(value=400, name='Regular', flags=2, linkedValue=700)]),
+            dict(tag='ital', name='Italic', values=[dict(value=0, name='Roman', flags=2, linkedValue=1)]),
+        ], elidedFallbackName=2)
+        meta = newTable('meta')
+        meta.data = {'dlng': 'Latn, Grek', 'slng': 'Latn, Grek'}
+        f['meta'] = meta
+        f.save(path)
+        print('finalized', os.path.basename(path), 'win', os2.usWinAscent, os2.usWinDescent)
+
+
 if __name__ == '__main__':
     os.makedirs(FONT_DIR, exist_ok=True)
     which = sys.argv[1:] or ['r', 'b']
+    paths = {s: os.path.join(FONT_DIR, f'{FILE_STEM}-{s}.ttf') for s in ('Regular', 'Bold')}
     if 'r' in which:
-        build(False, os.path.join(FONT_DIR, f'{FILE_STEM}-Regular.ttf'))
+        build(False, paths['Regular'])
     if 'b' in which:
-        build(True, os.path.join(FONT_DIR, f'{FILE_STEM}-Bold.ttf'))
+        build(True, paths['Bold'])
+    finalize(paths.values())

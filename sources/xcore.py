@@ -425,7 +425,12 @@ def mark_height(cp, p, case):
 ASC_LETTERS = set('bdfhklt') | {'ß', 'þ', 'ð', 'ł', 'đ', 'ħ'}
 
 
+KIND_OVERRIDE = {}   # cp -> 'uc' / 'lc' / 'asc' for letters newer than Python's Unicode data
+
+
 def base_kind(ch):
+    if ord(ch) in KIND_OVERRIDE:
+        return KIND_OVERRIDE[ord(ch)]
     if ch.isupper() or ch in 'ÆØÐÞƏŊ' or (unicodedata.category(ch) == 'Lu'):
         return 'uc'
     if ch in ASC_LETTERS:

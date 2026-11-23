@@ -10,14 +10,14 @@ Project file for Claude Code. Read this first; it is the complete context for th
 to be elegant enough for academic writing and robust enough for terminals and code editors.
 
 - Two styles: **Regular** (400) and **Bold** (700). Static TTFs in `fonts/ttf/`.
-- **1,339 glyphs per style, 1,351 code points.** Every spacing glyph advances exactly 600 units
+- **1,449 glyphs per style, 1,452 code points.** Every spacing glyph advances exactly 600 units
   (UPM 1000); the 36 combining marks are zero-width.
 - Coverage: complete Basic Latin, Latin-1, Latin Extended-A; Latin Extended Additional (Vietnamese,
   scholarly transliteration) 246/256; Latin Extended-B essentials; monotonic Greek + math variants;
   common IPA; combining diacritics with GPOS mark positioning; mathematical operators; arrows;
   letterlike symbols (ℕℤℚℝℂ…); super/subscripts; fractions; currency; complete box drawing; block
   elements; geometric shapes. Full list: `docs/COVERAGE.md`.
-- Fully covers Google Fonts **GF_Latin_Core** (verified; list in `docs/gf_latin_core.txt`).
+- Fully covers Google Fonts **GF_Latin_Core** (list in `docs/gf_latin_core.txt`) and **GF_Latin_African** (557/557).
 - License intent: **SIL OFL 1.1**. Goal: publish on GitHub and onboard to **Google Fonts**.
 
 The project directory is `monoserif`; the font's family name is currently **"Arbor Mono"** (see §2,
@@ -81,6 +81,8 @@ monoserif/
     ├── xgreek.py             ← Greek
     ├── xmath.py              ← punctuation, currency, letterlike, math operators, arrows
     ├── xbox.py               ← box drawing, blocks, geometric shapes, ✓ ✗
+    ├── xextra.py             ← v1.1: IPA case partners, African hooks, ◌, dotless soft-dotted forms
+    ├── xafrican.py           ← v1.2: rest of GF_Latin_African (letters, modifiers, tone marks)
     ├── buildx.py             ← THE BUILD: charset, parallel tracing, tables, OpenType features
     ├── preview.py, prev.py, xprev.py   ← fast raster proofs straight from fields (no font build)
     ├── measure.py            ← stroke cross-sections and ink coverage per glyph
@@ -262,12 +264,36 @@ Mirror pairs must move symmetrically.
 
 ---
 
-## 9. NEXT TASK — pass fontspector (googlefonts profile)
+## 9. fontspector (googlefonts profile) — passing
 
-Status: **baseline measured, fixes not implemented.** `make check` runs fontspector 1.9.1 (Windows
-binary borrowed from the sister project, see §9a) and writes `build/fontspector/report-googlefonts.md`.
-Iterate on that report. The "likely" lists further down were written before fontspector could run;
-the baseline below is the real state and takes precedence.
+Status: **v1.200 — 0 FAIL** (baseline was 6 failing checks). `make check` / `sh check.sh` runs
+fontspector 1.9.1 (Windows binary borrowed from the sister project, see §9a) and writes
+`build/fontspector/report-googlefonts.md`. The "likely" lists further down were written before
+fontspector could run; the runs below are the real state and take precedence.
+
+### Current run (v1.200, 2026-11-23): 0 FAIL / 26 WARN items (10 checks) / 199 PASS
+Fixed in v1.100: copyright URL, family-wide win metrics (1012/327, set in `buildx.finalize()`), one
+underline thickness (`UNDERLINE`), case mapping (Ϝ removed; 13 capitals added), font version, STAT,
+`meta`, WWS bit, Mac names dropped, name IDs 8/11/12, ◌ with anchors, U+2028/2029 → space, soft
+hyphen removed, soft-dotted ccmp (unencoded `*.dotless` glyphs from `xextra.DOTLESS`), ʙ speck,
+most degenerate segments (`buildx.clean_glyph`). Glyphs in `sources/xextra.py`.
+Fixed in v1.200: **GF_Latin_African complete** (557/557; `sources/xafrican.py`: 70 letters and
+modifiers, tone marks U+1DC4–1DC7, double macron below U+035F), plus Ǥ ǥ. Checked with
+`pip install glyphsets`: `glyphsets.unicodes_per_glyphset('GF_Latin_African')`.
+- **Why this was needed:** fontspector's `shape_languages` tests every language of any GF glyphset
+  the font covers above ~80%. Adding a few letters of a set can therefore *create* failures; finish
+  the set or stay well below the threshold.
+- **Mark attachment gotcha:** shaperglot reports "didn't attach" when GPOS moves a mark by exactly
+  (0, 0), which happened on centred letters (I U Ɨ Ʉ e). Marks are now drawn at `MARK_X = -299`
+  (1 unit right of the cell centre) with their anchors there, and `features()` nudges any base anchor
+  that would still give a zero offset. Rendering is unchanged.
+- `shape_languages` WARN only: polytonic Greek (auxiliary for some languages) — roadmap item 3.
+- Accepted WARNs (as in Noto Serif Mono): alt_caron decomposed-outline, contour_count, jaggy /
+  semi-vertical segments, numberOfHMetrics, unreachable_subsetting, vendor ID (owner to choose).
+- Small WARNs left: overlaps_bit (œ ℓ Ẩ), overlapping_path_segments (1-unit spikes in ḅ and the
+  hook-above capitals Ả Ẻ Ỉ Ỏ).
+- Shaped proofs without libraqm: `pip install uharfbuzz freetype-py` and shape with HarfBuzz
+  (Pillow's BASIC layout ignores GPOS).
 
 ### Baseline run (2026-11-23, fonts as committed in 0f05cce)
 Summary: 39 FAIL items / 42 WARN / 175 PASS. Failing checks:
@@ -401,3 +427,8 @@ FAIL under the same profile. Reuse its practice:
   kept inside its cell and Q bowl matched to O.
 - **v1.0** — extended Latin, Greek, IPA, combining marks with GPOS/ccmp, maths, arrows, letterlike,
   super/subscripts, fractions, currency, box drawing, blocks, shapes; 10× faster tracer; parallel build.
+- **v1.100** — fontspector pass (§9): 13 case-partner capitals, African hook letters (Ɓ ɓ Ɗ ɗ Ƙ ƙ Ƴ ƴ
+  Ɲ ɲ), ◌, soft-dotted ccmp, family-wide metrics, STAT/meta, name table cleanup; Ϝ and U+00AD removed.
+  Build on Windows: `python -m venv .venv`, `.venv/Scripts/python sources/buildx.py` (no make).
+- **v1.200** — GF_Latin_African complete (70 letters/modifiers, tone marks U+1DC4–1DC7, U+035F),
+  Ǥ ǥ; marks at `MARK_X = -299` so shapers never see a (0, 0) attachment. fontspector: 0 FAIL.

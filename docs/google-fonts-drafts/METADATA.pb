@@ -10,7 +10,7 @@ fonts {
   filename: "ArborMono-Regular.ttf"
   post_script_name: "ArborMono-Regular"
   full_name: "Arbor Mono Regular"
-  copyright: "Copyright 2026 The Arbor Mono Project Authors (https://github.com/OWNER/monoserif)"
+  copyright: "Copyright 2026 The Arbor Mono Project Authors (https://github.com/wmarklloyd/monoserif)"
 }
 fonts {
   name: "Arbor Mono"
@@ -19,7 +19,7 @@ fonts {
   filename: "ArborMono-Bold.ttf"
   post_script_name: "ArborMono-Bold"
   full_name: "Arbor Mono Bold"
-  copyright: "Copyright 2026 The Arbor Mono Project Authors (https://github.com/OWNER/monoserif)"
+  copyright: "Copyright 2026 The Arbor Mono Project Authors (https://github.com/wmarklloyd/monoserif)"
 }
 subsets: "greek"
 subsets: "latin"
@@ -27,5 +27,5 @@ subsets: "latin-ext"
 subsets: "menu"
 subsets: "vietnamese"
 source {
-  repository_url: "https://github.com/OWNER/monoserif"
+  repository_url: "https://github.com/wmarklloyd/monoserif"
 }

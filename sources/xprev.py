@@ -3,7 +3,7 @@ import sys, os, time, unicodedata
 import glyphs as G, preview
 import xcore as X
 import importlib
-for mod in ['xlatin', 'xgreek', 'xmath', 'xbox']:
+for mod in ['xlatin', 'xgreek', 'xmath', 'xbox', 'xextra', 'xafrican']:
     if os.path.exists(mod + '.py'):
         importlib.import_module(mod)
 import xcompose

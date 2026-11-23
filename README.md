@@ -6,7 +6,7 @@ modulated strokes, bracketed serifs, ball terminals. Every outline is original.
 
 ![Academic specimen](specimens/ArborMono-academic-specimen.png)
 
-- Regular and Bold, 1,339 glyphs each
+- Regular and Bold, 1,449 glyphs each
 - Extended Latin (incl. Vietnamese and scholarly transliteration), monotonic Greek, IPA,
   combining diacritics with mark positioning, mathematics, arrows, super/subscripts, fractions,
   currency, box drawing and block elements
