@@ -9,7 +9,8 @@ Project file for Claude Code. Read this first; it is the complete context for th
 **Arbor Mono** is an original serifed monospace typeface, built entirely in code (Python). It is meant
 to be elegant enough for academic writing and robust enough for terminals and code editors.
 
-- Two styles: **Regular** (400) and **Bold** (700). Static TTFs in `fonts/ttf/`.
+- Four styles: **Regular** (400), **Bold** (700), **Italic** and **Bold Italic** (true cursive italics,
+  10°, v1.400). Static TTFs in `fonts/ttf/`.
 - **1,449 glyphs per style, 1,452 code points.** Every spacing glyph advances exactly 600 units
   (UPM 1000); the 36 combining marks are zero-width.
 - Coverage: complete Basic Latin, Latin-1, Latin Extended-A; Latin Extended Additional (Vietnamese,
@@ -83,6 +84,7 @@ monoserif/
     ├── xbox.py               ← box drawing, blocks, geometric shapes, ✓ ✗
     ├── xextra.py             ← v1.1: IPA case partners, African hooks, ◌, dotless soft-dotted forms
     ├── xafrican.py           ← v1.2: rest of GF_Latin_African (letters, modifiers, tone marks)
+    ├── xitalic.py            ← v1.4: cursive lowercase, slant, italic centring, anchor transport
     ├── buildx.py             ← THE BUILD: charset, parallel tracing, tables, OpenType features
     ├── preview.py, prev.py, xprev.py   ← fast raster proofs straight from fields (no font build)
     ├── measure.py            ← stroke cross-sections and ink coverage per glyph
@@ -201,6 +203,35 @@ Always **look at proofs** (Read the PNG) after changing a glyph; build only when
   (`1.8.4.16-eb64`) that fontspector's `old_ttfautohint` cannot parse (FAIL); the sister project omits
   the string too. head.flags bit 3 (integer ppem) is set.
 - QA: `hintqa.py pedantic` (0 errors in both weights), `hintqa.py align`, `hintqa.py proof OUT.png`.
+
+
+### 5.5 Italics (`xitalic.py`, v1.400)
+- **Designed upright, slanted last.** `P(bold, italic=True)`; `xcore.field()` returns the upright
+  cursive design from `X.ITALIC` when one exists, else the roman builder (which, called with italic
+  `p`, builds on the cursive bases: đ ħ ɓ ɗ ǟ … are derived from the italic letters). Accents, bars
+  and hooks are composed upright. `xitalic.final()` then shears the finished glyph by 10° (`p.tan`;
+  horizontal weights are kept exactly) about the middle of the x-height (lowercase), cap height (caps,
+  figures) or the glyph itself (symbols).
+- **Cursive lowercase** (redrawn): a g (single-storey) b d f (descending) h i ı k m n p q r u ŋ ɖ. Entry
+  strokes are the roman head flags; baseline serifs become exit strokes on a d h i k m n u (none on
+  p q r or the left stems of h m n); p q keep descender feet. c e o s t v w x y z j l are the roman
+  drawings slanted. Stems sit on roman positions so derived glyphs work.
+- **Exit strokes** (`exit_tail`): the inner radius of the turn is tied to the stem width (0.55 × S)
+  and the stem stops where the turn starts (`exit_start`); terminals are cut level at y = 70. A cap
+  square to the rising stroke reads as a notch, and a radius smaller than half a stem folds into a slit
+  (both were visible in Bold before these rules). `close_slivers` fills sub-4-unit folds.
+- **Centring:** after the slant each letter is moved so its depth-limited side-area balance equals the
+  roman glyph's (`italic_dx`, clamped ±40); accented letters take their base letter's shift.
+- **Upright in the italics:** box drawing, blocks, geometric shapes, arrows, technical symbols (they
+  must tile or align with upright text) — `UPRIGHT`.
+- **GPOS:** anchors are measured on the upright glyph and carried through the shear and shift
+  (`anchor_xy`); each mark is sheared about its own attachment height, mkmk anchors follow the slant.
+  Typed base + mark renders identically to the precomposed letter (checked with HarfBuzz).
+- **Tables:** fsSelection ITALIC (+ BOLD), macStyle, post.italicAngle −10, hhea caret 1000/176, STAT
+  `ital` = 1 'Italic'. Hinting: Regular is the blue-zone reference for every other style.
+- Build: `buildx.py i bi` (or `make italic`); a run writes only the styles it built (`finalize(…,
+  built)`), so a style locked by another program (an installed copy) only matters if rebuilt.
+- Previews: `xprev.py TEXT i|bi OUT.png`; `UP=1` shows the upright design before the slant.
 
 ---
 
@@ -432,7 +463,7 @@ FAIL under the same profile. Reuse its practice:
 
 ## 10. Roadmap after compliance
 
-1. **Italic** — true cursive italic, as the original brief asks (single-storey a, descending f,
+1. ~~**Italic**~~ — done in v1.400 (§5.5). Earlier note: true cursive italic, as the original brief asks (single-storey a, descending f,
    entry/exit strokes instead of serifs), same 600 grid; then Bold Italic.
 2. **Glyph quality pass:** ℵ ℘ ϑ are rough; & @ % are the weakest; ≺ ≻ are basic; ∡ is missing its arc;
    Æ Œ æ œ ĳ are condensed composites; Greek tonos capitals are squeezed.
@@ -461,3 +492,5 @@ FAIL under the same profile. Reuse its practice:
   Ǥ ǥ; marks at `MARK_X = -299` so shapers never see a (0, 0) attachment. fontspector: 0 FAIL.
 - **v1.300** — hinted: ttfautohint strongest settings, Bold referenced to Regular, box drawing
   unhinted-scaled, accent-gap deltas; `hint.py`, `hintqa.py`, `make hint`/`hintqa`. fontspector: 0 FAIL.
+- **v1.400** — Italic and Bold Italic: cursive lowercase, 10° slant with italic centring and GPOS anchor transport,
+  upright box drawing; all four styles hinted. fontspector (4 styles): 0 FAIL.

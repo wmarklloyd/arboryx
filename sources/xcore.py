@@ -15,6 +15,7 @@ from engine import (rect, circle, ellipse, halfplane, poly, line, U, I, D, SU, P
 UNI = {}
 ZERO = {}          # cp -> builder for combining marks (advance 0, drawn over previous cell)
 EXTRA = {}         # glyph name -> builder for unencoded glyphs (sups/subs variants etc.)
+ITALIC = {}        # cp -> builder of the upright cursive design used in the italics (xitalic.py)
 _cache = {}
 
 
@@ -28,9 +29,11 @@ def reg(*cps):
 
 def field(cp, p):
     """Cached field for a codepoint (or glyph name for EXTRA)."""
-    key = (cp, p.bold)
+    key = (cp, p.bold, p.italic)
     if key not in _cache:
-        if cp in UNI:
+        if p.italic and cp in ITALIC:
+            _cache[key] = ITALIC[cp](p)
+        elif cp in UNI:
             _cache[key] = UNI[cp](p)
         elif cp in EXTRA:
             _cache[key] = EXTRA[cp](p)
@@ -94,6 +97,19 @@ def resample(f, sx, sy, cx, cy, tx, ty, embolden=0.0):
 
 def scale(f, s, cx, cy, tx, ty, embolden=0.0):
     return resample(f, s, s, cx, cy, tx, ty, embolden)
+
+
+def shear(f, t, y0, dx=0.0):
+    """Slant: the point (x, y) moves to (x + (y - y0) * t + dx, y). Each grid row is shifted by
+    its own fractional amount (linear interpolation along x), so stroke thicknesses measured
+    horizontally are kept exactly."""
+    if not t and not dx:
+        return f
+    X = E.XX
+    Y = E.YY
+    ci = (X - (Y - y0) * t - dx - E.X0) / E.STEP
+    ri = (Y - E.Y0) / E.STEP
+    return map_coordinates(f, [ri, ci], order=1, mode='constant', cval=float(E.BIG)).astype(np.float32)
 
 
 def bbox(f):
@@ -410,7 +426,7 @@ BOTTOM_GAP = 36
 
 
 def mark_field(cp, p, case=False):
-    key = ('mark', cp, case, p.bold)
+    key = ('mark', cp, case, p.bold, p.italic)
     if key not in _cache:
         _cache[key] = MARKS[cp][2](p, case)
     return _cache[key]

@@ -6,7 +6,8 @@ modulated strokes, bracketed serifs, ball terminals. Every outline is original.
 
 ![Academic specimen](specimens/ArborMono-academic-specimen.png)
 
-- Regular and Bold, 1,449 glyphs each
+- Regular, Bold, Italic and Bold Italic, 1,449 glyphs each; the italics are true cursive italics
+  (single-storey a and g, descending f, exit strokes) on the same grid as the romans
 - Extended Latin (incl. Vietnamese and scholarly transliteration), monotonic Greek, IPA,
   combining diacritics with mark positioning, mathematics, arrows, super/subscripts, fractions,
   currency, box drawing and block elements

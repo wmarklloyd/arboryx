@@ -23,8 +23,11 @@ def glyph(*chars):
 
 
 class P:
-    def __init__(self, bold=False):
+    def __init__(self, bold=False, italic=False):
         self.bold = b = bold
+        self.italic = italic
+        self.slant = 10.0 if italic else 0.0   # degrees; italics are designed upright, sheared last
+        self.tan = math.tan(math.radians(self.slant))
         self.W = 600
         self.xh = 520
         self.cap = 700

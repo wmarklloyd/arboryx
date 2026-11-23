@@ -3,15 +3,15 @@ PY ?= python3
 SRC = sources
 FONTS = fonts/ttf
 
-.PHONY: all venv build regular bold hint hintqa specimen proof check clean
+.PHONY: all venv build regular bold italic hint hintqa specimen proof check clean
 
 all: build specimen
 
 venv:
 	$(PY) -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
 
-build:            ## both weights (~1 min each on 2 cores), then hinting (hint.py)
-	cd $(SRC) && $(PY) buildx.py r b
+build:            ## all four styles (~2 min each on 2 cores), then hinting (hint.py)
+	cd $(SRC) && $(PY) buildx.py
 
 hint:             ## re-hint fonts/ttf from build/unhinted (regenerates sources/hinting/)
 	cd $(SRC) && $(PY) hint.py
@@ -24,6 +24,9 @@ regular:
 
 bold:
 	cd $(SRC) && $(PY) buildx.py b
+
+italic:           ## Italic and Bold Italic
+	cd $(SRC) && $(PY) buildx.py i bi
 
 specimen:         ## academic specimen -> specimens/
 	cd $(SRC) && $(PY) academic_specimen.py

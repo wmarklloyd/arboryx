@@ -226,19 +226,29 @@ def make_controls(src, reference=None):
 
 # ------------------------------------------------------------------ main
 def hint_family(paths, controls_only=False):
+    """Hint `paths` in place. Every style but Regular takes Regular's blue zones as reference, read
+    from build/unhinted/ArborMono-Regular.ttf, so any subset of the family can be re-hinted."""
     paths = sorted(paths, key=lambda p: not p.endswith('-Regular.ttf'))   # Regular first
     srcs = {p: unhinted_copy(p) for p in paths}
     regular = next((srcs[p] for p in paths if p.endswith('-Regular.ttf')), None)
+    if regular is None:
+        cand = os.path.join(UNHINTED_DIR, 'ArborMono-Regular.ttf')
+        regular = cand if os.path.exists(cand) else None
     for p in paths:
         ref = regular if regular and srcs[p] != regular else None
         make_controls(srcs[p], ref)
         if controls_only:
             continue
-        autohint(srcs[p], p, reference=ref, control_file=control_path(srcs[p]))
-        t = TTFont(p)
+        tmp = tempfile.NamedTemporaryFile(suffix='.ttf', delete=False).name
+        autohint(srcs[p], tmp, reference=ref, control_file=control_path(srcs[p]))
+        t = TTFont(tmp)
         t['head'].flags |= 1 << 3          # integer ppem, as the spec asks of hinted fonts
-        t.save(p)
-        print('hinted', os.path.basename(p), '-', t['name'].getDebugName(5))
+        from buildx import save_if_changed
+        changed = save_if_changed(t, p)
+        version = t['name'].getDebugName(5)
+        t.close()
+        os.unlink(tmp)
+        print('hinted', os.path.basename(p), '-', version, '' if changed else '(unchanged)')
 
 
 if __name__ == '__main__':

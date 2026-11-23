@@ -15,7 +15,7 @@ from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.agl import UV2AGL
 
 FAMILY = "Arbor Mono"          # single source of truth for the family name
-VERSION = "1.300"
+VERSION = "1.400"
 REPO_URL = "https://github.com/wmarklloyd/monoserif"
 COPYRIGHT = f"Copyright 2026 The {FAMILY} Project Authors ({REPO_URL})"
 UNDERLINE = (-150, 70)      # post.underlinePosition / Thickness, shared by every style
@@ -40,7 +40,7 @@ SPACES = [0x2000, 0x2001, 0x2002, 0x2003, 0x2004, 0x2005, 0x2006, 0x2007, 0x2008
 
 
 def load():
-    import xcore, xlatin, xgreek, xmath, xbox, xextra, xafrican, xcompose  # noqa: registers everything
+    import xcore, xlatin, xgreek, xmath, xbox, xextra, xafrican, xitalic, xcompose  # noqa: registers everything
     return xcore, xcompose
 
 
@@ -122,18 +122,28 @@ def clean_glyph(g):
     return g
 
 
+def _carry(A, p, y0, dx):
+    """Italic: move anchors measured on the upright glyph through its slant and shift."""
+    import xitalic
+    if not p.italic:
+        return A
+    return {k: xitalic.anchor_xy(x, y, p, y0, dx) for k, (x, y) in A.items()}
+
+
 def work(args):
-    bold, items = args
+    bold, italic, items = args
     X, C = load()
     import glyphs as G
     import numpy as np
-    p = G.P(bold)
+    import xitalic
+    p = G.P(bold, italic)
     out = []
     for kind, cp in items:
         try:
             if kind == 'char':
-                f = C.get(cp, p)
-                g = _trace(f)
+                f = C.get(cp, p)                        # upright (italics: the upright cursive design)
+                fin, y0, sdx = xitalic.final(cp, p, f)  # slanted and re-centred (romans: unchanged)
+                g = _trace(fin)
                 anc = None
                 ch = chr(cp)
                 cat = unicodedata.category(ch)
@@ -142,6 +152,7 @@ def work(args):
                     A = X.anchors(f, k, p)
                     if cp in X.STEM_TOP:
                         A['top'] = (X.STEM_TOP[cp], A['top'][1])
+                    A = _carry(A, p, y0, sdx)
                     anc = {kk: (int(round(v[0])), int(round(v[1]))) for kk, v in A.items()}
                 out.append((kind, cp, g, anc, None))
             elif kind == 'extra':  # dotless form of a soft-dotted letter (unencoded)
@@ -150,22 +161,27 @@ def work(args):
                 A = X.anchors(f, 'lc', p)
                 if cp in (0x012F, 0x1ECB, 0x1E2D, 0x0268):            # i-based: over the stem of ı
                     A['top'] = (X.STEM_TOP[0x0131], A['top'][1])
+                fin, y0, sdx = xitalic.final(cp, p, f)
+                A = _carry(A, p, y0, sdx)
                 anc = {kk: (int(round(v[0])), int(round(v[1]))) for kk, v in A.items()}
-                out.append((kind, cp, _trace(f), anc, None))
+                out.append((kind, cp, _trace(fin), anc, None))
             else:  # combining mark
                 att = X.MARKS[cp][1]
                 mf = X.mark_field(cp, p, False)
                 b = X.bbox(mf)
+                # italics: each mark is slanted about its own attachment height (the class anchor's
+                # y), so the anchor point itself does not move and the mark leans from it
                 if att == 'top':
                     dy = p.xh + X.TOP_GAP_LC
-                    f = X.shift(mf, 0, dy)
+                    f = X.shear(X.shift(mf, 0, dy), p.tan, p.xh)
                     top = b[3] + dy
-                    extra = {'mkmk': (MARK_X, int(top + X.STACK_GAP - X.TOP_GAP_LC))}
+                    ymk = top + X.STACK_GAP - X.TOP_GAP_LC
+                    extra = {'mkmk': (int(round(MARK_X + (ymk - p.xh) * p.tan)), int(ymk))}
                 elif att == 'bottom':
-                    f = X.shift(mf, 0, -X.BOTTOM_GAP + 30)
+                    f = X.shear(X.shift(mf, 0, -X.BOTTOM_GAP + 30), p.tan, 0)
                     extra = {}
                 else:
-                    f = mf
+                    f = X.shear(mf, p.tan, 0)
                     extra = {}
                 import xafrican
                 dx = MARK_X + (0 if cp in xafrican.DOUBLE_MARKS else -300)   # double marks span two cells
@@ -262,9 +278,9 @@ def features(glyph_of, anchors, mark_info, p, dotless_of=None):
     return "\n".join(lines)
 
 
-def build(bold, out, procs=2):
+def build(bold, out, italic=False, procs=2):
     import glyphs as G
-    p = G.P(bold)
+    p = G.P(bold, italic)
     X, C = load()
     cps = charset()
     marks = sorted(X.MARKS)
@@ -274,9 +290,11 @@ def build(bold, out, procs=2):
     chunks = [items[i::procs * 6] for i in range(procs * 6)]
     t = time.time()
     with Pool(procs) as pool:
-        results = pool.map(work, [(bold, ch) for ch in chunks])
+        results = pool.map(work, [(bold, italic, ch) for ch in chunks])
     res = [r for rr in results for r in rr]
-    style = "Bold" if bold else "Regular"
+    style = {(False, False): "Regular", (True, False): "Bold", (False, True): "Italic",
+             (True, True): "Bold Italic"}[(bold, italic)]
+    ps_style = style.replace(' ', '')
     errors = [(k, hex(cp), e) for k, cp, g, a, e in res if g is None]
     print(f"{style}: {len(res)} glyphs in {time.time() - t:.0f}s; errors: {len(errors)}")
     for e in errors[:40]:
@@ -337,11 +355,13 @@ def build(bold, out, procs=2):
             ymax = max(ymax, g.yMax)
     fb.setupHorizontalMetrics(metrics)
     asc, desc, gap = 960, -280, 0
-    fb.setupHorizontalHeader(ascent=asc, descent=desc, lineGap=gap)
+    # caret slope: rise / run = 1 / tan(slant)
+    fb.setupHorizontalHeader(ascent=asc, descent=desc, lineGap=gap, caretSlopeRise=1000 if italic else 1,
+                             caretSlopeRun=int(round(1000 * p.tan)) if italic else 0)
     fb.setupNameTable({
         'familyName': FAMILY, 'styleName': style,
-        'uniqueFontIdentifier': f"{FAMILY.replace(' ', '')}-{style};{VERSION}",
-        'fullName': f"{FAMILY} {style}", 'psName': f"{FAMILY.replace(' ', '')}-{style}",
+        'uniqueFontIdentifier': f"{FAMILY.replace(' ', '')}-{ps_style};{VERSION}",
+        'fullName': f"{FAMILY} {style}", 'psName': f"{FAMILY.replace(' ', '')}-{ps_style}",
         'version': f"Version {VERSION}",
         'copyright': COPYRIGHT,
         'licenseDescription': "This Font Software is licensed under the SIL Open Font License, Version 1.1. "
@@ -355,7 +375,7 @@ def build(bold, out, procs=2):
                        "Greek, IPA, mathematics, arrows and box drawing.",
     }, mac=False)
     fb.setupOS2(version=4, xAvgCharWidth=ADV, usWeightClass=700 if bold else 400, usWidthClass=5, fsType=0,
-                achVendID='NONE', fsSelection=(0x20 if bold else 0x40) | 0x80 | 0x100,   # + USE_TYPO_METRICS, WWS
+                achVendID='NONE', fsSelection=(0x20 if bold else (0 if italic else 0x40)) | (0x01 if italic else 0) | 0x80 | 0x100,
                 sTypoAscender=asc, sTypoDescender=desc, sTypoLineGap=gap,
                 usWinAscent=max(asc, ymax), usWinDescent=max(-desc, -ymin),
                 sxHeight=p.xh, sCapHeight=p.cap,
@@ -363,14 +383,15 @@ def build(bold, out, procs=2):
                 panose=dict(bFamilyType=2, bSerifStyle=2, bWeight=8 if bold else 5, bProportion=9, bContrast=4,
                             bStrokeVariation=0, bArmStyle=0, bLetterForm=0, bMidline=0, bXHeight=0),
                 yStrikeoutPosition=p.ma - 10, yStrikeoutSize=p.OP, usDefaultChar=0, usBreakChar=32, usMaxContext=3)
-    fb.setupPost(isFixedPitch=1, underlinePosition=UNDERLINE[0], underlineThickness=UNDERLINE[1])
-    fb.font['head'].macStyle = 1 if bold else 0
+    fb.setupPost(isFixedPitch=1, underlinePosition=UNDERLINE[0], underlineThickness=UNDERLINE[1],
+                 italicAngle=-p.slant)
+    fb.font['head'].macStyle = (1 if bold else 0) | (2 if italic else 0)
     gasp = newTable('gasp')
     gasp.gaspRange = {0xFFFF: GASP_SYMMETRIC_SMOOTHING | GASP_SYMMETRIC_GRIDFIT | GASP_DOGRAY | GASP_GRIDFIT}
     fb.font['gasp'] = gasp
     fea = features(glyph_of, anchors, mark_info, p, dotless_of)
     os.makedirs(BUILD_DIR, exist_ok=True)
-    with open(os.path.join(BUILD_DIR, f'features-{style}.fea'), 'w') as fh:
+    with open(os.path.join(BUILD_DIR, f'features-{ps_style}.fea'), 'w') as fh:
         fh.write(fea)
     addOpenTypeFeaturesFromString(fb.font, fea)
     fb.font['OS/2'].recalcUnicodeRanges(fb.font)
@@ -381,43 +402,78 @@ def build(bold, out, procs=2):
 
 
 
-def finalize(paths):
-    """Family-level fix-ups after the styles are built (also when only one was rebuilt):
-    one set of win metrics covering every glyph of every style, STAT and meta tables."""
+def save_if_changed(font, path):
+    """Write `font` to `path` only if the bytes differ (head.modified is kept), so a font file that
+    another program holds open (an installed copy, a viewer) blocks the build only if it really
+    has to change."""
+    import io
+    font.recalcTimestamp = False
+    buf = io.BytesIO()
+    font.save(buf)
+    data = buf.getvalue()
+    if os.path.exists(path):
+        with open(path, 'rb') as fh:
+            if fh.read() == data:
+                return False
+    try:
+        with open(path, 'wb') as fh:
+            fh.write(data)
+    except PermissionError:
+        raise SystemExit(f'{path} is open in another program (an installed copy or a viewer?); '
+                         f'close it and run the build again')
+    return True
+
+
+def finalize(paths, built=None):
+    """Family-level fix-ups after the styles are built: one set of win metrics covering every glyph
+    of every style, STAT and meta tables. Every style is read; only the styles in `built` (default:
+    all) are written. A style left out must already carry the family's win metrics."""
     from fontTools.ttLib import TTFont
     from fontTools.otlLib.builder import buildStatTable
     paths = [p for p in paths if os.path.exists(p)]
     fonts = [TTFont(p) for p in paths]
     ymax = max(f['head'].yMax for f in fonts)
     ymin = min(f['head'].yMin for f in fonts)
+    built = set(paths if built is None else built)
     for f, path in zip(fonts, paths):
-        f['head'].fontRevision = float(VERSION)
         os2 = f['OS/2']
+        if path not in built:
+            if (os2.usWinAscent, os2.usWinDescent) != (max(os2.sTypoAscender, ymax),
+                                                      max(-os2.sTypoDescender, -ymin)):
+                raise SystemExit(f'{os.path.basename(path)} needs new win metrics: rebuild every style')
+            continue
+        f['head'].fontRevision = float(VERSION)
         os2.usWinAscent = max(os2.sTypoAscender, ymax)
         os2.usWinDescent = max(-os2.sTypoDescender, -ymin)
         bold = os2.usWeightClass == 700
+        italic = bool(os2.fsSelection & 1)
         buildStatTable(f, [
             dict(tag='wght', name='Weight', values=[
                 dict(value=700, name='Bold') if bold else
                 dict(value=400, name='Regular', flags=2, linkedValue=700)]),
-            dict(tag='ital', name='Italic', values=[dict(value=0, name='Roman', flags=2, linkedValue=1)]),
+            dict(tag='ital', name='Italic', values=[
+                dict(value=1, name='Italic') if italic else
+                dict(value=0, name='Roman', flags=2, linkedValue=1)]),
         ], elidedFallbackName=2)
         meta = newTable('meta')
         meta.data = {'dlng': 'Latn, Grek', 'slng': 'Latn, Grek'}
         f['meta'] = meta
-        f.save(path)
-        print('finalized', os.path.basename(path), 'win', os2.usWinAscent, os2.usWinDescent)
+        changed = save_if_changed(f, path)
+        print('finalized', os.path.basename(path), 'win', os2.usWinAscent, os2.usWinDescent,
+              '' if changed else '(unchanged)')
 
 
 if __name__ == '__main__':
     os.makedirs(FONT_DIR, exist_ok=True)
-    which = [a for a in sys.argv[1:] if a in ('r', 'b')] or ['r', 'b']
-    paths = {s: os.path.join(FONT_DIR, f'{FILE_STEM}-{s}.ttf') for s in ('Regular', 'Bold')}
-    if 'r' in which:
-        build(False, paths['Regular'])
-    if 'b' in which:
-        build(True, paths['Bold'])
-    finalize(paths.values())
+    styles = {'r': ('Regular', False, False), 'b': ('Bold', True, False),
+              'i': ('Italic', False, True), 'bi': ('BoldItalic', True, True)}
+    which = [a for a in sys.argv[1:] if a in styles] or list(styles)
+    paths = {name: os.path.join(FONT_DIR, f'{FILE_STEM}-{name}.ttf') for name, _, _ in styles.values()}
+    for key in which:
+        name, bold, italic = styles[key]
+        build(bold, paths[name], italic)
+    built = [paths[styles[k][0]] for k in which]
+    finalize(list(paths.values()), built)
     if '--no-hint' not in sys.argv:
         import hint                  # ttfautohint, strongest settings (see hint.py)
-        hint.hint_family(list(paths.values()))
+        hint.hint_family(built)
