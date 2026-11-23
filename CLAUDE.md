@@ -110,6 +110,7 @@ make proof        # glyph-book PNGs per block → build/proof/
 make check        # fontspector googlefonts profile -> build/fontspector/ (no make? `sh check.sh`)
 make hint         # re-hint fonts/ttf from build/unhinted/ (buildx.py already hints; --no-hint skips)
 make hintqa       # pedantic bytecode check (7-72 ppem, v35/v40, gray/mono) + weight alignment
+cd sources && python termproof.py /tmp/t.png 11,13,16   # terminal proof, all styles, light + dark
 ```
 
 From `sources/`:
@@ -277,6 +278,40 @@ Always **look at proofs** (Read the PNG) after changing a glyph; build only when
 - Language conventions: Latvian comma-below (ģ with turned comma above); ď ľ ť Ľ use the apostrophe
   caron; Vietnamese acute/hook to the right of the circumflex, grave to the left, tones stacked above
   the breve; Romanian Ș Ț comma-below (from Unicode decomposition); Turkish/Gagauz Ş ş keep cedilla.
+
+
+### Terminals first
+The primary use is terminals and code at 11–16 px. `docs/terminal-design-research.md` collects the
+literature (Bigelow on Go Mono, Carter on Georgia/Verdana, Beier & Larson 2010, Larson & Carter 2015
+Sitka, Morris et al. 2002, Arditi & Cho 2005, DIN 1450) and the rules taken from it: low contrast with
+sturdy thin strokes and serifs (none under ~0.5 px at 12 px — hence C 54 / Hb 50 / HC 48 / T 44 in
+Regular since v1.500), wide narrow letters with centred feet (r, i, l), confusables kept apart, open
+apertures, sturdy punctuation (&& must stay dark), italic stems +5 % (+3 % Bold) because slanted stems
+cannot snap to pixels. **Judge every change with `python termproof.py OUT.png 11,13,16`** (all four
+styles hinted, code and confusable groups, light and dark), not only at display size.
+
+### Drawing rules (design review, v1.500)
+Lessons from reviewing every glyph at display size. Keep them when drawing new glyphs.
+- **Ball terminals** (`hook_with_ball`): the ball sits on the inside of the hook's curve, flush with
+  the stroke's outer edge, centred on the stroke's end. Then the end cap is swallowed and stroke and
+  ball read as one teardrop. A ball hung below or behind the end leaves a notch (old r and f).
+- **Related letters share construction:** r's arm is n's arch cut short (`r_arm`: same spring point,
+  same shoulder, then a turn into the ball). A flat-topped arm on a hairline reads as a lollipop.
+- **Small closed forms** (% zeros, @, & loop): size strokes like small figures (~0.5–0.55 × the cap
+  stem) and check that the counters stay open in Bold. `ring()` thickness eats the counter from the
+  outside.
+- **Teardrops and tapers as geometry:** the comma (and every quote built from it) is a circle plus
+  a tail between two tangent circular arcs. Pen strokes that taper to a point over a short distance
+  wobble and pinch.
+- **Continuous strokes where the eye expects one:** &'s loop flows into its bowl and φ's loop into
+  its stem, each with the same tangent and thickness at the join.
+- **Turns:** keep a curve's tangents consistent with its chords (a tangent shallower than the chord
+  makes an S-bend), and its inner radius larger than half the stroke width, or the stroke folds
+  into a slit. Heavy Bold strokes need wider turns or density relief (`p.dn`).
+- **Check confusables:** a curled italic x reads as χ, and an aleph whose arms meet the diagonal at
+  one point reads as X.
+- **Review at display size, in context:** `sheet.py OUT.png "TEXT" FONT…` draws glyphs large in their
+  cells with metric lines; `prev.py` / `xprev.py` draw straight from the fields.
 
 ---
 
@@ -465,8 +500,9 @@ FAIL under the same profile. Reuse its practice:
 
 1. ~~**Italic**~~ — done in v1.400 (§5.5). Earlier note: true cursive italic, as the original brief asks (single-storey a, descending f,
    entry/exit strokes instead of serifs), same 600 grid; then Bold Italic.
-2. **Glyph quality pass:** ℵ ℘ ϑ are rough; & @ % are the weakest; ≺ ≻ are basic; ∡ is missing its arc;
-   Æ Œ æ œ ĳ are condensed composites; Greek tonos capitals are squeezed.
+2. **Glyph quality pass:** done in v1.500 for r t , ; quotes & @ % ℵ ϑ ≺ ≻ ∡ ∞ φ, italic r x, and all ball
+   terminals (§6, "Drawing rules"). Still open: ℘ is crude; Æ Œ æ œ ĳ are condensed composites;
+   Greek tonos capitals are squeezed; italic z is the slanted roman.
 3. **Cyrillic** (GF_Cyrillic_Core), **polytonic Greek**.
 4. ~~Hinting~~ — done in v1.300 (§5.4). Possible next step: manual deltas for the 9 stacked-accent
    capitals that still touch at 14/16 px, or a lower usWinAscent trade-off.
@@ -494,3 +530,7 @@ FAIL under the same profile. Reuse its practice:
   unhinted-scaled, accent-gap deltas; `hint.py`, `hintqa.py`, `make hint`/`hintqa`. fontspector: 0 FAIL.
 - **v1.400** — Italic and Bold Italic: cursive lowercase, 10° slant with italic centring and GPOS anchor transport,
   upright box drawing; all four styles hinted. fontspector (4 styles): 0 FAIL.
+- **v1.500** — terminal-first review (docs/terminal-design-research.md): lower contrast (C/Hb/HC/T up),
+  r with a centred foot, new 2 (curved spine), sturdier &, italic stem compensation, `termproof.py`;
+  design review: flush ball terminals (all hooks), r from the n arch, geometric comma and quotes, gentler t,
+  redrawn & @ % ℵ ϑ ≺ ≻ ∞ φ, ∡ arc restored, italic r and x; `sheet.py` review tool.

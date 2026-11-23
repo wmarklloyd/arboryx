@@ -39,7 +39,7 @@ import engine as E
 import glyphs as G
 import xcore as X
 from xcore import field, shear, shift, mirror_x, bbox
-from engine import rect, circle, U, I, D, SU, stroke, Pen, keep_above, keep_below, keep_left, keep_right
+from engine import rect, circle, line, U, I, D, SU, stroke, Pen, keep_above, keep_below, keep_left, keep_right
 from glyphs import foot, bracket, stem_with_flag, bowl_right, n_arch, hook_with_ball, diag, halfplane
 
 UPRIGHT = [(0x2190, 0x2200), (0x2300, 0x2400), (0x2500, 0x2600), (0x27F0, 0x2800), (0x2900, 0x2980)]
@@ -252,13 +252,28 @@ def i_p(p):
 
 @ital('r')
 def i_r(p):
+    """The roman r's arch-derived arm (glyphs.r_arm) on a footless stem."""
     S = p.S
-    sl = 154
+    sl = 196                                         # same stem position as the roman r
     sr = sl + S
     st = stem_with_flag(p, sl, sr, 0, p.xh + 4, 58)
-    wt = p.pen.width(0) + 4
-    nodes = [((sl + sr) / 2, p.xh - 175, 64), (370, p.xh + p.o - wt / 2, 0), (476, p.xh - 62, -60)]
-    return U(st, hook_with_ball(p, nodes, [p.C * 0.6, wt, p.C], drop=0.3, dx=-14))
+    return U(st, G.r_arm(p, sl, sr))
+
+
+@ital('x')
+def i_x(p):
+    """Italic x in the vocabulary of the italic v w y: flat tops with the roman head serifs, the thick
+    diagonal leaving with an exit flick at the bottom right, the thin diagonal cut plain at its foot.
+    (A curled entry reads as a Greek chi.)"""
+    S = p.S * 0.96
+    wt = p.pen.width(0) + 2
+    thick = stroke([(150, p.xh + 40, -62), (380, 96, -62), (452, -p.o + wt / 2, 0), (522, 92, 56)],
+                   p.pen, widths=[S, S, wt, p.C])
+    thick = close_slivers(I(thick, keep_below(p.xh), U(keep_below(EXIT_TOP + 8), keep_left(452))))
+    thin = I(line(112, 0, 488, p.xh, p.HC * 1.1), keep_above(0), keep_below(p.xh))
+    f = U(thick, thin)
+    return bracket(p, f, foot(p, 70, 236, y=p.xh, top=True), foot(p, 404, 540, y=p.xh, top=True),
+                   k=p.k * 0.6)
 
 
 @ital('k')

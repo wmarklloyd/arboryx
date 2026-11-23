@@ -162,111 +162,109 @@ uni259F n 0-18
 uni25CC n 0-167
 upblock n 0-3
 # Accents kept 1 px clear of the letter where hinting closed the gap
-Adieresis touch 176-207 yshift 1 @ 14, 15, 16, 20, 31
-Amacron touch 176-179 yshift 1 @ 14, 15
-Aring touch 176-211 yshift 1 @ 14, 15, 16, 20, 31
-Aringacute touch 176-228 yshift 1 @ 15, 20, 31
-Edieresis touch 180-211 yshift 1 @ 14, 15, 16, 20
-Edotaccent touch 180-195 yshift 1 @ 15
-Emacron touch 180-183 yshift 1 @ 14, 15
+Adieresis touch 159-190 yshift 1 @ 14, 15, 16, 20, 31
+Amacron touch 159-162 yshift 1 @ 14, 15, 20, 21
+Aring touch 159-194 yshift 1 @ 14, 15, 16, 20, 31
+Aringacute touch 159-210 yshift 1 @ 15, 20, 31
+Edieresis touch 177-208 yshift 1 @ 14, 15, 16, 20
+Edotaccent touch 177-192 yshift 1 @ 15
+Emacron touch 177-180 yshift 1 @ 15, 20, 21
 Idieresis touch 190-221 yshift 1 @ 14, 15, 16, 20
 Idotaccent touch 190-205 yshift 1 @ 15
-Imacron touch 190-193 yshift 1 @ 14, 15
+Imacron touch 190-193 yshift 1 @ 15, 20, 21
 Iotadieresis touch 190-221 yshift 1 @ 14, 15, 16, 20
-Oacute touch 68-79 yshift 1 @ 21
-Ocircumflex touch 68-92 yshift 1 @ 19
-Otilde touch 68-127 yshift 1 @ 25
-Racute touch 223-234 yshift 1 @ 14, 15
-Uacute touch 184-195 yshift 1 @ 14, 15
-Udieresis touch 184-215 yshift 1 @ 14, 15, 16, 20
-Ugrave touch 184-195 yshift 1 @ 14, 15
-Uhungarumlaut touch 184-217 yshift 1 @ 14, 15
-Upsilondieresis touch 234-265 yshift 1 @ 14, 15, 16, 20
-Uring touch 184-219 yshift 1 @ 14, 15, 16, 20
-Wacute touch 131-142 yshift 1 @ 14, 15
-Wdieresis touch 131-162 yshift 1 @ 14, 15, 16, 20
-Wgrave touch 131-142 yshift 1 @ 14, 15
-Ydieresis touch 234-265 yshift 1 @ 14, 15, 16, 20
+Oacute touch 66-87 yshift 1 @ 19, 21
+Ocircumflex touch 66-90 yshift 1 @ 19
+Ohungarumlaut touch 66-103 yshift 1 @ 23
+Otilde touch 66-125 yshift 1 @ 25
+Racute touch 229-250 yshift 1 @ 14, 15
+Uacute touch 168-189 yshift 1 @ 14, 15
+Udieresis touch 168-199 yshift 1 @ 14, 15, 16, 20
+Ugrave touch 168-189 yshift 1 @ 14, 15
+Upsilondieresis touch 219-250 yshift 1 @ 14, 15, 16, 20
+Uring touch 168-203 yshift 1 @ 14, 15, 16, 20
+Wdieresis touch 127-158 yshift 1 @ 14, 15, 16, 20
+Ydieresis touch 219-250 yshift 1 @ 14, 15, 16, 20
 Zdotaccent touch 93-108 yshift 1 @ 15
-adieresis touch 165-196 yshift 1 @ 13, 18, 19
-aring touch 165-186 yshift 1 @ 14, 16
-aringacute touch 165-225 yshift 1 @ 14, 16
-cdotaccent touch 76-93 yshift 1 @ 14, 16
-ebreve touch 90-122 yshift 1 @ 11
-edieresis touch 90-121 yshift 1 @ 13, 18, 19
-edotaccent touch 90-107 yshift 1 @ 14, 16
-gbreve touch 176-208 yshift 1 @ 11
-gdotaccent touch 176-193 yshift 1 @ 14
-iotadieresis touch 67-98 yshift 1 @ 13, 18, 19, 25
-iotadieresistonos touch 67-137 yshift 1 @ 13, 18, 19, 25
+adieresis touch 163-194 yshift 1 @ 13, 18, 19
+aring touch 163-184 yshift 1 @ 14, 16
+aringacute touch 163-219 yshift 1 @ 14, 16
+cdotaccent touch 77-94 yshift 1 @ 14, 16
+edieresis touch 83-114 yshift 1 @ 13, 18, 19
+edotaccent touch 83-100 yshift 1 @ 14, 16
+emacron touch 83-86 yshift 1 @ 20, 21
+gdotaccent touch 266-283 yshift 1 @ 14, 16
+iotadieresis touch 65-96 yshift 1 @ 13, 18, 19, 25
+iotadieresistonos touch 65-131 yshift 1 @ 13, 18, 19, 25
 odieresis touch 62-93 yshift 1 @ 13, 18, 19
-ohungarumlaut touch 62-125 yshift 1 @ 13
-uni01D1 touch 68-92 yshift 1 @ 19
-uni01D5 touch 184-219 yshift 1 @ 15, 16, 20
-uni01D7 touch 184-232 yshift 1 @ 14, 15, 16, 20
-uni01D9 touch 184-244 yshift 1 @ 14, 15, 16, 20
-uni01DB touch 184-232 yshift 1 @ 14, 15, 16, 20
-uni01DE touch 176-211 yshift 1 @ 14, 15, 16, 20, 31
-uni01DF touch 165-200 yshift 1 @ 13, 18, 19
-uni01E1 touch 165-186 yshift 1 @ 14, 16
-uni01E2 touch 209-212 yshift 1 @ 14, 15
-uni020C touch 68-101 yshift 1 @ 21
-uni0210 touch 223-256 yshift 1 @ 14, 15
-uni0214 touch 184-217 yshift 1 @ 14, 15
-uni0226 touch 176-191 yshift 1 @ 15
-uni0227 touch 165-182 yshift 1 @ 14, 16
+uni01D1 touch 66-90 yshift 1 @ 19
+uni01D5 touch 168-203 yshift 1 @ 15, 16, 20
+uni01D7 touch 168-215 yshift 1 @ 14, 15, 16, 20
+uni01D9 touch 168-228 yshift 1 @ 14, 15, 16, 20
+uni01DB touch 168-215 yshift 1 @ 14, 15, 16, 20
+uni01DE touch 159-194 yshift 1 @ 15, 16, 20, 31
+uni01DF touch 163-198 yshift 1 @ 13, 18, 19
+uni01E1 touch 163-184 yshift 1 @ 14, 16
+uni01E2 touch 230-233 yshift 1 @ 14, 15, 20, 21
+uni01EC touch 149-152 yshift 1 @ 20, 21
+uni020C touch 66-103 yshift 1 @ 19, 21
+uni0210 touch 229-266 yshift 1 @ 14, 15
+uni0214 touch 168-205 yshift 1 @ 14, 15
+uni0226 touch 159-174 yshift 1 @ 15
+uni0227 touch 163-180 yshift 1 @ 14, 16
 uni022B touch 62-97 yshift 1 @ 13, 18, 19
-uni022C touch 68-131 yshift 1 @ 25
-uni022E touch 68-83 yshift 1 @ 23
+uni022C touch 66-129 yshift 1 @ 25
+uni022E touch 66-81 yshift 1 @ 23
 uni022F touch 62-79 yshift 1 @ 14, 16
 uni0231 touch 62-83 yshift 1 @ 14, 16
-uni0232 touch 234-237 yshift 1 @ 14, 15
-uni0233 touch 159-162 yshift 1 @ 13, 24, 25
-uni1E02 touch 178-193 yshift 1 @ 15
-uni1E0A touch 158-173 yshift 1 @ 15
-uni1E14 touch 180-200 yshift 1 @ 14, 15
-uni1E16 touch 180-200 yshift 1 @ 14, 15
-uni1E1E touch 174-189 yshift 1 @ 15
-uni1E22 touch 294-309 yshift 1 @ 15
-uni1E26 touch 294-325 yshift 1 @ 14, 15, 16, 20
-uni1E27 touch 217-248 yshift 1 @ 14, 16, 18
-uni1E2E touch 190-238 yshift 1 @ 14, 15, 16, 20
-uni1E38 touch 170-173 yshift 1 @ 14, 15
-uni1E40 touch 232-247 yshift 1 @ 15
-uni1E41 touch 258-275 yshift 1 @ 14, 16
-uni1E44 touch 186-201 yshift 1 @ 15
-uni1E45 touch 202-219 yshift 1 @ 14, 16
-uni1E56 touch 189-204 yshift 1 @ 15
-uni1E57 touch 180-197 yshift 1 @ 14, 16
-uni1E58 touch 223-238 yshift 1 @ 15
-uni1E59 touch 144-161 yshift 1 @ 14, 16
-uni1E5E touch 0-3 yshift -1 @ 25
-uni1E61 touch 89-106 yshift 1 @ 14, 16
-uni1E69 touch 114-131 yshift 1 @ 14, 16
+uni0232 touch 219-222 yshift 1 @ 14, 15, 20, 21
+uni0233 touch 209-212 yshift 1 @ 20, 21, 24, 25
+uni1E02 touch 180-195 yshift 1 @ 15
+uni1E0A touch 161-176 yshift 1 @ 15
+uni1E14 touch 177-196 yshift 1 @ 15, 20, 21
+uni1E15 touch 83-121 yshift 1 @ 20, 21
+uni1E16 touch 177-196 yshift 1 @ 15, 20, 21
+uni1E17 touch 83-121 yshift 1 @ 20, 21
+uni1E19 touch 0-24 yshift -1 @ 36
+uni1E1E touch 171-186 yshift 1 @ 15
+uni1E1F touch 177-192 yshift 1 @ 25
+uni1E22 touch 288-303 yshift 1 @ 15
+uni1E26 touch 288-319 yshift 1 @ 14, 15, 16, 20
+uni1E27 touch 221-252 yshift 1 @ 14, 16, 18
+uni1E2E touch 190-237 yshift 1 @ 14, 15, 16, 20
+uni1E38 touch 170-173 yshift 1 @ 15, 20, 21
+uni1E40 touch 225-240 yshift 1 @ 15
+uni1E41 touch 267-284 yshift 1 @ 14, 16
+uni1E44 touch 169-184 yshift 1 @ 15
+uni1E45 touch 213-230 yshift 1 @ 14, 16
+uni1E56 touch 184-199 yshift 1 @ 15
+uni1E57 touch 182-199 yshift 1 @ 14, 16
+uni1E58 touch 229-244 yshift 1 @ 15
+uni1E59 touch 159-176 yshift 1 @ 14, 16
+uni1E61 touch 91-108 yshift 1 @ 14, 16
+uni1E69 touch 107-124 yshift 1 @ 14, 16
 uni1E6A touch 136-151 yshift 1 @ 15
-uni1E78 touch 184-260 yshift 1 @ 20
-uni1E86 touch 131-146 yshift 1 @ 15
-uni1E87 touch 93-110 yshift 1 @ 14, 16
-uni1E8A touch 255-270 yshift 1 @ 15
-uni1E8B touch 197-214 yshift 1 @ 14, 16
-uni1E8C touch 255-286 yshift 1 @ 14, 15, 16, 20
-uni1E8D touch 197-228 yshift 1 @ 13, 18, 19, 25
-uni1E8E touch 234-249 yshift 1 @ 15
-uni1E8F touch 159-176 yshift 1 @ 14, 16
-uni1E94 touch 0-3 yshift -1 @ 23
+uni1E86 touch 127-142 yshift 1 @ 15
+uni1E87 touch 116-133 yshift 1 @ 14, 16
+uni1E8A touch 234-249 yshift 1 @ 15
+uni1E8B touch 213-230 yshift 1 @ 14, 16
+uni1E8C touch 234-265 yshift 1 @ 14, 15, 16, 20
+uni1E8D touch 213-244 yshift 1 @ 13, 18, 19, 25
+uni1E8E touch 219-234 yshift 1 @ 15
+uni1E8F touch 209-226 yshift 1 @ 14, 16
+uni1E94 touch 0-3 yshift -1 @ 21
 uni1E97 touch 123-154 yshift 1 @ 14, 16, 18, 20
-uni1E98 touch 93-114 yshift 1 @ 14, 16, 18
-uni1E99 touch 159-180 yshift 1 @ 14, 16
-uni1EC3 touch 90-319 yshift 1 @ 13
-uni1ED0 touch 68-105 yshift 1 @ 19
-uni1ED2 touch 68-105 yshift 1 @ 19
-uni1ED4 touch 68-267 yshift 1 @ 19
-uni1ED6 touch 68-138 yshift 1 @ 19
-uni212B touch 176-211 yshift 1 @ 14, 15, 16, 20, 31
-uring touch 165-186 yshift 1 @ 14
-wdieresis touch 93-124 yshift 1 @ 13, 18, 19, 25
-yacute touch 159-197 yshift 1 @ 16, 17, 20, 21, 24, 25, 28
-ycircumflex touch 159-186 yshift 1 @ 16, 17, 20, 21, 24, 25, 28
-ydieresis touch 159-190 yshift 1 @ 13, 18, 19, 25
-ygrave touch 159-197 yshift 1 @ 16, 17, 20, 21, 24, 25, 28
-zdotaccent touch 121-138 yshift 1 @ 14, 16
+uni1E98 touch 116-137 yshift 1 @ 14, 16, 18
+uni1E99 touch 209-230 yshift 1 @ 14, 16
+uni1ED0 touch 66-106 yshift 1 @ 19
+uni1ED2 touch 66-106 yshift 1 @ 19
+uni1ED4 touch 66-265 yshift 1 @ 19
+uni1ED6 touch 66-136 yshift 1 @ 19
+uni212B touch 159-194 yshift 1 @ 14, 15, 16, 20, 31
+uring touch 172-193 yshift 1 @ 14, 20
+wdieresis touch 116-147 yshift 1 @ 13, 18, 19, 25
+yacute touch 209-243 yshift 1 @ 16, 17, 20, 21, 24, 25, 28
+ycircumflex touch 209-236 yshift 1 @ 16, 17, 20, 21, 24, 25, 28
+ydieresis touch 209-240 yshift 1 @ 13, 18, 19, 25
+ygrave touch 209-243 yshift 1 @ 16, 17, 20, 21, 24, 25, 28
+zdotaccent touch 116-133 yshift 1 @ 14, 16

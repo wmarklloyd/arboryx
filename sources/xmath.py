@@ -8,7 +8,7 @@ from xcore import reg, field, shift, mirror_x, mirror_y, rot180, scale, resample
 from xlatin import squeeze, sup, inf, smallcap
 from engine import (rect, circle, ellipse, halfplane, poly, line, U, I, D, SU, Pen, stroke, empty,
                     keep_right, keep_left, keep_above, keep_below)
-from glyphs import (foot, bracket, ring, dbowl, diag, c_stroke, hook_with_ball, beak, period_dot, HS)
+from glyphs import (foot, bracket, ring, dbowl, diag, dgw, c_stroke, hook_with_ball, beak, period_dot, HS)
 
 F = lambda ch, p: field(ord(ch), p)
 
@@ -414,11 +414,25 @@ def g_hbar_planck(p):
 
 @reg(0x2135)
 def g_aleph(p):
+    """Aleph: a thick diagonal from a serifed top left to a footed bottom right; a short upper-right
+    arm rising from the diagonal to a small hook; a lower-left leg dropping from it to a foot. The
+    arms stop well short of the diagonal's corners (reaching them turns the sign into an X)."""
     S = p.S
-    d = diag(110, p.xh + 120, 490, 0, S * 0.9, ylo=0, yhi=p.xh + 120)
-    a = stroke([(420, p.xh + 120, -90), (420, 420, -110), (330, 320, -150)], Pen(S * 0.8, p.C), widths=[p.HC * 1.3, S * 0.8, p.HC])
-    b = stroke([(260, 260, -110), (180, 120, -100), (180, 0, -90)], Pen(S * 0.8, p.C), widths=[p.HC, S * 0.8, S * 0.8])
-    return U(d, a, b, foot(p, 110, 260), foot(p, 360, 540, y=p.xh + 120, top=True))
+    H = p.cap
+    d = diag(150, H - 30, 470, 0, dgw(150, H, 470, 0, S * 1.05), ylo=0, yhi=H - 30)
+    # the arms leave the diagonal at different heights -- the right arm low, the left leg high --
+    # which gives the sign its twist; meeting at one point makes an X
+    arm = stroke([(352, 250, 62), (420, 470, 80), (432, H - 52, 94)], Pen(S * 0.8, p.C),
+                 widths=[p.HC * 1.2, S * 0.62, S * 0.6])
+    arm = U(arm, hook_with_ball(p, [(432, H - 60, 90), (462, H - 8, 20), (520, H - 30, -40)],
+                                [S * (0.44 if p.bold else 0.56), p.C, p.C], R=p.ball * 0.6))
+    leg = stroke([(258, 446, -120), (196, 260, -100), (186, 40, -90)], Pen(S * 0.8, p.C),
+                 widths=[p.HC * 1.2, S * 0.62, S * 0.6])
+    leg = U(leg, rect(186 - S * 0.3, 0, 186 + S * 0.3, 60))
+    f = U(d, arm, leg)
+    # the diagonal's top ends like the font's other diagonals (x v w): flat, with a head serif
+    return bracket(p, f, foot(p, 110, 262), foot(p, 396, 548), foot(p, 92, 248, y=H - 30, top=True),
+                   k=p.k * 0.7)
 
 
 @reg(0x2118)
@@ -508,9 +522,11 @@ def g_fourthroot(p):
 
 @reg(0x221E)
 def g_infinity(p):
-    w = p.OP * 0.9
-    a = ring(196, p.ma, 140, 118, w * 1.2, w * 0.72, rot=-24)
-    b = ring(404, p.ma, 140, 118, w * 1.2, w * 0.72, rot=24)
+    """Two large open loops crossing at the centre, with contrast: thick on the outer sides, thin
+    where they cross, so the sign is light enough to sit among the operators."""
+    w = p.OP * 0.86
+    a = ring(176, p.ma, 150, 120, w * 0.98, w * 0.56, rot=-18)
+    b = ring(424, p.ma, 150, 120, w * 0.98, w * 0.56, rot=18)
     return U(a, b)
 
 
@@ -928,8 +944,10 @@ def g_notgreaterequal(p):
 
 @reg(0x227A)
 def g_precedes(p):
-    w = p.OP * 0.95
-    a = stroke([(490, p.ma + 220, 200), (300, p.ma + 70, 220), (110, p.ma, 180)], Pen(w * 1.1, w * 0.9), widths=[w, w, w * 0.9])
+    """Each arm is one arc: steep at its outer end, horizontal where the two meet at the point."""
+    w = p.OP * 0.9
+    a = stroke([(492, p.ma + 228, 238), (110, p.ma + w * 0.18, 180)], Pen(w * 1.1, w * 0.85),
+               widths=[w * 0.92, w * 0.82])
     b = mirror_y(a, p.ma)
     return U(a, b)
 
@@ -1155,7 +1173,8 @@ def g_angle(p):
 @reg(0x2221)
 def g_measuredangle(p):
     w = p.OP * 0.8
-    arc = I(ring(90, 0, 280, 280, w, w, n=2, rot=0), keep_above(0), keep_right(200), halfplane(90, 0, 470, 520))
+    # the arc between the two arms (the half-plane keeps the side inside the angle)
+    arc = I(ring(90, 0, 280, 280, w, w, n=2, rot=0), keep_above(0), keep_right(200), halfplane(470, 520, 90, 0))
     return U(field(0x2220, p), arc)
 
 

@@ -8,7 +8,7 @@ modulated strokes with near-vertical stress, bracketed serifs, ball terminals.
 import math
 import numpy as np
 from engine import (rect, circle, ellipse, halfplane, poly, line, U, I, D, SU, SD,
-                    Pen, stroke, stroke_end, ellipse_point, wedge, empty,
+                    Pen, stroke, stroke_end, ellipse_point, wedge, empty, bezier_path, _bez,
                     keep_right, keep_left, keep_above, keep_below)
 
 GLYPHS = {}
@@ -36,10 +36,17 @@ class P:
         self.o = 12                      # overshoot
         self.S = 134 if b else 88        # lowercase stem
         self.SC = 142 if b else 94       # uppercase stem
-        self.T = 46 if b else 34         # serif thickness
-        self.C = 64 if b else 46         # thin of curves
-        self.Hb = 60 if b else 44        # bars
-        self.HC = 56 if b else 40        # hairline diagonals / thin stems
+        if italic:
+            # slanted stems cannot snap to whole pixels the way upright ones do, so at terminal
+            # sizes they render greyer: a little more weight keeps comments as dark as code
+            k = 1.03 if b else 1.05
+            self.S, self.SC = self.S * k, self.SC * k
+        # Terminal-size contrast (docs/terminal-design-research.md): thin strokes, bars, hairline
+        # diagonals and serifs stay above ~0.5 px at 12 px, so they read as strokes, not grey haze.
+        self.T = 54 if b else 44         # serif thickness
+        self.C = 72 if b else 54         # thin of curves
+        self.Hb = 66 if b else 50        # bars
+        self.HC = 62 if b else 48        # hairline diagonals / thin stems
         self.OP = 104 if b else 68       # operators & punctuation strokes
         self.k = 26 if b else 22         # bracket radius
         self.ma = 290                    # math axis
@@ -119,12 +126,28 @@ def dgw(x0, y0, x1, y1, wh):
 
 
 def hook_with_ball(p, nodes, widths, pen=None, R=None, drop=0.45, dx=0.0):
+    """Stroke ending in a ball terminal. The ball sits on the inside of the hook's curve with its
+    outer edge flush with the stroke's outer edge, and is pulled back over the stroke's end, so the
+    square end of the stroke is swallowed and stroke and ball read as one teardrop. (`drop`/`dx`
+    only apply where the stroke ends straight and there is no inside.)"""
     pen = p.pen if pen is None else pen
     s = stroke(nodes, pen, widths=widths)
-    (ex, ey), d = stroke_end(nodes)
+    (ex, ey), u = stroke_end(nodes)
     R = p.ball if R is None else R
-    b = circle(ex + dx, ey - R * drop, R)
-    return SU(s, b, p.k * 0.9)
+    we = widths[-1] if widths[-1] is not None else pen.width(math.degrees(math.atan2(u[1], u[0])))
+    seg = bezier_path(nodes)[-1]
+    _, der = _bez(seg, [0.6])
+    u0 = der[0] / np.linalg.norm(der[0])
+    turn = u0[0] * u[1] - u0[1] * u[0]                # >0: the hook turns left (counter-clockwise)
+    if abs(turn) < 0.02:
+        b = circle(ex + dx, ey - R * drop, R)
+    else:
+        nx, ny = (-u[1], u[0]) if turn > 0 else (u[1], -u[0])   # towards the inside of the curve
+        # centre on the stroke's end, flush with its outer edge: the end cap's corners then lie
+        # inside the ball (pulling the ball back along the stroke would let the outer corner show)
+        off = R - we / 2 + 1
+        b = circle(ex + nx * off - u[0] * R * 0.08, ey + ny * off - u[1] * R * 0.08, R)
+    return SU(s, b, p.k * 1.1)
 
 
 def mirror(f):
@@ -254,17 +277,26 @@ def g_m(p):
     return bracket(p, f, foot(p, sl - 30, sr + 24), foot(p, ml - 24, mr + 24), foot(p, rl - 24, rr + 30))
 
 
+def r_arm(p, sl, sr):
+    """The r's arm is the n's arch cut short: it springs from the stem where the n's does, rounds
+    over the same shoulder, and turns down into a ball terminal (no flat top, no separate blob)."""
+    wt = p.pen.width(0) + 6
+    c = (sl + sr) / 2
+    nodes = [(c, p.xh - 190, 62), (c + 138, p.xh + p.o - wt / 2, 0), (c + 256, p.xh - 82, -70)]
+    return hook_with_ball(p, nodes, [p.C * 0.62, wt, p.C * 1.1], R=p.ball * 0.9)
+
+
 @glyph('r')
 def g_r(p):
+    # Terminal r: the stem sits nearer the middle of the cell and the foot is centred under it, so
+    # arm and foot balance. A foot running out to the right reads as a crossbar (Γ on a slab) at
+    # 11-14 px.
     S = p.S
-    sl = 154
+    sl = 196
     sr = sl + S
     st = stem_with_flag(p, sl, sr, 0, p.xh + 4, 58)
-    wt = p.pen.width(0) + 4
-    nodes = [((sl + sr) / 2, p.xh - 175, 64), (370, p.xh + p.o - wt / 2, 0), (476, p.xh - 62, -60)]
-    arm = hook_with_ball(p, nodes, [p.C * 0.6, wt, p.C], drop=0.3, dx=-14)
-    f = U(st, arm)
-    return bracket(p, f, foot(p, 92, 430))
+    f = U(st, r_arm(p, sl, sr))
+    return bracket(p, f, foot(p, sl - 96, sr + 96))
 
 
 @glyph('u')
@@ -482,8 +514,10 @@ def g_t(p):
     S = p.S
     sl = 196
     sr = sl + S
-    top = p.xh + 150
-    st = I(rect(sl, 220, sr, top), halfplane(sr, top, sl - 6, top - 64))
+    # the stem rises a modest distance above the x-height and is cut at a gentle angle, rising to
+    # the right, like a pen's entry -- not a tall spike
+    top = p.xh + 128
+    st = I(rect(sl, 220, sr, top), halfplane(sr + 4, top, sl - 4, top - 40))
     bar = rect(96, p.xh - p.Hb, 476, p.xh)
     bar = SU(bar, st, 8)
     tail = stroke([((sl + sr) / 2, 230, -90), ((sl + sr) / 2 + 150, p.C / 2 - p.o + 4, 0),
@@ -960,15 +994,19 @@ def g_1(p):
 
 @glyph('2')
 def g_2(p):
+    # A round, open top and a spine that sweeps down in one curve, steep under the bowl and
+    # flattening into the base -- unmistakably not a Z (straight diagonal) at terminal sizes.
+    # Drawn from the base up so the ball terminal ends the stroke (flush, see hook_with_ball).
     S = p.SC
-    wt = p.penU.width(0)
-    nodes = [(132, p.cap - 152, 80), (296, p.cap + p.o - wt / 2, 0), (474 - S * 0.48, p.cap - 196, -90),
-             (360, 330, -128), (112, p.Hb, -128)]
-    sp = stroke(nodes, p.penU, widths=[p.C, wt, S * 0.98, S * 0.94, S * 0.85])
+    wt = p.penU.width(0) + 2
+    xr = 486 - S * 0.5
+    nodes = [(130, 40, 35), (260, 170, 46), (390, 340, 60), (xr, p.cap - 206, 90),
+             (300, p.cap + p.o - wt / 2, 180), (142, p.cap - 150, -104)]
+    sp = hook_with_ball(p, nodes, [S * 0.82, S * 0.88, S * 0.94, S * 0.98, wt, p.C],
+                        pen=p.penU, R=p.ball * 0.92)
     sp = I(sp, keep_above(0))
-    b0 = circle(150, p.cap - 168, p.ball)
-    bot = rect(100, 0, 512, p.Hb + 8)
-    return U(SU(sp, b0, p.k), bot, beak(p, 512, 0, 170, 'up', 'right'))
+    bot = rect(98, 0, 508, p.Hb + 8)
+    return U(SU(sp, bot, 18), beak(p, 508, 0, 150, 'up', 'right'))
 
 
 @glyph('3')
@@ -1060,11 +1098,22 @@ def g_period(p):
 
 @glyph(',')
 def g_comma(p):
+    """A teardrop drawn as geometry: the period's round head, and a tail between two circular arcs
+    that leave the head with vertical tangents (outer arc from its rightmost point, inner arc from
+    its lower left) and meet in a sharp tip below and to the left. Quotes are built from this."""
     r = p.dot
-    d = circle(300, r - 2, r)
-    tail = stroke([(300 + r * 0.55, r * 0.4, -80), (280, -110, -118), (226, -170, -140)], p.pen,
-                  widths=[r * 1.3, r * 0.75, p.HC * 0.7])
-    return SU(d, tail, 18)
+    cy = r - 2
+    head = circle(300, cy, r)
+    T = (300 - 0.8 * r, cy - 2.7 * r)                 # tip
+    a, b = T[0] - (300 + r), T[1] - cy
+    Ro = -(a * a + b * b) / (2 * a)
+    outer = circle(300 + r - Ro, cy, Ro)
+    P = (300 - 0.45 * r, cy - 0.88 * r)               # inner arc leaves the head here
+    a2, b2 = T[0] - P[0], T[1] - P[1]
+    Ri = (a2 * a2 + b2 * b2) / (-2 * a2)
+    inner = circle(P[0] - Ri, P[1], Ri)
+    tail = I(outer, D(keep_below(cy), inner), keep_above(T[1]))
+    return SU(head, tail, r * 0.1)
 
 
 @glyph(':')
@@ -1264,39 +1313,57 @@ def g_dollar(p):
 
 @glyph('%')
 def g_percent(p):
-    w = p.OP * 0.9
-    a = ring(160, 560, 98, 140, w * 1.25, w * 0.62, rot=0)
-    b = ring(440, 140, 98, 140, w * 1.25, w * 0.62, rot=0)
-    d = diag(110, -10, 490, p.cap + 10, dgw(110, 0, 490, 700, w * 0.85))
+    """Two oval zeros with the figures' contrast (thick sides, thin top and bottom) and open
+    counters, on a slash lighter than the zeros' stems."""
+    # small-figure weights: ~0.5 of the capital stem, so the counters stay open in Bold too
+    w = p.SC * (0.5 if p.bold else 0.54)
+    a = ring(166, 546, 104, 130, w, p.C * 0.9, n=2.15, rot=0)
+    b = ring(434, 152, 104, 130, w, p.C * 0.9, n=2.15, rot=0)
+    d = diag(122, -12, 478, p.cap + 12, dgw(122, 0, 478, 700, p.OP * (0.8 if p.bold else 0.9)))
     return U(a, b, d)
 
 
 @glyph('&')
 def g_amp(p):
-    S = p.SC * p.dn
-    pen = Pen(S, p.C * p.dn, angle=10, power=1.5)
+    """Transitional ampersand: a small upper loop whose left side flows straight down into the lower
+    bowl (one stroke, same tangent and thickness where they meet), the bowl swinging round the bottom
+    and rising into a serifed arm, and a leg from the loop's lower right, thin at the top and thick
+    at the baseline. Text weights, open counters."""
+    # terminal sizes: near-letter stroke weights and a large loop, so && stays a clear, dark,
+    # full-height sign at 11-13 px (a light, fussy & shrinks to a squiggle there)
+    S = p.SC * (0.8 if p.bold else 0.86)
+    C = p.C * 1.1
+    pen = Pen(S, C, angle=10, power=1.5)
     wt = pen.width(0) + 2
-    nodes = [(548, 0, 131), (330, 252, 128), (214, 420, 110), (182, 566, 84),
-             (272, p.cap + p.o - wt / 2, 0), (376, 590, -92), (300, 466, -142),
-             (106 + S / 2, 236, -92), (262, -p.o + wt / 2, 0), (424, 96, 52), (476, 300, 78)]
-    widths = [S * 0.98, S * 0.98, S * 0.8, S * 0.6, wt, S * 0.6, p.C * 1.3, S * 0.98, wt,
-              p.C * 1.5, p.C * 1.2]
-    f = I(stroke(nodes, pen, widths=widths), keep_above(0))
-    return SU(f, foot(p, 420, 566, y=322, top=True), 14)
+    lcx, lcy, lrx, lry, lth = 268, 540, 112, 136, S * 0.6
+    loop = ring(lcx, lcy, lrx, lry, lth, C, n=2.1, rot=-8)
+    x_left, arm_y = 70, 330
+    lower = stroke([(lcx - lrx + lth / 2, lcy - 6, -94), (x_left + S / 2, 200, -90),
+                    (262, -p.o + wt / 2, 0), (404, 86, 46), (458, arm_y - 20, 78)],
+                   pen, widths=[lth, S, wt, C * 1.3, C * 1.05])
+    arm = foot(p, 400, 556, y=arm_y + 12, top=True)
+    leg = I(line(300, 430, 534, 0, S * 0.7, S * 1.0), keep_above(0), keep_below(450))
+    return I(U(loop, SU(lower, arm, 12), leg), keep_above(-p.o))
+
 
 @glyph('@')
 def g_at(p):
-    w = p.OP * (0.64 if p.bold else 0.92)
-    cx, cy = 300, 300
-    outer = ring(cx, cy, 252, 338, w * 1.3, w * 0.62, rot=0)
-    outer = D(outer, wedge(cx, cy, -44, -6))
-    inner = ring(282, cy + 6, 104 if p.bold else 98, 136, w * (0.92 if p.bold else 1.1), w * 0.52, rot=0)
-    sx = 284 + 92 - w * 0.4
-    st = rect(sx, cy - 118, sx + w * 1.1, cy + 134)
-    (ex, ey), _ = ellipse_point(cx, cy, 252 - w * 0.65, 338 - w * 0.3, -3, 2.1)
-    tail = stroke([(sx + w * 0.7, cy - 112, -34), (ex, ey, 86)],
-                  Pen(w * 1.2, w * 0.7), widths=[w * 0.95, w * 1.28])
-    return SU(SU(U(outer, inner), st, 6), tail, 8)
+    """A single-storey a whose stem runs on into an outer ring of the same weight: open inner
+    counter, ring opened at the lower right where the a's tail flows into it."""
+    w = p.OP * (0.72 if p.bold else 0.78)
+    cx, cy = 300, 304
+    R, Ry = 266, 330
+    outer = ring(cx, cy, R, Ry, w * 1.15, w * 0.68, n=2.1, rot=0)
+    outer = D(outer, wedge(cx, cy, -52, -8))
+    ix = 270
+    inner = ring(ix, cy, 112, 146, w * 0.95, w * 0.62, n=2.1, rot=0)
+    sx = ix + 112 - w * 0.62
+    st = rect(sx, cy - 150, sx + w * 1.25, cy + 146)
+    (ex, ey), _ = ellipse_point(cx, cy, R - w * 0.58, Ry - w * 0.34, -8, 2.1)
+    tail = stroke([(sx + w * 0.62, cy - 140, -70), (sx + 96, cy - 168, 12), (ex, ey, 70)],
+                  Pen(w * 1.25, w * 0.7), widths=[w * 1.2, w * 0.9, w * 1.12])
+    return SU(U(outer, inner, st), tail, 10)
+
 
 @glyph(' ')
 def g_space(p):

@@ -15,7 +15,7 @@ from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.agl import UV2AGL
 
 FAMILY = "Arbor Mono"          # single source of truth for the family name
-VERSION = "1.400"
+VERSION = "1.500"
 REPO_URL = "https://github.com/wmarklloyd/monoserif"
 COPYRIGHT = f"Copyright 2026 The {FAMILY} Project Authors ({REPO_URL})"
 UNDERLINE = (-150, 70)      # post.underlinePosition / Thickness, shared by every style
@@ -395,11 +395,30 @@ def build(bold, out, italic=False, procs=2):
         fh.write(fea)
     addOpenTypeFeaturesFromString(fb.font, fea)
     fb.font['OS/2'].recalcUnicodeRanges(fb.font)
-    fb.save(out)
+    import io
+    buf = io.BytesIO()
+    fb.save(buf)
+    write_bytes_retry(out, buf.getvalue())
     print("saved", out, len(order), "glyphs")
     return glyph_of
 
 
+
+
+def write_bytes_retry(path, data, tries=20, wait=1.5):
+    """Write a font file, retrying while another program briefly holds it open (on this machine a
+    viewer/indexer opens fonts/ttf/*.ttf right after each write)."""
+    import time
+    for i in range(tries):
+        try:
+            with open(path, 'wb') as fh:
+                fh.write(data)
+            return
+        except PermissionError:
+            if i == tries - 1:
+                raise SystemExit(f'{path} stayed open in another program for {tries * wait:.0f} s; '
+                                 f'close it and build again')
+            time.sleep(wait)
 
 
 def save_if_changed(font, path):
@@ -415,12 +434,7 @@ def save_if_changed(font, path):
         with open(path, 'rb') as fh:
             if fh.read() == data:
                 return False
-    try:
-        with open(path, 'wb') as fh:
-            fh.write(data)
-    except PermissionError:
-        raise SystemExit(f'{path} is open in another program (an installed copy or a viewer?); '
-                         f'close it and run the build again')
+    write_bytes_retry(path, data)
     return True
 
 

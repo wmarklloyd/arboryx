@@ -328,11 +328,16 @@ def g_upsilon(p):
 @reg(0x03C6)
 def g_phi(p):
     S = p.S
-    left = stroke([(220, p.xh - 10, 200), (90 + S / 2, 260, -90), (300, -p.o + p.C / 2 + 2, 0),
-                   (510 - S / 2, 260, 90), (330, p.xh, 180), (300, 400, -90)], _pen(p),
-                  widths=[p.C, S, None, S, None, S * 0.9])
-    st = rect(300 - S / 2, p.desc, 300 + S / 2, 380)
-    return U(left, st)
+    # one stroke: a small hook at the top left, round the bottom, up the right side, over the top in
+    # a wide arc and down the middle, where it becomes the stem
+    S = S * p.dn                                     # density relief: two strokes and a stem in one cell
+    pen = _pen(p, p.dn)
+    wt = pen.width(0) + 2
+    loop = stroke([(222, p.xh - 4, 206), (90 + S / 2, 260, -90), (300, -p.o + p.C / 2 + 2, 0),
+                   (510 - S / 2, 260, 90), (406, p.xh + p.o - wt / 2, 180), (300, p.xh - 160, -90),
+                   (300, 40, -90)], pen, widths=[p.C, S, None, S, wt, S * 0.95, S])
+    st = rect(300 - S / 2, p.desc, 300 + S / 2, 60)
+    return U(loop, st)
 
 
 @reg(0x03C7)
@@ -366,10 +371,14 @@ def g_omega(p):
 # variants used in mathematics
 @reg(0x03D1)
 def g_thetasym(p):
+    """Script theta: a u-shaped left stroke rises on the right into a tall loop, which curls back
+    over the top and comes down to cross the right side as a horizontal stroke."""
     S = p.S
-    nodes = [(110, 330, 60), (230, 420, 0), (330, 300, -100), (230, 160, -170), (250, 520, 70),
-             (380, p.asc + p.o - p.C / 2, 0), (470, 560, -90), (440, 100, -100), (520, 0, -10)]
-    return stroke(nodes, _pen(p, 0.9), widths=[p.C, p.C * 1.2, S * 0.7, p.C, S * 0.7, p.C, S * 0.9, S * 0.85, p.C])
+    pen = _pen(p, 0.9)
+    wt = pen.width(0) + 2
+    nodes = [(118, 404, -64), (178, 120, -84), (270, -p.o + wt / 2, 0), (408, 200, 82), (432, 520, 90),
+             (346, p.asc + p.o - wt / 2, 180), (248, 560, -92), (300, 404, -30), (410, 380, 0), (540, 380, 0)]
+    return stroke(nodes, pen, widths=[p.C, S * 0.82, wt, S * 0.88, S * 0.85, wt, S * 0.7, p.C * 1.1, p.C, p.C])
 
 
 @reg(0x03D5)
