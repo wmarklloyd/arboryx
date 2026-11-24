@@ -1,6 +1,6 @@
-# Designing Arbor Mono for terminals — research notes
+# Designing Jaspera Mono for terminals — research notes
 
-Arbor Mono's primary use is terminals and code editors: 11–16 px, hinted, dark-on-light and
+Jaspera Mono's primary use is terminals and code editors: 11–16 px, hinted, dark-on-light and
 light-on-dark, letters read in flanked context (code), with Regular, Bold, Italic (comments) and
 Bold Italic (keywords) mixed on one grid. These notes collect what the design literature and the
 legibility research say about that use, and the design rules taken from them. Compiled 2026-11-23.
@@ -51,7 +51,7 @@ legibility research say about that use, and the design rules taken from them. Co
 - Punctuation that is slightly larger helps in code (Dico Code, per Wilson; Input sizes punctuation
   "large and clear in the context of code").
 
-## Rules for Arbor Mono
+## Rules for Jaspera Mono
 
 1. **Low contrast, sturdy hairlines.** Thin strokes, bars and serifs must survive at 12–14 px: no
    element much under ~0.5 px at 12 px (≈ 42 units). Raise the thin stroke, bar, hairline-diagonal and

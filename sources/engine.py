@@ -1,4 +1,4 @@
-"""Arbor Mono glyph engine.
+"""Jaspera Mono glyph engine.
 
 Glyphs are built as signed distance fields (negative = ink) from primitives:
 boxes, (super)ellipses, convex polygons, and variable-width pen strokes along
@@ -11,7 +11,7 @@ import numpy as np
 from skimage import measure
 
 STEP = 1.0
-X0, X1, Y0, Y1 = -120.0, 720.0, -340.0, 1020.0
+X0, X1, Y0, Y1 = -330.0, 930.0, -340.0, 1020.0   # symmetric about x = 300; wide enough for proportional W, Œ, …
 xs = np.arange(X0, X1 + STEP / 2, STEP, dtype=np.float32)
 ys = np.arange(Y0, Y1 + STEP / 2, STEP, dtype=np.float32)
 XX, YY = np.meshgrid(xs, ys)
@@ -243,6 +243,23 @@ class Pen:
         return self.thin + (self.thick - self.thin) * s ** self.power
 
 
+def _convex(q):
+    """True when the quad's corners all turn the same way (a simple convex quadrilateral)."""
+    sg = 0
+    for i in range(4):
+        ax, ay = q[i]
+        bx, by = q[(i + 1) % 4]
+        cx, cy = q[(i + 2) % 4]
+        z = (bx - ax) * (cy - by) - (by - ay) * (cx - bx)
+        if abs(z) < 1e-9:
+            continue
+        s = 1 if z > 0 else -1
+        if sg and s != sg:
+            return False
+        sg = s
+    return True
+
+
 def stroke(nodes, pen, widths=None, step=5.0, return_outline=False):
     """Variable-width stroke. nodes as in bezier_path; widths: per-node width or None
     (None -> pen model). Between nodes widths blend with smoothstep."""
@@ -277,7 +294,16 @@ def stroke(nodes, pen, widths=None, step=5.0, return_outline=False):
     out = empty()
     for i in range(len(L) - 1):
         q = [R[i], R[i + 1], L[i + 1], L[i]]
-        out = np.minimum(out, poly(q))
+        if _convex(q):
+            out = np.minimum(out, poly(q))
+        else:
+            # where the stroke bends sharply while its width changes, a segment's quad twists or
+            # turns concave; poly() assumes a convex shape and would leave a white crack across the
+            # stroke. Triangles on both diagonals cover the quad whatever its shape.
+            for t in ((q[0], q[1], q[2]), (q[0], q[2], q[3]), (q[0], q[1], q[3]), (q[1], q[2], q[3])):
+                (ax, ay), (bx, by), (cx, cy) = t
+                if abs((bx - ax) * (cy - ay) - (by - ay) * (cx - ax)) > 2.0:    # skip slivers (a flat
+                    out = np.minimum(out, poly(t))                              # triangle is a line)
     # exact magnitude: distance to the stroke outline, sign from the quad union
     outline = L + R[::-1]
     dist = empty()
@@ -297,7 +323,32 @@ def stroke(nodes, pen, widths=None, step=5.0, return_outline=False):
         dist[rs, cs] = np.minimum(dist[rs, cs], dd)
     near = dist < m
     inside = out < 0.05
+    # specks: a triangle's tip can leave a pixel or two of 'inside' off the stroke; drop them
+    from scipy.ndimage import label as _label
+    lab, n = _label(inside)
+    if n > 1:
+        sz = np.bincount(lab.ravel())
+        tiny = sz < 12
+        tiny[0] = False
+        if tiny.any():
+            inside = inside & ~tiny[lab]
     out = np.where(inside, -np.minimum(dist, m), np.where(near, dist, out)).astype(np.float32)
+    # Where a heavy stroke turns tightly its inner outline loops back on itself; the loop lies in
+    # white space, and the distance to it claims ink where there is none (or white inside the ink).
+    # Invisible at offset 0, but any later emboldening or erosion turns it into ghost fragments.
+    # Bound the field by the exact distance to the stroke's own pixels, in a window around it.
+    pts = np.array(L + R)
+    x0, y0 = pts.min(0) - m - 2
+    x1, y1 = pts.max(0) + m + 2
+    rs, cs = _win(x0, y0, x1, y1)
+    ins = inside[rs, cs]
+    if ins.any() and not ins.all():
+        from scipy.ndimage import distance_transform_edt as _edt
+        d_out = _edt(~ins) - 0.5
+        d_in = _edt(ins) - 0.5
+        w = out[rs, cs]
+        out[rs, cs] = np.where(ins, np.minimum(w, -np.maximum(np.minimum(-w, m), d_in - 0.5)),
+                               np.maximum(w, np.minimum(d_out - 0.5, m))).astype(np.float32)
     if return_outline:
         return out, L, R
     return out

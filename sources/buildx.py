@@ -1,4 +1,4 @@
-"""Build the full Arbor Mono character set (Regular, Bold) with GPOS mark positioning."""
+"""Build the full Jaspera Mono character set (Regular, Bold) with GPOS mark positioning."""
 import os
 import sys
 import time
@@ -14,8 +14,13 @@ from fontTools.ttLib.tables._g_a_s_p import GASP_SYMMETRIC_SMOOTHING, GASP_SYMME
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.agl import UV2AGL
 
-FAMILY = "Arbor Mono"          # single source of truth for the family name
-VERSION = "1.500"
+FAMILY = "Jaspera Mono"          # single source of truth for the family name
+PROP_FAMILY = "Jaspera"          # the proportional companion family (xprop.py)
+# proportional spaces (U+0020/U+00A0 use SPACE_W): advance widths
+SPACE_W = 260
+PROP_SPACES = {0x2000: 500, 0x2001: 1000, 0x2002: 500, 0x2003: 1000, 0x2004: 333, 0x2005: 250, 0x2006: 167,
+               0x2007: 600, 0x2008: None, 0x2009: 200, 0x200A: 100, 0x202F: 200, 0x205F: 222}
+VERSION = "2.100"
 REPO_URL = "https://github.com/wmarklloyd/monoserif"
 COPYRIGHT = f"Copyright 2026 The {FAMILY} Project Authors ({REPO_URL})"
 UNDERLINE = (-150, 70)      # post.underlinePosition / Thickness, shared by every style
@@ -40,7 +45,7 @@ SPACES = [0x2000, 0x2001, 0x2002, 0x2003, 0x2004, 0x2005, 0x2006, 0x2007, 0x2008
 
 
 def load():
-    import xcore, xlatin, xgreek, xmath, xbox, xextra, xafrican, xitalic, xcompose  # noqa: registers everything
+    import xcore, xlatin, xgreek, xmath, xbox, xextra, xafrican, xitalic, xprop, xcompose  # noqa: registers everything
     return xcore, xcompose
 
 
@@ -75,6 +80,8 @@ def mark_name(cp):
 
 def _trace(field, dx=0.0):
     import engine as E
+    import glyphs as G
+    field = G.clean_field(field)          # no specks or slits narrower than 6 units (defects.py)
     pen = TTGlyphPen(None)
     if dx:
         tp = TransformPen(pen, (1, 0, 0, 1, dx, 0))
@@ -123,27 +130,37 @@ def clean_glyph(g):
 
 
 def _carry(A, p, y0, dx):
-    """Italic: move anchors measured on the upright glyph through its slant and shift."""
+    """Move anchors measured on the upright glyph through its shift (proportional spacing, italic
+    centring) and slant."""
     import xitalic
-    if not p.italic:
+    if not p.italic and not dx:
         return A
     return {k: xitalic.anchor_xy(x, y, p, y0, dx) for k, (x, y) in A.items()}
 
 
 def work(args):
-    bold, italic, items = args
+    bold, italic, prop, items = args
     X, C = load()
     import glyphs as G
     import numpy as np
     import xitalic
-    p = G.P(bold, italic)
+    import xprop
+    p = G.P(bold, italic, prop)
+
+    def place(cp, f):
+        if p.prop:
+            fin, y0, sdx, adv = xprop.final(cp, p, f)
+        else:
+            fin, y0, sdx = xitalic.final(cp, p, f)
+            adv = ADV
+        return fin, y0, sdx, adv
     out = []
     for kind, cp in items:
         try:
             if kind == 'char':
                 f = C.get(cp, p)                        # upright (italics: the upright cursive design)
-                fin, y0, sdx = xitalic.final(cp, p, f)  # slanted and re-centred (romans: unchanged)
-                g = _trace(fin)
+                fin, y0, sdx, adv = place(cp, f)       # spaced / slanted and re-centred
+                g = _trace(fin, sdx if p.prop else 0.0)
                 anc = None
                 ch = chr(cp)
                 cat = unicodedata.category(ch)
@@ -154,17 +171,28 @@ def work(args):
                         A['top'] = (X.STEM_TOP[cp], A['top'][1])
                     A = _carry(A, p, y0, sdx)
                     anc = {kk: (int(round(v[0])), int(round(v[1]))) for kk, v in A.items()}
-                out.append((kind, cp, g, anc, None))
+                out.append((kind, cp, g, anc, adv))
             elif kind == 'extra':  # dotless form of a soft-dotted letter (unencoded)
                 import xextra
                 f = xextra.DOTLESS[cp](p)
                 A = X.anchors(f, 'lc', p)
                 if cp in (0x012F, 0x1ECB, 0x1E2D, 0x0268):            # i-based: over the stem of ı
                     A['top'] = (X.STEM_TOP[0x0131], A['top'][1])
-                fin, y0, sdx = xitalic.final(cp, p, f)
+                fin, y0, sdx, adv = place(cp, f)
                 A = _carry(A, p, y0, sdx)
                 anc = {kk: (int(round(v[0])), int(round(v[1]))) for kk, v in A.items()}
-                out.append((kind, cp, _trace(fin), anc, None))
+                out.append((kind, cp, _trace(fin, sdx if p.prop else 0.0), anc, adv))
+            elif kind == 'lig':  # proportional ligature (cp holds its glyph name)
+                f, adv = xprop.ligature(cp, p)
+                if p.italic:
+                    f = X.shear(f, p.tan, p.xh / 2)
+                out.append((kind, cp, _trace(f, xprop.LIG_ORIGIN), None, adv))
+            elif kind == 'alt':  # proportional slashed zero (mono drawing, spaced like the zero)
+                f = xprop.mono(ord('0'), p)
+                dx, adv = xprop.spacing(ord('0'), p)
+                if p.italic:
+                    f = X.shear(f, p.tan, p.cap / 2)
+                out.append((kind, cp, _trace(f, dx), None, adv))
             else:  # combining mark
                 att = X.MARKS[cp][1]
                 mf = X.mark_field(cp, p, False)
@@ -204,7 +232,7 @@ def notdef():
     return pen.glyph()
 
 
-def features(glyph_of, anchors, mark_info, p, dotless_of=None):
+def features(glyph_of, anchors, mark_info, p, dotless_of=None, advs=None, kern=''):
     import xcore as X
     lines = ["languagesystem DFLT dflt;", "languagesystem latn dflt;", "languagesystem grek dflt;", ""]
     marks_by = {'top': [], 'bottom': [], 'cedilla': [], 'ogonek': [], 'horn': []}
@@ -220,10 +248,11 @@ def features(glyph_of, anchors, mark_info, p, dotless_of=None):
     # mark feature
     lines.append("feature mark {")
     lines.append("  lookupflag 0;")
-    zx = ADV + MARK_X          # a base anchor here (at the mark's height) would mean a (0, 0) offset
+    advs = advs or {}
 
     def nz(x, y, ymark):
-        return x + 1 if (x == zx and y == ymark) else x
+        # a base anchor at advance + MARK_X (at the mark's height) would mean a (0, 0) offset
+        return x + 1 if (x == advs.get(g, ADV) + MARK_X and y == ymark) else x
 
     for g, A in sorted(anchors.items()):
         tx, ty = A['top']
@@ -271,30 +300,43 @@ def features(glyph_of, anchors, mark_info, p, dotless_of=None):
         rules = [f"  sub {k} by {glyph_of[v]};" for k, v in table.items() if v in glyph_of]
         lines.append(f"feature {feat} {{\n" + "\n".join(rules) + f"\n}} {feat};")
     # GDEF
+    extra_bases = ['f_i', 'f_l', 'f_f', 'f_f_i', 'f_f_l', 'zero.slash'] if p.prop else []
     bases = ' '.join([glyph_of[c] for c in sorted(glyph_of) if c not in mark_info] +
-                     sorted((dotless_of or {}).values()))
+                     sorted((dotless_of or {}).values()) + extra_bases)
     markg = ' '.join(mark_name(c) for c in mark_info)
     lines.append(f"table GDEF {{ GlyphClassDef [{bases}], , [{markg}], ; }} GDEF;")
+    if p.prop:
+        lines.append("feature liga {\n  sub f f i by f_f_i;\n  sub f f l by f_f_l;\n  sub f f by f_f;\n"
+                     "  sub f i by f_i;\n  sub f l by f_l;\n} liga;")
+        lines.append("feature zero {\n  sub zero by zero.slash;\n} zero;")
+    if kern:
+        lines.append(kern)
     return "\n".join(lines)
 
 
-def build(bold, out, italic=False, procs=2):
+def build(bold, out, italic=False, procs=2, prop=False):
     import glyphs as G
-    p = G.P(bold, italic)
+    p = G.P(bold, italic, prop)
+    family = PROP_FAMILY if prop else FAMILY
     X, C = load()
     cps = charset()
     marks = sorted(X.MARKS)
     import xextra
-    items = [('char', cp) for cp in cps] + [('mark', cp) for cp in marks] +             [('extra', cp) for cp in sorted(xextra.DOTLESS) if cp in cps]
+    items = [('char', cp) for cp in cps] + [('mark', cp) for cp in marks] + \
+            [('extra', cp) for cp in sorted(xextra.DOTLESS) if cp in cps]
+    if prop:
+        import xprop
+        items += [('lig', n) for n in xprop.LIGATURES] + [('alt', 'zero.slash')]
     # interleave to balance cost
     chunks = [items[i::procs * 6] for i in range(procs * 6)]
     t = time.time()
     with Pool(procs) as pool:
-        results = pool.map(work, [(bold, italic, ch) for ch in chunks])
+        results = pool.map(work, [(bold, italic, prop, ch) for ch in chunks])
     res = [r for rr in results for r in rr]
     style = {(False, False): "Regular", (True, False): "Bold", (False, True): "Italic",
              (True, True): "Bold Italic"}[(bold, italic)]
     ps_style = style.replace(' ', '')
+    fstem = family.replace(' ', '')
     errors = [(k, hex(cp), e) for k, cp, g, a, e in res if g is None]
     print(f"{style}: {len(res)} glyphs in {time.time() - t:.0f}s; errors: {len(errors)}")
     for e in errors[:40]:
@@ -308,9 +350,15 @@ def build(bold, out, italic=False, procs=2):
     mark_info = {}
     used = set(order)
     dotless_of = {}
-    korder = {'char': 0, 'mark': 1, 'extra': 2}
+    advs = {}
+    korder = {'char': 0, 'mark': 1, 'extra': 2, 'lig': 3, 'alt': 4}
     for kind, cp, g, anc, extra in sorted(res, key=lambda r: (korder[r[0]], r[1])):
         if g is None:
+            continue
+        if kind in ('lig', 'alt'):
+            glyf[cp] = g
+            order.append(cp)
+            advs[cp] = extra
             continue
         if kind == 'extra':
             if cp not in glyph_of:
@@ -320,6 +368,7 @@ def build(bold, out, italic=False, procs=2):
             order.append(name)
             dotless_of[glyph_of[cp]] = name
             anchors[name] = anc
+            advs[name] = extra
             continue
         name = gname(cp) if kind == 'char' else mark_name(cp)
         if name in used:
@@ -331,10 +380,24 @@ def build(bold, out, italic=False, procs=2):
         glyph_of[cp] = name
         if kind == 'char' and anc:
             anchors[name] = anc
+        if kind == 'char':
+            advs[name] = extra
         if kind == 'mark':
             mark_info[cp] = (X.MARKS[cp][1], extra)
-    for sp in SPACES:
-        cmap[sp] = 'space'
+    if prop:
+        # typographic spaces with their own widths (the mono font maps them all to its one space)
+        advs['space'] = SPACE_W
+        if 0x00A0 in glyph_of:
+            advs[glyph_of[0x00A0]] = SPACE_W
+        for sp, w in PROP_SPACES.items():
+            name = 'uni%04X' % sp
+            glyf[name] = TTGlyphPen(None).glyph()
+            order.append(name)
+            cmap[sp] = name
+            advs[name] = w if w is not None else advs.get(glyph_of.get(0x2E), 250)
+    else:
+        for sp in SPACES:
+            cmap[sp] = 'space'
     cmap[0x00A0] = glyph_of.get(0x00A0, 'space')
 
     fb = FontBuilder(1000, isTTF=True)
@@ -348,7 +411,7 @@ def build(bold, out, italic=False, procs=2):
         g = glyfT[name]
         g.recalcBounds(glyfT)
         lsb = g.xMin if g.numberOfContours else 0
-        adv = 0 if name in {mark_name(c) for c in mark_info} else ADV
+        adv = 0 if name in {mark_name(c) for c in mark_info} else (advs.get(name, ADV) if prop else ADV)
         metrics[name] = (adv, lsb)
         if g.numberOfContours:
             ymin = min(ymin, g.yMin)
@@ -359,11 +422,11 @@ def build(bold, out, italic=False, procs=2):
     fb.setupHorizontalHeader(ascent=asc, descent=desc, lineGap=gap, caretSlopeRise=1000 if italic else 1,
                              caretSlopeRun=int(round(1000 * p.tan)) if italic else 0)
     fb.setupNameTable({
-        'familyName': FAMILY, 'styleName': style,
-        'uniqueFontIdentifier': f"{FAMILY.replace(' ', '')}-{ps_style};{VERSION}",
-        'fullName': f"{FAMILY} {style}", 'psName': f"{FAMILY.replace(' ', '')}-{ps_style}",
+        'familyName': family, 'styleName': style,
+        'uniqueFontIdentifier': f"{fstem}-{ps_style};{VERSION}",
+        'fullName': f"{family} {style}", 'psName': f"{fstem}-{ps_style}",
         'version': f"Version {VERSION}",
-        'copyright': COPYRIGHT,
+        'copyright': COPYRIGHT.replace(FAMILY, family),
         'licenseDescription': "This Font Software is licensed under the SIL Open Font License, Version 1.1. "
                               "This license is available with a FAQ at: https://openfontlicense.org",
         'licenseInfoURL': "https://openfontlicense.org",
@@ -371,27 +434,34 @@ def build(bold, out, italic=False, procs=2):
         'manufacturer': "Mark Lloyd",
         'vendorURL': REPO_URL,
         'designerURL': REPO_URL,
-        'description': "A serifed monospace for code, terminals and academic writing: extended Latin, "
-                       "Greek, IPA, mathematics, arrows and box drawing.",
+        'description': ("A serifed text typeface, the proportional companion to Jaspera Mono: extended "
+                        "Latin, Greek, IPA, mathematics." if prop else
+                        "A serifed monospace for code, terminals and academic writing: extended Latin, "
+                        "Greek, IPA, mathematics, arrows and box drawing."),
     }, mac=False)
-    fb.setupOS2(version=4, xAvgCharWidth=ADV, usWeightClass=700 if bold else 400, usWidthClass=5, fsType=0,
+    nz_adv = [a for n, (a, _) in metrics.items() if a]
+    fb.setupOS2(version=4, xAvgCharWidth=int(round(sum(nz_adv) / len(nz_adv))) if prop else ADV, usWeightClass=700 if bold else 400, usWidthClass=5, fsType=0,
                 achVendID='NONE', fsSelection=(0x20 if bold else (0 if italic else 0x40)) | (0x01 if italic else 0) | 0x80 | 0x100,
                 sTypoAscender=asc, sTypoDescender=desc, sTypoLineGap=gap,
                 usWinAscent=max(asc, ymax), usWinDescent=max(-desc, -ymin),
                 sxHeight=p.xh, sCapHeight=p.cap,
                 ulCodePageRange1=(1 << 0) | (1 << 1) | (1 << 3) | (1 << 4) | (1 << 7) | (1 << 8),
-                panose=dict(bFamilyType=2, bSerifStyle=2, bWeight=8 if bold else 5, bProportion=9, bContrast=4,
+                panose=dict(bFamilyType=2, bSerifStyle=2, bWeight=8 if bold else 5, bProportion=3 if prop else 9, bContrast=4,
                             bStrokeVariation=0, bArmStyle=0, bLetterForm=0, bMidline=0, bXHeight=0),
                 yStrikeoutPosition=p.ma - 10, yStrikeoutSize=p.OP, usDefaultChar=0, usBreakChar=32, usMaxContext=3)
-    fb.setupPost(isFixedPitch=1, underlinePosition=UNDERLINE[0], underlineThickness=UNDERLINE[1],
+    fb.setupPost(isFixedPitch=0 if prop else 1, underlinePosition=UNDERLINE[0], underlineThickness=UNDERLINE[1],
                  italicAngle=-p.slant)
     fb.font['head'].macStyle = (1 if bold else 0) | (2 if italic else 0)
     gasp = newTable('gasp')
     gasp.gaspRange = {0xFFFF: GASP_SYMMETRIC_SMOOTHING | GASP_SYMMETRIC_GRIDFIT | GASP_DOGRAY | GASP_GRIDFIT}
     fb.font['gasp'] = gasp
-    fea = features(glyph_of, anchors, mark_info, p, dotless_of)
+    kern = ''
+    if prop:
+        import xkern
+        kern = xkern.kern_feature(fb.font, glyph_of, metrics, p)
+    fea = features(glyph_of, anchors, mark_info, p, dotless_of, advs if prop else None, kern)
     os.makedirs(BUILD_DIR, exist_ok=True)
-    with open(os.path.join(BUILD_DIR, f'features-{ps_style}.fea'), 'w') as fh:
+    with open(os.path.join(BUILD_DIR, f'features-{fstem}-{ps_style}.fea'), 'w') as fh:
         fh.write(fea)
     addOpenTypeFeaturesFromString(fb.font, fea)
     fb.font['OS/2'].recalcUnicodeRanges(fb.font)
@@ -479,15 +549,23 @@ def finalize(paths, built=None):
 
 if __name__ == '__main__':
     os.makedirs(FONT_DIR, exist_ok=True)
+    # r b i bi: Jaspera Mono;  pr pb pi pbi: Jaspera (proportional). No style given: Jaspera Mono, all four.
     styles = {'r': ('Regular', False, False), 'b': ('Bold', True, False),
               'i': ('Italic', False, True), 'bi': ('BoldItalic', True, True)}
-    which = [a for a in sys.argv[1:] if a in styles] or list(styles)
-    paths = {name: os.path.join(FONT_DIR, f'{FILE_STEM}-{name}.ttf') for name, _, _ in styles.values()}
-    for key in which:
-        name, bold, italic = styles[key]
-        build(bold, paths[name], italic)
-    built = [paths[styles[k][0]] for k in which]
-    finalize(list(paths.values()), built)
-    if '--no-hint' not in sys.argv:
-        import hint                  # ttfautohint, strongest settings (see hint.py)
-        hint.hint_family(built)
+    keys = [a for a in sys.argv[1:] if a in styles or (a[:1] == 'p' and a[1:] in styles) or a == 'p']
+    if 'p' in keys:                                     # 'p' alone: the whole proportional family
+        keys = [k for k in keys if k != 'p'] + ['p' + k for k in styles]
+    keys = keys or list(styles)
+    for prop, stem in ((False, FILE_STEM), (True, PROP_FAMILY.replace(' ', ''))):
+        which = [k[1:] if prop else k for k in keys if k.startswith('p') == prop and (k[1:] if prop else k) in styles]
+        if not which:
+            continue
+        paths = {name: os.path.join(FONT_DIR, f'{stem}-{name}.ttf') for name, _, _ in styles.values()}
+        for key in which:
+            name, bold, italic = styles[key]
+            build(bold, paths[name], italic, prop=prop)
+        built = [paths[styles[k][0]] for k in which]
+        finalize(list(paths.values()), built)
+        if '--no-hint' not in sys.argv:
+            import hint                  # ttfautohint, strongest settings (see hint.py)
+            hint.hint_family(built)

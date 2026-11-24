@@ -1,43 +1,43 @@
-name: "Arbor Mono"
+name: "Jaspera Mono"
 designer: "Mark Lloyd"
 license: "OFL"
 category: "MONOSPACE"
 date_added: "2026-11-23"
 fonts {
-  name: "Arbor Mono"
+  name: "Jaspera Mono"
   style: "normal"
   weight: 400
-  filename: "ArborMono-Regular.ttf"
-  post_script_name: "ArborMono-Regular"
-  full_name: "Arbor Mono Regular"
-  copyright: "Copyright 2026 The Arbor Mono Project Authors (https://github.com/wmarklloyd/monoserif)"
+  filename: "JasperaMono-Regular.ttf"
+  post_script_name: "JasperaMono-Regular"
+  full_name: "Jaspera Mono Regular"
+  copyright: "Copyright 2026 The Jaspera Mono Project Authors (https://github.com/wmarklloyd/monoserif)"
 }
 fonts {
-  name: "Arbor Mono"
+  name: "Jaspera Mono"
   style: "normal"
   weight: 700
-  filename: "ArborMono-Bold.ttf"
-  post_script_name: "ArborMono-Bold"
-  full_name: "Arbor Mono Bold"
-  copyright: "Copyright 2026 The Arbor Mono Project Authors (https://github.com/wmarklloyd/monoserif)"
+  filename: "JasperaMono-Bold.ttf"
+  post_script_name: "JasperaMono-Bold"
+  full_name: "Jaspera Mono Bold"
+  copyright: "Copyright 2026 The Jaspera Mono Project Authors (https://github.com/wmarklloyd/monoserif)"
 }
 fonts {
-  name: "Arbor Mono"
+  name: "Jaspera Mono"
   style: "italic"
   weight: 400
-  filename: "ArborMono-Italic.ttf"
-  post_script_name: "ArborMono-Italic"
-  full_name: "Arbor Mono Italic"
-  copyright: "Copyright 2026 The Arbor Mono Project Authors (https://github.com/wmarklloyd/monoserif)"
+  filename: "JasperaMono-Italic.ttf"
+  post_script_name: "JasperaMono-Italic"
+  full_name: "Jaspera Mono Italic"
+  copyright: "Copyright 2026 The Jaspera Mono Project Authors (https://github.com/wmarklloyd/monoserif)"
 }
 fonts {
-  name: "Arbor Mono"
+  name: "Jaspera Mono"
   style: "italic"
   weight: 700
-  filename: "ArborMono-BoldItalic.ttf"
-  post_script_name: "ArborMono-BoldItalic"
-  full_name: "Arbor Mono Bold Italic"
-  copyright: "Copyright 2026 The Arbor Mono Project Authors (https://github.com/wmarklloyd/monoserif)"
+  filename: "JasperaMono-BoldItalic.ttf"
+  post_script_name: "JasperaMono-BoldItalic"
+  full_name: "Jaspera Mono Bold Italic"
+  copyright: "Copyright 2026 The Jaspera Mono Project Authors (https://github.com/wmarklloyd/monoserif)"
 }
 subsets: "greek"
 subsets: "latin"

@@ -1,4 +1,4 @@
-# monoserif — Arbor Mono
+# monoserif — Jaspera Mono
 
 Project file for Claude Code. Read this first; it is the complete context for the project.
 
@@ -6,11 +6,12 @@ Project file for Claude Code. Read this first; it is the complete context for th
 
 ## 1. What this is
 
-**Arbor Mono** is an original serifed monospace typeface, built entirely in code (Python). It is meant
+**Jaspera Mono** is an original serifed monospace typeface, built entirely in code (Python). It is meant
 to be elegant enough for academic writing and robust enough for terminals and code editors.
 
 - Four styles: **Regular** (400), **Bold** (700), **Italic** and **Bold Italic** (true cursive italics,
   10°, v1.400). Static TTFs in `fonts/ttf/`.
+- **Jaspera** (v2.000): the proportional companion family, four styles, built from the same sources (§5.6).
 - **1,449 glyphs per style, 1,452 code points.** Every spacing glyph advances exactly 600 units
   (UPM 1000); the 36 combining marks are zero-width.
 - Coverage: complete Basic Latin, Latin-1, Latin Extended-A; Latin Extended Additional (Vietnamese,
@@ -21,7 +22,7 @@ to be elegant enough for academic writing and robust enough for terminals and co
 - Fully covers Google Fonts **GF_Latin_Core** (list in `docs/gf_latin_core.txt`) and **GF_Latin_African** (557/557).
 - License intent: **SIL OFL 1.1**. Goal: publish on GitHub and onboard to **Google Fonts**.
 
-The project directory is `monoserif`; the font's family name is currently **"Arbor Mono"** (see §2,
+The project directory is `monoserif`; the font's family name is currently **"Jaspera Mono"** (see §2,
 naming).
 
 ---
@@ -46,11 +47,12 @@ Treat these as requirements unless the owner changes them.
   - Owner asked for a **complete Latin + mathematics** set for academic work (v1.0).
   - Owner's next request: make the fonts **pass Google's fontspector** (googlefonts profile). Started,
     not yet implemented — the full plan is §9.
-- **Naming is not final.** The owner asked about "Puget": a typeface named *Puget* already exists
-  (Pretend Foundry / Fuzzco, Helen Rice, 2019, an ink-trapped rounded sans), so avoid it. To rename,
-  change `FAMILY` in `sources/buildx.py` (file names follow), then update `OFL.txt`, the drafts in
-  `docs/google-fonts-drafts/`, `academic_specimen.py`, `Makefile` and this file. Check name
-  availability (Google Fonts, MyFonts, Fontspring, Luc Devroye's index) before committing.
+- **Name (v2.100): Jaspera.** The owner named the family *Jaspera*: the monospace is **Jaspera Mono**,
+  the proportional companion **Jaspera** (formerly Arbor Mono / Arbor). A search found no existing
+  typeface of that name (only Japera, Jasper, Aspera). ("Puget" was rejected earlier: it exists.)
+  To rename again, change `FAMILY` / `PROP_FAMILY` in `sources/buildx.py` (file names follow), then
+  `OFL.txt`, `check.sh`, the drafts in `docs/google-fonts-drafts/`, `academic_specimen.py`,
+  `termproof.py`, `hintqa.py`, `Makefile` and this file.
 - Repository owner/URL is unknown: `OWNER` placeholders appear in `OFL.txt` and the GF drafts.
 
 ---
@@ -64,7 +66,7 @@ monoserif/
 ├── OFL.txt                   ← SIL OFL 1.1 (GF header format; replace OWNER in the copyright line)
 ├── Makefile                  ← build / specimen / proof / check targets
 ├── requirements.txt
-├── fonts/ttf/                ← built fonts (ArborMono-Regular.ttf, ArborMono-Bold.ttf)
+├── fonts/ttf/                ← built fonts (JasperaMono-Regular.ttf, JasperaMono-Bold.ttf)
 ├── specimens/                ← PNG specimens (academic specimen, before/after comparisons)
 ├── build/                    ← generated: features-*.fea, proofs, reports (git-ignored)
 ├── docs/
@@ -90,6 +92,8 @@ monoserif/
     ├── measure.py            ← stroke cross-sections and ink coverage per glyph
     ├── center.py             ← optical-centering analysis (depth-limited side areas)
     ├── hoh.py                ← HxH / nxn spacing proof sheets from a TTF
+    ├── audit.py              ← masters' optical rules: colour, waists, overshoot, counters, stress
+    ├── defects.py            ← outline defect scan of a built TTF (notches, slits, specks, spurs)
     ├── book.py               ← glyph-book page for a code-point range from a TTF
     ├── hint.py               ← ttfautohint (strongest settings) + accent-gap control files
     ├── hintqa.py             ← FreeType QA: pedantic bytecode, Regular/Bold alignment, proofs
@@ -105,7 +109,7 @@ monoserif/
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt          # fonttools numpy scipy scikit-image Pillow
 make build        # both weights → fonts/ttf/  (~65 s each on 2 cores; uses multiprocessing)
-make specimen     # specimens/ArborMono-academic-specimen.png
+make specimen     # specimens/JasperaMono-academic-specimen.png
 make proof        # glyph-book PNGs per block → build/proof/
 make check        # fontspector googlefonts profile -> build/fontspector/ (no make? `sh check.sh`)
 make hint         # re-hint fonts/ttf from build/unhinted/ (buildx.py already hints; --no-hint skips)
@@ -122,8 +126,8 @@ SC=0.3 python3 prev.py "nMQ" b /tmp/p.png 3          # proof ASCII glyphs (appli
 YB=1060 SC=0.2 python3 xprev.py "ǗẪ" r /tmp/p.png    # taller crop for stacked accents (YA/YB env)
 python3 measure.py "nobdM" r    # stroke widths + ink %
 python3 center.py "PQRFL" r     # centering metrics
-python3 hoh.py ../fonts/ttf/ArborMono-Regular.ttf /tmp/hoh.png
-python3 book.py ../fonts/ttf/ArborMono-Regular.ttf /tmp/greek.png 0370 0400 46
+python3 hoh.py ../fonts/ttf/JasperaMono-Regular.ttf /tmp/hoh.png
+python3 book.py ../fonts/ttf/JasperaMono-Regular.ttf /tmp/greek.png 0370 0400 46
 ```
 
 Shaped proofs (combining marks, `sups`/`subs`) need Pillow with **libraqm**
@@ -234,6 +238,30 @@ Always **look at proofs** (Read the PNG) after changing a glyph; build only when
   built)`), so a style locked by another program (an installed copy) only matters if rebuilt.
 - Previews: `xprev.py TEXT i|bi OUT.png`; `UP=1` shows the upright design before the slant.
 
+
+### 5.6 Jaspera — the proportional family (`xprop.py`, `xkern.py`, v2.000)
+- `P(bold, italic, prop=True)`; `xcore.field` looks up `PROP_ITALIC` → `ITALIC` → `PROP` → mono. Built
+  with `buildx.py pr pb pi pbi` (`p` = all four) into `fonts/ttf/Jaspera-*.ttf`; fontspector with
+  `sh check.sh googlefonts jaspera`. Family name `PROP_FAMILY`.
+- **What changes from the mono** (everything that existed only to fill the 600 cell): narrow letters
+  i ı j ȷ l r f t get natural serifs (roman l is the classic serifed l; italic l a short cursive
+  exit); m w drawn at full weight and natural width; capitals widened by `widen()` (horizontal
+  stretch + horizontal erosion back to the exact stem weight: same drawings, text proportions;
+  factors in `CAP_WIDTH`, `GREEK_CAP_WIDTH`, `SYMBOL_WIDTH`); M W I J drawn; æ œ Æ Œ ĳ Ĳ, tonos
+  capitals, Ⅱ Ⅲ ‼, ellipsis, en/em dashes at natural width; plain text zero (slashed zero via `zero`).
+- **Spacing** (`spacing`): sidebearings from depth-limited white area per side, calibrated so n
+  (lowercase, symbols) and H (capitals) get `REF` sidebearings; `ADJUST` holds per-glyph corrections.
+  Accented letters inherit their base's spacing. Tabular: figures, operators, currency, scripts,
+  fractions at `TAB_ADV` 560 (centred); box drawing, blocks, shapes, arrows keep the 600 cell.
+  Typographic spaces (`PROP_SPACES`) get their own widths.
+- **Kerning** (`xkern.py`): class-based (base letter + its accented forms), computed from the traced
+  outlines: per-row gaps with a vertical neighbourhood, kerned K = 0.62 of the way to the mean of the
+  two letters' self-pair gaps, never closer than 0.55 × stem; ~4 000 class pairs per style.
+- **Ligatures** (`liga`): fi (the f's ball stands in for the i's dot), fl (the f's hook arches into
+  the l), ff/ffi/ffl (one crossbar); italics join only the ff crossbars.
+- The spacing offset is applied when tracing (`_trace(f, dx)`), never by shifting a field: a wide
+  glyph shifted on the grid can wrap round its edge (the engine grid is now x −330…930).
+
 ---
 
 ## 6. Design system
@@ -258,8 +286,8 @@ Always **look at proofs** (Read the PNG) after changing a glyph; build only when
 | uppercase stem `SC` | 94 | 142 |
 | round strokes | S × 1.07 (`p.rnd`) | S × 1.04 |
 | thick diagonals | perpendicular ≈ 0.95–0.99 × stem | same |
-| thin of curves `C` | 46 | 64 |
-| bars `Hb` / hairline diagonals `HC` / serifs `T` | 44 / 40 / 34 | 60 / 56 / 46 |
+| thin of curves `C` | 54 | 72 |
+| bars `Hb` / hairline diagonals `HC` / serifs `T` | 64 / 58 / 44 | 94 / 82 / 54 |
 | operators & punctuation `OP` | 68 | 104 |
 | bracket radius `k` | 22 | 26 |
 | density relief in busy bold glyphs `p.dn` | 1.0 | 0.80 |
@@ -284,8 +312,10 @@ Always **look at proofs** (Read the PNG) after changing a glyph; build only when
 The primary use is terminals and code at 11–16 px. `docs/terminal-design-research.md` collects the
 literature (Bigelow on Go Mono, Carter on Georgia/Verdana, Beier & Larson 2010, Larson & Carter 2015
 Sitka, Morris et al. 2002, Arditi & Cho 2005, DIN 1450) and the rules taken from it: low contrast with
-sturdy thin strokes and serifs (none under ~0.5 px at 12 px — hence C 54 / Hb 50 / HC 48 / T 44 in
-Regular since v1.500), wide narrow letters with centred feet (r, i, l), confusables kept apart, open
+sturdy thin strokes and serifs (none under ~0.5 px at 12 px — hence C 54 / T 44 in Regular, bars Hb 64
+(~2/3 of the stem) and hairline diagonals HC 58 (~60 %); Bold Hb 94 / HC 82). Bars inside small closed
+bowls (e, θ, Θ, ɵ, Ɵ) take the bowl's thin weight (~C), accents (incl. macrons) the OP-based accent
+weight, so heavier bars never close a counter, wide narrow letters with centred feet (r, i, l), confusables kept apart, open
 apertures, sturdy punctuation (&& must stay dark), italic stems +5 % (+3 % Bold) because slanted stems
 cannot snap to pixels. **Judge every change with `python termproof.py OUT.png 11,13,16`** (all four
 styles hinted, code and confusable groups, light and dark), not only at display size.
@@ -308,6 +338,27 @@ Lessons from reviewing every glyph at display size. Keep them when drawing new g
 - **Turns:** keep a curve's tangents consistent with its chords (a tangent shallower than the chord
   makes an S-bend), and its inner radius larger than half the stroke width, or the stroke folds
   into a slit. Heavy Bold strokes need wider turns or density relief (`p.dn`).
+- **Bowls and curved joins (v2.100):** a lowercase bowl is one pen stroke, the way the n's arch is
+  (`bowl_right`, used by b d p q þ ɑ ɡ and the italic a b d p q; `u_bowl` for u): it springs from
+  *inside* the stem as a hairline, runs over the top thin, swells to full round weight on the outside
+  (stress a little above the middle) and returns into the stem as a hairline. The counter meets the
+  stem in acute crotches; an oval butted against the stem darkens both joins and presses the counter
+  into a D. The u's bowl leaves its right stem high (~0.45 x-height) and is lowest left of centre.
+  Stroke end caps stay buried in the stem (a cap at the stem's edge pokes out as a spur: the a). Where
+  a heavy stroke turns, its inside folds; `close_ink` / `open_ink` (disc closing/opening, with a
+  re-distanced field) round the counter's corners to a radius tied to the stem. Exit strokes are
+  closed the same way (a crack in the Bold Italic turns).
+- **Defect scan before every release:** `python defects.py FONT.ttf OUT.png` renders each glyph large
+  and ranks small notches, slits, specks and spurs; acute crotches (M W N K ≺) are legitimate, the
+  rest are bugs. Root causes found so far: stroke quads that twist at sharp bends (fixed in
+  `engine.stroke`: non-convex quads are covered with triangles), stroke ends poking out of the stroke
+  they join (bury them: the 1's flag, K's leg, £'s tail), widths fixed in units instead of following
+  the weight (₹ bars, ª º bar, double-struck inlines). Every glyph is passed through
+  `glyphs.clean_field` before tracing (fills specks < 400 units², closes slits < 6 units).
+- **Masters' checklist** (`docs/masters-review.md`, `python audit.py r|b|i|bi`): one stress axis,
+  counters first (n = h = u, bowls = o), upper halves smaller, equal overshoots, thin joins, crisp
+  outside / soft inside (head serifs: straight top, bracket underneath), terminals of one family.
+  Run the audit after changing a letter's proportions.
 - **Check confusables:** a curled italic x reads as χ, and an aleph whose arms meet the diagonal at
   one point reads as X.
 - **Review at display size, in context:** `sheet.py OUT.png "TEXT" FONT…` draws glyphs large in their
@@ -411,7 +462,7 @@ FAIL under the same profile. Reuse its practice:
 - **fontspector binary:** `C:\Users\Mark\arbor-mono\out\tools\extract\fontspector-1.9.1-x86_64-pc-windows-gnu\fontspector.exe`
   (not on PATH; `make check FONTSPECTOR=…` or the Makefile default). Flags it uses:
   `-p googlefonts -l warn --full-lists --succinct --html … --ghmarkdown …`.
-- **Check a copy in a directory named like google/fonts** (`build/fontspector/arbormono/`), so
+- **Check a copy in a directory named like google/fonts** (`build/fontspector/jasperamono/`), so
   `dirname_matches_nameid_1` passes.
 - **Post-build fix-up script** (its `scripts/hint.py`): set head.flags bit 3, add STAT (wght + ital
   axes; GF requires STAT on statics), add `meta` (`dlng`/`slng`), set OVERLAP flags, rewrite WOFF2 from
@@ -440,7 +491,7 @@ FAIL under the same profile. Reuse its practice:
 - Vertical metrics: typo = hhea = 960 / −280, lineGap 0, USE_TYPO_METRICS (fsSelection bit 7);
   sum 1240 (1.24 × UPM); win metrics cover the bbox.
 - fsType 0; fsSelection/macStyle consistent; usWeightClass 400/700; RIBBI names; PostScript names;
-  file names `ArborMono-Regular.ttf` / `ArborMono-Bold.ttf`; version string "Version 1.000".
+  file names `JasperaMono-Regular.ttf` / `JasperaMono-Bold.ttf`; version string "Version 1.000".
 - gasp 0xFFFF → 0x000F (correct for unhinted fonts). No DSIG, no unwanted tables.
 - Space and NBSP (`uni00A0`) are inkless with equal widths; .notdef has contours.
 - GDEF classes: combining marks in the mark class, no spacing glyphs in it; legacy spacing accents are
@@ -452,7 +503,7 @@ FAIL under the same profile. Reuse its practice:
    `This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org`
 2. **Name ID 14 (license URL):** `https://openfontlicense.org`
 3. **Name ID 0 (copyright):** must match `Copyright YYYY The <Family> Project Authors (<repo URL>)`,
-   e.g. `Copyright 2026 The Arbor Mono Project Authors (https://github.com/OWNER/monoserif)` — identical
+   e.g. `Copyright 2026 The Jaspera Mono Project Authors (https://github.com/OWNER/monoserif)` — identical
    to the first line of `OFL.txt` and to `copyright` in METADATA.pb.
 4. **Smart dropout control** (`googlefonts/smart_dropout`): unhinted fonts need a `prep` table with
    `PUSHW[] 511, SCANCTRL[], PUSHB[] 4, SCANTYPE[]` (bytes `B8 01 FF 85 B0 04 8D`). Set maxp accordingly
@@ -501,7 +552,7 @@ FAIL under the same profile. Reuse its practice:
 1. ~~**Italic**~~ — done in v1.400 (§5.5). Earlier note: true cursive italic, as the original brief asks (single-storey a, descending f,
    entry/exit strokes instead of serifs), same 600 grid; then Bold Italic.
 2. **Glyph quality pass:** done in v1.500 for r t , ; quotes & @ % ℵ ϑ ≺ ≻ ∡ ∞ φ, italic r x, and all ball
-   terminals (§6, "Drawing rules"). Still open: ℘ is crude; Æ Œ æ œ ĳ are condensed composites;
+   terminals (§6, "Drawing rules"). Still open: Æ Œ æ œ ĳ are condensed composites;
    Greek tonos capitals are squeezed; italic z is the slanted roman.
 3. **Cyrillic** (GF_Cyrillic_Core), **polytonic Greek**.
 4. ~~Hinting~~ — done in v1.300 (§5.4). Possible next step: manual deltas for the 9 stacked-accent
@@ -534,3 +585,19 @@ FAIL under the same profile. Reuse its practice:
   r with a centred foot, new 2 (curved spine), sturdier &, italic stem compensation, `termproof.py`;
   design review: flush ball terminals (all hooks), r from the n arch, geometric comma and quotes, gentler t,
   redrawn & @ % ℵ ϑ ≺ ≻ ∞ φ, ∡ arc restored, italic r and x; `sheet.py` review tool.
+- **v2.000** — Jaspera, the proportional family (four styles): text proportions, computed spacing, class
+  kerning, f-ligatures, tabular figures; mono italic exit strokes refined for Bold.
+- **v2.100** — renamed **Jaspera Mono** / **Jaspera**. Curved joins redrawn: b d p q þ ɑ ɡ bowls and u as
+  pen strokes springing from the stem as hairlines (acute crotches, no butted ovals), a's bowl joins
+  buried in the stem, rounded Bold counters (`close_ink` / `open_ink`), Bold Italic exit-stroke cracks. fontspector:
+  0 FAIL in both families (`sh check.sh googlefonts jasperamono|jaspera`); hintqa pedantic: 0 errors.
+  Masters' review (`docs/masters-review.md`, `audit.py`): m counters equalised, K leg from the arm,
+  6/9 joins flush, braces redrawn, straight head-serif tops, Bold n/m crotches closed.
+  Defect pass (`defects.py`): 1 redrawn (one straight edge from stem to flag), stroke-engine cracks
+  fixed (? ¿ ʔ £ α ả and others), double-struck inlines sized from the stroke, ₹ ª º gaps, below-marks
+  follow overshoot (ḷ) and sit beside descenders (ỵ), `clean_field` before tracing.
+  Last items: ℘ redrawn as a script p (ball-ended curl, `bowl_right` bowl); φ's loop laid out on an
+  ellipse with exact tangents (hand-placed nodes made the inside wobble) and a straight stem; ϕ wider
+  loop and lighter stem in Bold (two open counters); the apostrophe of ť ľ Ľ stands clear of the
+  stem in Bold and the italics. Still open: stacked-accent capitals (Ẩ Ể Ổ …) touch at 14/16 px
+  (lifting them would clip at the line box); œ is two narrow letters sharing a stroke.

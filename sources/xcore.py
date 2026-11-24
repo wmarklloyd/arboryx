@@ -16,6 +16,8 @@ UNI = {}
 ZERO = {}          # cp -> builder for combining marks (advance 0, drawn over previous cell)
 EXTRA = {}         # glyph name -> builder for unencoded glyphs (sups/subs variants etc.)
 ITALIC = {}        # cp -> builder of the upright cursive design used in the italics (xitalic.py)
+PROP = {}          # cp -> builder for the proportional family (xprop.py)
+PROP_ITALIC = {}   # cp -> builder for the proportional italics (xprop.py)
 _cache = {}
 
 
@@ -29,10 +31,14 @@ def reg(*cps):
 
 def field(cp, p):
     """Cached field for a codepoint (or glyph name for EXTRA)."""
-    key = (cp, p.bold, p.italic)
+    key = (cp, p.bold, p.italic, p.prop)
     if key not in _cache:
-        if p.italic and cp in ITALIC:
+        if p.prop and p.italic and cp in PROP_ITALIC:
+            _cache[key] = PROP_ITALIC[cp](p)
+        elif p.italic and cp in ITALIC:
             _cache[key] = ITALIC[cp](p)
+        elif p.prop and cp in PROP:
+            _cache[key] = PROP[cp](p)
         elif cp in UNI:
             _cache[key] = UNI[cp](p)
         elif cp in EXTRA:
@@ -159,7 +165,35 @@ def anchors(f, kind, p):
     bx, binfo = zone_center(f, -20, 110)
     oright = binfo[1] if binfo else 480
     hx = info[1] if info else 480
-    return dict(top=(tx, ytop), bottom=(bx, 0), ogonek=(oright - 34, 0), horn=(hx, top_ref))
+    return dict(top=(tx, ytop), bottom=_bottom_xy(f, bx, 70 if not p.bold else 96), ogonek=(oright - 34, 0), horn=(hx, top_ref))
+
+
+def _bottom_xy(f, bx, off=70):
+    """A descender under the mark (ỵ): the mark goes beside the descender, to its right, at the
+    baseline (as Vietnamese type does), instead of on top of the tail."""
+    xs = E.XX[0]
+    ys = E.YY[:, 0]
+    cols = (xs >= bx - 70) & (xs <= bx + 70)
+    rows = (ys >= -130) & (ys <= -30)               # the height of a below-mark
+    seg = (f[rows][:, cols] < 0).any(0)
+    if seg.any():
+        right = float(xs[cols][np.where(seg)[0][-1]])
+        return (right + off, 0)
+    return (bx, _bottom_y(f, bx))
+
+
+def _bottom_y(f, bx, half=70):
+    """Where a below-mark hangs: the baseline, or lower by the overshoot when a round stroke dips
+    below the baseline under the mark (l's tail, o, u): the gap to the ink then stays the same.
+    A descender under the mark (y, p) leaves the baseline as it is."""
+    xs = E.XX[0]
+    ys = E.YY[:, 0]
+    cols = (xs >= bx - half) & (xs <= bx + half)
+    ink = f[:, cols] < 0
+    if (ink & (ys < -30)[:, None]).any():
+        return 0
+    rows = np.where(ink.any(1) & (ys <= 20))[0]
+    return int(min(0, round(float(ys[rows].min())))) if len(rows) else 0
 
 
 # ------------------------------------------------------------------ marks
@@ -212,7 +246,8 @@ def m_tilde(p, case=False):
 
 def m_macron(p, case=False):
     hw = 128 if case else 118
-    return rect(300 - hw, 0, 300 + hw, p.Hb + (4 if not p.bold else 2))
+    # accent weight (the strokes of acute, dieresis, caron are OP-based), not the capitals' bar weight
+    return rect(300 - hw, 0, 300 + hw, p.OP * 0.74)
 
 
 def m_breve(p, case=False):
@@ -295,7 +330,7 @@ def m_ringbelow(p, case=False):
 
 
 def m_macronbelow(p, case=False):
-    return rect(182, -p.Hb - 30, 418, -30)
+    return rect(182, -p.OP * 0.74 - 30, 418, -30)
 
 
 def m_circumflexbelow(p, case=False):
@@ -426,7 +461,7 @@ BOTTOM_GAP = 36
 
 
 def mark_field(cp, p, case=False):
-    key = ('mark', cp, case, p.bold, p.italic)
+    key = ('mark', cp, case, p.bold, p.italic, p.prop)
     if key not in _cache:
         _cache[key] = MARKS[cp][2](p, case)
     return _cache[key]

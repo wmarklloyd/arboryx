@@ -53,7 +53,10 @@ def g_Delta(p):
 @reg(0x0398)
 def g_Theta(p):
     o = F('O', p)
-    b = rect(190, 330, 410, 330 + p.Hb + 4)
+    bh = p.C * 1.15                                  # a bar inside a closed bowl: the bowl's thin weight
+    b = rect(190, 350 - bh / 2, 410, 350 + bh / 2)
+    if p.bold:                                       # no room for the bar's serifs in the Bold counter
+        return U(o, b)
     t = rect(190 - 4, 290, 190 + p.T * 0.8, 410)
     t2 = rect(410 - p.T * 0.8, 290, 414, 410)
     return U(o, b, t, t2)
@@ -219,7 +222,8 @@ def g_eta(p):
 def g_theta(p):
     S = p.S
     r = ring(300, p.asc / 2, 196, p.asc / 2 + p.o, S * p.rnd, p.C, rot=0)
-    return U(r, rect(130, p.asc / 2 - p.Hb / 2, 470, p.asc / 2 + p.Hb / 2))
+    bh = p.C * 1.05                                  # a bar inside a closed bowl: the bowl's thin weight
+    return U(r, rect(130, p.asc / 2 - bh / 2, 470, p.asc / 2 + bh / 2))
 
 
 @reg(0x03B9)
@@ -333,10 +337,23 @@ def g_phi(p):
     S = S * p.dn                                     # density relief: two strokes and a stem in one cell
     pen = _pen(p, p.dn)
     wt = pen.width(0) + 2
-    loop = stroke([(222, p.xh - 4, 206), (90 + S / 2, 260, -90), (300, -p.o + p.C / 2 + 2, 0),
-                   (510 - S / 2, 260, 90), (406, p.xh + p.o - wt / 2, 180), (300, p.xh - 160, -90),
-                   (300, 40, -90)], pen, widths=[p.C, S, None, S, wt, S * 0.95, S])
-    st = rect(300 - S / 2, p.desc, 300 + S / 2, 60)
+    # The loop is laid out on an ellipse, a node every 45 degrees with the exact tangent, and the
+    # pen model sets the weights (as in the o): thick sides, thin top and bottom. Hand-placed nodes
+    # with hand-set widths made the inside of the curve wobble.
+    cx, cy = 300, p.xh / 2
+    rx = 205 - S / 2
+    ry = p.xh / 2 + p.o - wt / 2
+
+    def at(deg):
+        a = math.radians(deg)
+        tang = math.degrees(math.atan2(ry * math.cos(a), -rx * math.sin(a)))   # exact ellipse tangent
+        return (cx + rx * math.cos(a), cy + ry * math.sin(a), tang)
+    loop = stroke([at(124), at(180), at(225), at(270), at(315), at(360), at(45), at(90)], pen,
+                  widths=[p.C, None, None, None, None, None, None, None])
+    # the stem is straight and meets the loop's top (the loop's last stretch ends inside it)
+    # (the top follows the loop's outer curve: the stem becomes part of the loop's top)
+    st = U(rect(300 - S / 2, p.desc, 300 + S / 2, cy + 3),
+           I(rect(300 - S / 2, cy, 300 + S / 2, p.xh + 40), ellipse(cx, cy, 205, p.xh / 2 + p.o)))
     return U(loop, st)
 
 
@@ -384,8 +401,11 @@ def g_thetasym(p):
 @reg(0x03D5)
 def g_phisym(p):
     S = p.S
-    r = ring(300, p.xh / 2, 200, p.xh / 2 + p.o, S * 0.9, p.C, rot=0)
-    st = rect(300 - S * 0.42, p.desc, 300 + S * 0.42, p.asc)
+    # Bold: a stem as wide as the loop's counter would split it into two slivers; the loop is wider,
+    # its walls and the stem lighter, so each half of the counter stays about a stem's width wide
+    rx, th, sw = (226, S * 0.8, S * 0.35) if p.bold else (200, S * 0.9, S * 0.42)
+    r = ring(300, p.xh / 2, rx, p.xh / 2 + p.o, th, p.C, rot=0)
+    st = rect(300 - sw, p.desc, 300 + sw, p.asc)
     return U(r, st)
 
 

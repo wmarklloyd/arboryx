@@ -8,7 +8,8 @@ import engine as E
 def render_fields(fields, path, scale=0.25, cols=12, labels=None, guides=None):
     # crop window: x -60..660, y -300..960
     import os
-    xa, xb, ya, yb = -40, 640, int(os.environ.get('YA', -280)), int(os.environ.get('YB', 940))
+    xa, xb = int(os.environ.get('XA', -40)), int(os.environ.get('XB', 640))
+    ya, yb = int(os.environ.get('YA', -280)), int(os.environ.get('YB', 940))
     c0, c1 = int((xa - E.X0) / E.STEP), int((xb - E.X0) / E.STEP)
     r0, r1 = int((ya - E.Y0) / E.STEP), int((yb - E.Y0) / E.STEP)
     tiles = []

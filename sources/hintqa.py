@@ -18,7 +18,7 @@ import freetype.raw as raw
 from fontTools.ttLib import TTFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FONTS = [os.path.join(ROOT, 'fonts', 'ttf', f'ArborMono-{s}.ttf') for s in ('Regular', 'Bold')]
+FONTS = [os.path.join(ROOT, 'fonts', 'ttf', f'JasperaMono-{s}.ttf') for s in ('Regular', 'Bold')]
 UNHINTED = [os.path.join(ROOT, 'build', 'unhinted', os.path.basename(f)) for f in FONTS]
 
 

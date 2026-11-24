@@ -1,10 +1,10 @@
-# Arbor Mono
+# Jaspera Mono
 
 A serifed monospace for code, terminals and academic writing. Generous programming-font proportions
 (600-unit cell, tall x-height, open counters) with the detailing of transitional book faces:
 modulated strokes, bracketed serifs, ball terminals. Every outline is original.
 
-![Academic specimen](specimens/ArborMono-academic-specimen.png)
+![Academic specimen](specimens/JasperaMono-academic-specimen.png)
 
 - Regular, Bold, Italic and Bold Italic, 1,449 glyphs each; the italics are true cursive italics
   (single-storey a and g, descending f, exit strokes) on the same grid as the romans

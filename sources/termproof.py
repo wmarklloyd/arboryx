@@ -31,7 +31,7 @@ def sheet(sizes):
     blocks = []
     for px in sizes:
         for st in STYLES:
-            face = freetype.Face(os.path.join(ROOT, 'fonts', 'ttf', f'ArborMono-{st}.ttf'))
+            face = freetype.Face(os.path.join(ROOT, 'fonts', 'ttf', f'JasperaMono-{st}.ttf'))
             rows = [Q.render_line(face, t, px, True, pad=0) for t in LINES]
             w = max(r.shape[1] for r in rows)
             blocks.append(np.vstack([np.pad(r, ((0, 0), (0, w - r.shape[1])), constant_values=255) for r in rows]))

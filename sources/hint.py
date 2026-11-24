@@ -1,4 +1,4 @@
-"""Hint Arbor Mono with ttfautohint at its strongest settings.
+"""Hint Jaspera Mono with ttfautohint at its strongest settings.
 
     python hint.py                 # hint fonts/ttf/*.ttf (buildx.py runs this after building)
     python hint.py --controls-only # just regenerate sources/hinting/*.ttfa.txt
@@ -227,12 +227,13 @@ def make_controls(src, reference=None):
 # ------------------------------------------------------------------ main
 def hint_family(paths, controls_only=False):
     """Hint `paths` in place. Every style but Regular takes Regular's blue zones as reference, read
-    from build/unhinted/ArborMono-Regular.ttf, so any subset of the family can be re-hinted."""
+    from build/unhinted/JasperaMono-Regular.ttf, so any subset of the family can be re-hinted."""
     paths = sorted(paths, key=lambda p: not p.endswith('-Regular.ttf'))   # Regular first
     srcs = {p: unhinted_copy(p) for p in paths}
     regular = next((srcs[p] for p in paths if p.endswith('-Regular.ttf')), None)
     if regular is None:
-        cand = os.path.join(UNHINTED_DIR, 'ArborMono-Regular.ttf')
+        stem = os.path.basename(paths[0]).split('-')[0]     # same family's Regular (JasperaMono, Jaspera)
+        cand = os.path.join(UNHINTED_DIR, stem + '-Regular.ttf')
         regular = cand if os.path.exists(cand) else None
     for p in paths:
         ref = regular if regular and srcs[p] != regular else None

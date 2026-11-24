@@ -25,13 +25,19 @@ def squeeze(f, sx, x0, x1, dil):
     return g
 
 
+def small_bold(p, k):
+    """Extra weight for scaled-down forms (small sizes need relatively heavier strokes). Bold is
+    already heavy: the same addition there closes small counters and joins balls to bowls."""
+    return p.SC * k * (0.55 if p.bold else 1.0)
+
+
 def sup(f, p, base_y=318, s=0.6, cx=300):
     """Superior (raised, scaled, emboldened) version of a field whose baseline is y=0."""
-    return scale(f, s, 300, 0, cx, base_y, embolden=p.SC * 0.075)
+    return scale(f, s, 300, 0, cx, base_y, embolden=small_bold(p, 0.075))
 
 
 def inf(f, p, base_y=-150, s=0.6, cx=300):
-    return scale(f, s, 300, 0, cx, base_y, embolden=p.SC * 0.075)
+    return scale(f, s, 300, 0, cx, base_y, embolden=small_bold(p, 0.075))
 
 
 def smallcap(f, p):
@@ -61,7 +67,9 @@ def _caronalt(cp, base, x, y):
     def fn(p):
         f = field(ord(base), p)
         m = X.m_caronalt(p)
-        return U(f, shift(m, x - 300, y))
+        # heavier stems and the italic's slanted head crowd the apostrophe: stand it further right
+        dx = ((22 if p.bold else 0) + (10 if p.italic else 0)) if x < 500 else 0   # ď: already at the cell edge
+        return U(f, shift(m, x + dx - 300, y))
     reg(cp)(fn)
 
 
@@ -94,12 +102,13 @@ def g_sterling(p):
     pen = p.penU
     wt = pen.width(0)
     nodes = [(466, p.cap - 132, 98), (352, p.cap + p.o - wt / 2, 180), (240, p.cap - 150, -90),
-             (236, 120, -96), (170, p.Hb + 10, -150)]
-    st = stroke(nodes, pen, widths=[p.C, wt, S, S, p.C * 1.2])
+             (236, 130, -92), (234, p.Hb * 0.5, -90)]       # the stem runs straight into the base
+    st = stroke(nodes, pen, widths=[p.C, wt, S, S, S])
+    st = I(st, keep_above(0))
     st = SU(st, circle(450, p.cap - 150, p.ball), p.k)
     base = rect(110, 0, 506, p.Hb + 8)
     xbar = rect(120, 320, 410, 320 + p.Hb)
-    return U(st, base, xbar, G.beak(p, 506, 0, 120, 'up', 'right'))
+    return U(SU(st, base, 16), xbar, G.beak(p, 506, 0, 120, "up", "right"))
 
 
 @reg(0x00A4)
@@ -172,7 +181,7 @@ def g_ogonek_sp(p):
 def _circled_letter(ch, p):
     w = p.OP * 0.72
     r = ring(300, 330, 266, 300, w * 1.05, w * 0.95, n=2, rot=0)
-    inner = scale(F(ch, p), 0.5, 300, 350, 300, 330, embolden=p.SC * 0.05)
+    inner = scale(F(ch, p), 0.5, 300, 350, 300, 330, embolden=small_bold(p, 0.05))
     return U(r, inner)
 
 
@@ -194,13 +203,20 @@ def g_published(p):
 @reg(0x00AA)
 def g_ordfeminine(p):
     a = sup(F('a', p), p, base_y=352, s=0.58)
-    return U(a, rect(170, 290, 430, 290 + p.Hb * 0.9))
+    return U(a, _ord_bar(p))
 
 
 @reg(0x00BA)
 def g_ordmasculine(p):
     o = sup(F('o', p), p, base_y=352, s=0.58)
-    return U(o, rect(170, 290, 430, 290 + p.Hb * 0.9))
+    return U(o, _ord_bar(p))
+
+
+def _ord_bar(p, base_y=352):
+    """The underline of ª º: clear of the letter by a gap that survives at text sizes."""
+    t = p.Hb * 0.8
+    top = base_y - 44
+    return rect(170, top - t, 430, top)
 
 
 def _chev(p, x, y, w, h, left=True, sz=1.0):
@@ -679,7 +695,7 @@ def g_ubar(p):
 
 @reg(0x0275)
 def g_obar(p):
-    return U(F('o', p), rect(110, 240, 490, 240 + p.Hb))
+    return U(F('o', p), rect(110, 260 - p.C * 0.52, 490, 260 + p.C * 0.52))    # bowl-bar weight
 
 
 @reg(0x026B)

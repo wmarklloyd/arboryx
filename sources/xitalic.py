@@ -57,15 +57,7 @@ def ital(*chars):
 EXIT_TOP = 70        # height of the level cut that ends every exit stroke
 
 
-def close_slivers(f, r=2):
-    """Fill hairline gaps (narrower than ~2r units) that a heavy pen stroke leaves where its inner
-    edge folds in a tight turn. Far below anything visible; keeps the outline clean."""
-    from scipy.ndimage import binary_closing
-    ink = f < 0
-    closed = binary_closing(ink, structure=np.ones((2 * r + 1, 2 * r + 1), bool))
-    g = f.copy()
-    g[closed & ~ink] = -0.5
-    return g
+close_slivers = G.close_slivers       # shared with the romans (glyphs.py)
 
 
 def exit_start(p, S, pen=None):
@@ -85,10 +77,14 @@ def exit_tail(p, sl, sr, y_from=160, reach=118, pen=None):
     rin = S * 0.55
     xb = sr + rin                                   # lowest point of the turn
     y_from = max(y_from, exit_start(p, S, pen))     # where the stem starts to turn
-    nodes = [(c, y_from, -90), (xb, -p.o + wt / 2, 0), (xb + 64, 92, 52)]
+    # a level cut makes a clean terminal (a cap square to the rising stroke reads as a notch); it sits
+    # clear above the inside of the turn, whose height grows with the stroke (Bold)
+    top = max(EXIT_TOP, wt + 26)
+    # heavier strokes rise more gently into the terminal (a steep rise kinks the outer contour)
+    rise_dx, rise_a = (84, 40) if p.bold else (64, 52)
+    nodes = [(c, y_from, -90), (xb, -p.o + wt / 2, 0), (xb + rise_dx, top + 22, rise_a)]
     f = stroke(nodes, pen, widths=[sr - sl, wt, p.C])
-    # a level cut makes a clean terminal; a cap square to the rising stroke reads as a notch
-    return close_slivers(I(f, U(keep_below(EXIT_TOP), keep_left(xb))))
+    return G.close_ink(I(f, U(keep_below(top), keep_left(xb))), max(4, int(S * 0.15)))
 
 
 def _left_bowl(p, rl, rr, xl=90):
@@ -163,12 +159,9 @@ def i_u(p):
     sl, sr = 100, 100 + S
     rr = 472
     rl = rr - S
-    left = stem_with_flag(p, sl, sr, 205, p.xh + 4, 54)
+    left = stem_with_flag(p, sl, sr, 226, p.xh + 4, 54)
     right = stem_with_flag(p, rl, rr, exit_start(p, S) - 2, p.xh + 4, 54)
-    wb = p.pen.width(0) + 6
-    bowl = stroke([((sl + sr) / 2, 215, -90), (266, -p.o + wb / 2, 0), ((rl + rr) / 2, 190, 62)],
-                  p.pen, widths=[S, wb, p.C * 0.62])
-    return U(left, right, bowl, exit_tail(p, rl, rr))
+    return U(left, right, G.u_bowl(p, sl, sr, rl, rr), exit_tail(p, rl, rr))
 
 
 def _i_stem(p, dot):

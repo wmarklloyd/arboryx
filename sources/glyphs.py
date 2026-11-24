@@ -1,4 +1,4 @@
-"""Arbor Mono glyph designs (original drawings, parametric).
+"""Jaspera Mono glyph designs (original drawings, parametric).
 
 Grid: 1000 UPM, every glyph advances 600 units. Proportions follow the
 lessons of Go Mono / Lucida Typewriter (generous width, tall x-height, open
@@ -23,9 +23,10 @@ def glyph(*chars):
 
 
 class P:
-    def __init__(self, bold=False, italic=False):
+    def __init__(self, bold=False, italic=False, prop=False):
         self.bold = b = bold
         self.italic = italic
+        self.prop = prop                     # proportional family (Jaspera) instead of Jaspera Mono
         self.slant = 10.0 if italic else 0.0   # degrees; italics are designed upright, sheared last
         self.tan = math.tan(math.radians(self.slant))
         self.W = 600
@@ -45,8 +46,11 @@ class P:
         # diagonals and serifs stay above ~0.5 px at 12 px, so they read as strokes, not grey haze.
         self.T = 54 if b else 44         # serif thickness
         self.C = 72 if b else 54         # thin of curves
-        self.Hb = 66 if b else 50        # bars
-        self.HC = 62 if b else 48        # hairline diagonals / thin stems
+        # bars and hairlines at screen contrast: bars about two-thirds of the stem, hairline
+        # diagonals about 60 %, so crossbars and thin diagonals do not fall to half the stem's
+        # pixel weight at 16-20 px (stems round up to 2 px while light bars stay at 1)
+        self.Hb = 94 if b else 64        # bars
+        self.HC = 82 if b else 58        # hairline diagonals / thin stems
         self.OP = 104 if b else 68       # operators & punctuation strokes
         self.k = 26 if b else 22         # bracket radius
         self.ma = 290                    # math axis
@@ -87,7 +91,9 @@ def flag(p, sl, sr, ytop, L, rise=8, drop=34):
 def stem_with_flag(p, sl, sr, y0, ytop, L, rise=8, drop=34):
     fl, cut = flag(p, sl, sr, ytop, L, rise, drop)
     st = I(rect(sl, y0, sr, ytop + 40), cut)
-    return SU(st, fl, p.k * 0.8)
+    # the smooth union brackets the serif's underside; along the shared top edge it would bulge,
+    # so the top stays the straight, sharp cut (Dwiggins: crisp outside, soft inside)
+    return I(SU(st, fl, p.k * 0.8), cut)
 
 
 def ring(cx, cy, rx, ry, thx, thy, n=2.1, rot=8.0):
@@ -148,6 +154,91 @@ def hook_with_ball(p, nodes, widths, pen=None, R=None, drop=0.45, dx=0.0):
         off = R - we / 2 + 1
         b = circle(ex + nx * off - u[0] * R * 0.08, ey + ny * off - u[1] * R * 0.08, R)
     return SU(s, b, p.k * 1.1)
+
+
+def open_ink(f, r):
+    """Morphological opening of the ink with a disc of radius r: removes spurs and rounds convex
+    corners tighter than r (the folded inside of a heavy turn), leaves broad curves untouched."""
+    from scipy.ndimage import binary_opening
+    ink = f < 0
+    kept = binary_opening(ink, structure=_disc(r))
+    return _rebuild(f, kept, ink & ~kept)
+
+
+def _rebuild(f, ink, changed):
+    """Field for the new ink mask: exact where nothing changed, a Euclidean distance (to pixel
+    edges) within a few units of the changed pixels, so the outline stays smooth there."""
+    from scipy.ndimage import distance_transform_edt, binary_dilation
+    if not changed.any():
+        return f
+    sd = np.where(ink, -distance_transform_edt(ink), distance_transform_edt(~ink)) 
+    sd = sd - np.sign(sd) * 0.5
+    # a narrow band: the pixel-quantised distance is only accurate to about a pixel, and a wide band
+    # of it makes the traced outline stair-step (30% more points per glyph)
+    near = binary_dilation(changed, iterations=4)
+    g = f.copy()
+    g[near] = sd[near]
+    return g
+
+
+def _disc(r):
+    yy, xx = np.mgrid[-r:r + 1, -r:r + 1]
+    return (xx * xx + yy * yy) <= r * r
+
+
+def close_ink(f, r):
+    """Morphological closing of the ink with a disc: white corners tighter than r are rounded to r,
+    gaps narrower than 2r filled."""
+    from scipy.ndimage import binary_closing
+    ink = f < 0
+    pad = r + 2
+    big = np.pad(ink, pad)
+    closed = binary_closing(big, structure=_disc(r))[pad:-pad, pad:-pad]
+    return _rebuild(f, closed, closed & ~ink)
+
+
+def clean_field(f, r=3, hole=400):
+    """Last step before tracing (every glyph): fill enclosed white specks smaller than `hole` square
+    units, and close slits and notches narrower than 2r units. Such features are invisible below
+    ~170 ppem and are never designed; at text sizes they only make the rasteriser and the hinting
+    stumble (a speck can switch a pixel off; a slit splits a stem's edge)."""
+    from scipy.ndimage import label
+    ink = f < 0
+    if not ink.any():
+        return f
+    lab, n = label(~ink)
+    new = ink.copy()
+    if n > 1:
+        sizes = np.bincount(lab.ravel())
+        edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])))
+        for k in range(1, n + 1):
+            if k not in edge and sizes[k] < hole:
+                new |= lab == k
+    # close each ink piece on its own, so gaps between a letter and its accent are left alone
+    from scipy.ndimage import binary_closing, find_objects
+    plab, pn = label(new)
+    D_ = _disc(r)
+    closed = new.copy()
+    for k, sl in enumerate(find_objects(plab), 1):
+        y0, y1 = max(sl[0].start - r - 2, 0), sl[0].stop + r + 2
+        x0, x1 = max(sl[1].start - r - 2, 0), sl[1].stop + r + 2
+        part = plab[y0:y1, x0:x1] == k
+        pad = r + 2
+        c = binary_closing(np.pad(part, pad), structure=D_)[pad:-pad, pad:-pad]
+        closed[y0:y1, x0:x1] |= c
+    return _rebuild(f, closed, closed & ~ink)
+
+
+def close_slivers(f, r=2):
+    """Fill hairline gaps (narrower than ~2r units): where a heavy pen stroke folds in a tight turn,
+    or where heavy strokes meet at a junction, the union can leave a sliver of white. Far below
+    anything visible; keeps the outline clean."""
+    from scipy.ndimage import binary_closing
+    ink = f < 0
+    closed = binary_closing(ink, structure=np.ones((2 * r + 1, 2 * r + 1), bool))
+    g = f.copy()
+    g[closed & ~ink] = -0.5
+    return g
 
 
 def mirror(f):
@@ -245,7 +336,7 @@ def n_like(p, asc=False):
     left = stem_with_flag(p, sl, sr, 0, (p.asc if asc else p.xh + 4), 54)
     right = rect(rl, 0, rr, p.xh - 210)
     arch = n_arch(p, sl, sr, rl, rr)
-    f = U(left, arch, right)
+    f = close_ink(U(left, arch, right), 4)              # no slit in the crotch where the arch springs
     return bracket(p, f, foot(p, sl - 50, sr + 46), foot(p, rl - 46, rr + 50))
 
 
@@ -263,9 +354,10 @@ def g_h(p):
 def g_m(p):
     S = p.S * (0.78 if p.bold else 0.83)
     sl, sr = 62, 62 + S
-    ml, mr = 300 - S / 2 + 6, 300 + S / 2 + 6
     rr = 540
     rl = rr - S
+    mc = (sr + rl) / 2 + 1                  # equal counters (the right one a hair wider, as the eye wants)
+    ml, mr = mc - S / 2, mc + S / 2
     pen = Pen(S, p.C * 0.86, angle=10, power=1.5)
     left = stem_with_flag(p, sl, sr, 0, p.xh + 4, 34)
     kw = dict(spring=150, shoulder=172, tens=1.16, spring_dir=70, pen=pen, wjoin=p.C * 0.55)
@@ -273,7 +365,7 @@ def g_m(p):
     a2 = n_arch(p, ml, mr, rl, rr, top_x=(ml + rr) / 2 + 14, **kw)
     mid = rect(ml, 0, mr, p.xh - 165)
     right = rect(rl, 0, rr, p.xh - 165)
-    f = U(left, a1, a2, mid, right)
+    f = close_ink(U(left, a1, a2, mid, right), 4)
     return bracket(p, f, foot(p, sl - 30, sr + 24), foot(p, ml - 24, mr + 24), foot(p, rl - 24, rr + 30))
 
 
@@ -305,13 +397,23 @@ def g_u(p):
     sl, sr = 98, 98 + S
     rr = 502
     rl = rr - S
-    left = stem_with_flag(p, sl, sr, 205, p.xh + 4, 54)
+    left = stem_with_flag(p, sl, sr, 226, p.xh + 4, 54)
     right = stem_with_flag(p, rl, rr, 0, p.xh + 4, 54)
-    wb = p.pen.width(0) + 6
-    bowl = stroke([((sl + sr) / 2, 215, -90), (278, -p.o + wb / 2, 0), ((rl + rr) / 2, 190, 62)],
-                  p.pen, widths=[S, wb, p.C * 0.62])
-    f = U(left, right, bowl)
+    f = U(left, right, u_bowl(p, sl, sr, rl, rr))
     return bracket(p, f, foot(p, rl - 8, rr + 52))
+
+
+def u_bowl(p, sl, sr, rl, rr):
+    """The u's bowl: the n's arch turned over. The left stem flows down into the bowl; the lowest
+    point sits a little left of centre (the bowl is asymmetric, as in the best book faces); the
+    stroke rises into the right stem as a hairline high enough (~0.45 x-height) to leave a clean
+    crotch above the foot -- a low join fills with the foot's bracket."""
+    wb = p.pen.width(0) + 6
+    S = p.S
+    lc, rc = (sl + sr) / 2, (rl + rr) / 2
+    bx = sl + (rr - sl) * 0.43
+    return stroke([(lc, 236, -90), (bx, -p.o + wb / 2, 0), (rc, p.xh * 0.45, 64)],
+                  p.pen, widths=[S, wb, p.C * 0.62])
 
 
 @glyph('o')
@@ -354,7 +456,9 @@ def g_e(p):
     B = (cx + 400 * math.cos(math.radians(-30)), cy + 400 * math.sin(math.radians(-30)))
     Cc = (cx + 500, yb)
     r = D(r, poly([A, B, Cc]))
-    bar = I(rect(cx - rx + 20, yb, cx + rx, yb + p.Hb), ellipse(cx, cy, rx, ry, 2.1))
+    # a bar inside a small lowercase bowl takes the bowl's thin-stroke weight, not the capitals'
+    # crossbar weight (which would close the eye in Bold)
+    bar = I(rect(cx - rx + 20, yb, cx + rx, yb + p.C * 1.05), ellipse(cx, cy, rx, ry, 2.1))
     return U(r, bar)
 
 
@@ -422,21 +526,40 @@ def g_a(p):
     hood = hook_with_ball(p, hn, [S, wt, p.C], R=p.ball * 0.96, dx=10)
     bp = Pen(S * 0.96 * p.dn, p.C * (0.9 if p.bold else 1.0), angle=10, power=1.5)
     bx = 106 + S * p.dn / 2
-    bowl = stroke([(rl + 8, 300 if p.bold else 306, 186), (bx, 150, -90), (250, p.C / 2 - p.o + 2, 0),
-                   (rl + 4, 104, 42)], bp, widths=[p.C * 0.8, None, None, p.C * 0.7])
+    # the bowl springs from inside the stem and returns into it as a hairline: its end caps stay
+    # buried in the stem (a cap at the stem's edge pokes out as a spur)
+    bowl = stroke([(rl + S * 0.4, 304 if p.bold else 310, 186), (bx, 150, -90), (250, p.C / 2 - p.o + 2, 0),
+                   (rl + S * 0.45, 124, 46)], bp, widths=[p.C * 0.8, None, None, p.C * 0.7])
+    bowl = open_ink(close_ink(bowl, int(S * 0.2)), max(5, int(S * 0.1)))
     f = U(stem, hood, bowl)
     return bracket(p, f, foot(p, rl - 6, rr + 54))
 
 
 def bowl_right(p, sl, sr, xr, y0, y1):
-    """Bowl attached to the right of a stem (b, p)."""
-    S = p.S
-    outer = I(ellipse((sl + xr) / 2 + 8, (y0 + y1) / 2, (xr - sl) / 2 - 8, (y1 - y0) / 2 + p.o, 2.15),
-              keep_right(sl + 10))
-    il, ir = sr - 2, xr - S * p.rnd
-    inner = ellipse((il + ir) / 2, (y0 + y1) / 2, (ir - il) / 2,
-                    (y1 - y0) / 2 + p.o - p.C, 2.15, 8)
-    return D(outer, inner)
+    """Bowl to the right of a stem (b p þ; mirrored for d q ɑ ɡ and the italic a d q).
+
+    Drawn the way the n's arch is: one pen stroke that springs from inside the stem as a hairline,
+    runs over the top at the thin weight, swells to full round weight on the outside (stress a
+    little above the middle) and returns into the stem as a hairline near the bottom. The counter
+    therefore meets the stem in acute crotches -- not an oval butted against the stem at full weight,
+    which darkens both joins and presses the counter into a D."""
+    S = p.S * p.rnd
+    # a broad-nib pen sets the width along the curve (thick on vertical travel, thin on horizontal):
+    # explicit widths at the nodes make heavy (Bold) counters wobble between them
+    pen = Pen(S, p.C, angle=10, power=1.5)
+    wt = pen.width(0) + 6
+    h = y1 - y0
+    span = xr - sr
+    nodes = [(sr - p.S * 0.6, y1 - 0.40 * h, 64),          # springs from the stem as a hairline
+             (sr + span * 0.42, y1 + p.o - wt / 2, 0),       # over the top, thin
+             (xr - S / 2, y0 + h * 0.53, -90),               # full weight on the outside
+             (sr + span * 0.44, y0 - p.o + wt / 2, 180),     # under the bottom, thin
+             (sr - p.S * 0.6, y0 + 0.22 * h, 118)]           # back into the stem as a hairline (deep inside: no cap shows)
+    f = stroke(nodes, pen, widths=[p.C * 0.6, None, None, None, p.C * 0.74])
+    # where the heavy stroke turns its inside edge folds, leaving square corners with small lobes in
+    # the counter. Closing the bowl alone (its counter is open towards the stem) with a disc rounds
+    # the counter's corners to a radius tied to the stem; the opening takes off any spur left
+    return open_ink(close_ink(f, int(p.S * 0.24)), max(6, int(p.S * 0.12)))
 
 
 @glyph('b')
@@ -488,10 +611,11 @@ def g_g(p):
     ear = stroke([(392, 470, 30), (520, 506, 6)], p.pen, widths=[p.C, p.C * 1.1])
     ear = SU(ear, circle(512, 488, p.ball * 0.7), 12)
     wl = p.C * p.dn + 6
-    link = stroke([(252, 198, -150), (160, 126, -96), (236, 40, -14)], p.pen,
-                  widths=[p.C, p.C * 1.45, wl * 1.1])
+    # the link turns tightly: density relief keeps its width below what the turn can carry
+    link = stroke([(254, 198, -150), (154, 124, -94), (238, 38, -12)], p.pen,
+                  widths=[p.C * p.dn, p.C * 1.45 * p.dn, wl * 1.1])
     lo = ring(300, -84, 214, 146, S * p.dn, p.C * p.dn + 4, rot=0)
-    return SU(U(ub, ear, link), lo, 18)
+    return close_slivers(SU(U(ub, ear, link), lo, 18), 4)    # the link folds at Bold weight
 
 
 @glyph('s')
@@ -557,6 +681,7 @@ def g_k(p):
     under_arm = halfplane(ax1 + nx * off, ay1 + ny * off, ax0 + nx * off, ay0 + ny * off)
     leg = I(leg, keep_right(sr + (14 if p.bold else 0)), under_arm)
     f = U(st, arm, leg)
+    f = close_slivers(f, 4)                            # arm, leg and stem meet in a narrow wedge
     f = bracket(p, f, foot(p, 362, 556, y=p.xh, top=True), k=p.k * 0.6)
     return bracket(p, f, foot(p, sl - 50, sr + 50), foot(p, 400, 556))
 
@@ -670,7 +795,9 @@ def g_A(p):
     left = diag(88, 0, apex_x - 16, p.cap, dgw(70, 0, 300, p.cap, p.HC * 1.2), ylo=0, yhi=p.cap)
     right = diag(apex_x - 30, p.cap, 512, 0, dgw(300, p.cap, 512, 0, p.SC * 1.08), ylo=0, yhi=p.cap)
     apex = I(U(left, right), keep_below(p.cap + 4))
-    bar = rect(150, 200, 452, 200 + p.Hb)
+    hb = p.Hb * (0.82 if p.bold else 1.0)            # Bold: keep the small counter above the bar open
+    by = 186 if p.bold else 200
+    bar = rect(150, by, 452, by + hb)
     f = U(apex, bar)
     return bracket(p, f, foot(p, 36, 190), foot(p, 398, 566), k=p.k * 0.7)
 
@@ -782,8 +909,14 @@ def g_K(p):
     arm = diag(sr - 20, 250, 478, p.cap, p.HC * 1.12, ylo=200, yhi=p.cap)
     arm = I(arm, keep_right(sr - 10))
     leg = diag(290, 420, 506, 0, S * 0.96, ylo=0, yhi=460)
-    leg = I(leg, keep_right(sr))
+    # the leg springs from the arm: its top end stays inside the arm (an end poking out above the
+    # arm's upper edge reads as a notch at the junction)
+    ax, ay, bx, by = sr - 20, 250, 478, p.cap
+    L = math.hypot(bx - ax, by - ay)
+    nx, ny = -(by - ay) / L * p.HC * 0.56, (bx - ax) / L * p.HC * 0.56
+    leg = I(leg, keep_right(sr), halfplane(bx + nx, by + ny, ax + nx, ay + ny))
     f = U(st, arm, leg)
+    f = close_slivers(f, 4)                            # arm, leg and stem meet in a narrow wedge
     f = bracket(p, f, foot(p, 380, 562, y=p.cap, top=True), foot(p, 408, 566), k=p.k * 0.6)
     return bracket(p, f, *userifs(p, sl, sr, left=50, right=56))
 
@@ -984,11 +1117,20 @@ def g_1(p):
     S = p.SC
     sl = 300 - S / 2 + 18
     sr = sl + S
-    st = I(rect(sl, 0, sr, p.cap + 10), halfplane(sr, p.cap + 6, sl - 30, p.cap - 40))
-    fl = stroke([(sl + 20, p.cap - 14, 214), (132, p.cap - 140, 206)], p.pen,
-                widths=[p.HC * 1.4, p.HC * 1.0])
-    fl = I(fl, keep_left(sl + 20))
-    f = SU(st, fl, 14)
+    # One straight top edge runs from the stem's top-right corner down into the flag, so stem and
+    # flag read as one stroke with a crisp outside; the bracket sits only underneath the flag.
+    ax, ay = sr, p.cap + 8                         # top-right corner of the stem
+    bx, by = 128, p.cap - 140                      # end of the flag's top edge
+    L = math.hypot(ax - bx, ay - by)
+    ux, uy = (ax - bx) / L, (ay - by) / L          # along the top edge, towards the stem
+    nx, ny = uy, -ux                               # normal pointing below the top edge
+    t = p.HC * 1.4                                 # flag thickness, square to its edge
+    below_top = halfplane(ax, ay, bx, by)
+    above_low = halfplane(bx + nx * t, by + ny * t, ax + nx * t, ay + ny * t)
+    tip = halfplane(bx, by, bx + nx, by + ny)      # end of the flag cut square to its edge
+    band = I(below_top, above_low, tip)
+    st = I(rect(sl, 0, sr, p.cap + 40), below_top)
+    f = I(SU(st, I(band, keep_left(sr)), 16), below_top, keep_left(sr), keep_right(bx - 40))
     return bracket(p, f, foot(p, 120, 490))
 
 
@@ -1055,11 +1197,14 @@ def g_6(p):
     S = S * p.dn
     r = ring(300, 228, 214, 228 + p.o, S * 1.0, p.C, rot=6)
     wt = p.penU.width(0)
-    nodes = [(468, p.cap - 120, 104), (330, p.cap + p.o - wt / 2, 180), (90 + S / 2, 330, -90),
-             (90 + S / 2, 228, -90)]
+    # the stroke runs down into the bowl flush with the ring's outer edge (x = 86) and ends below the
+    # ring's widest point, so the two read as one stroke (an offset leaves a step at the join)
+    xo = 300 - 214 + S / 2
+    nodes = [(468, p.cap - 120, 104), (330, p.cap + p.o - wt / 2, 180), (xo, 330, -90),
+             (xo, 180, -90)]
     sw = stroke(nodes, p.penU, widths=[p.C, wt, S, S])
     sw = SU(sw, circle(448, p.cap - 140, p.ball), p.k)
-    return U(r, sw)
+    return U(r, I(sw, keep_above(228)))        # the stroke ends at the bowl's widest point
 
 
 @glyph('9')
@@ -1246,17 +1391,20 @@ def g_rbrack(p):
 
 @glyph('{')
 def g_lbrace(p):
-    S = p.S * 0.92
-    wt = p.HC * 1.2
-    x = 268
-    up = [(458, p.asc + 40 - wt / 2, 180), (x, p.asc - 80, -90), (x, p.ma + 110, -90),
-          (150, p.ma + 6, 200)]
-    lo = [(150, p.ma - 6, -20), (x, p.ma - 110, -90), (x, p.desc + 160, -90), (458, p.desc + 40 + wt / 2, 0)]
-    pen = Pen(S, wt, angle=0, power=1.5)
-    a = stroke(up, pen, widths=[wt, S, S, p.HC * 0.8])
-    b = stroke(lo, pen, widths=[p.HC * 0.8, S, S, wt])
-    beakp = poly([(134, p.ma), (200, p.ma + 30), (200, p.ma - 30)])
-    return U(a, b, beakp)
+    """Brace as one written stroke per half (Johnston: the pen makes the form). The terminal hooks
+    over and thins, the stem keeps full weight, the stroke swings out to a sharp point on the maths
+    axis. Turns are wide enough for the Bold pen (a tight square corner folds and cracks)."""
+    S = p.OP * 1.12
+    th = p.HC * 0.9
+    x = 270
+    top = p.asc + 30
+    pen = Pen(S, th, angle=0, power=1.6)
+    half = [(452, top - th / 2, 178), (x + 8, top - 120, -90), (x, p.ma + 120, -90),
+            (166, p.ma + 6, 212)]
+    up = stroke(half, pen, widths=[th, S, S, th * 0.55])
+    lo = stroke([(xx, 2 * p.ma - yy, -d) for xx, yy, d in half], pen, widths=[th, S, S, th * 0.55])
+    tip = poly([(126, p.ma), (150 + S * 0.75, p.ma + S * 0.42), (150 + S * 0.75, p.ma - S * 0.42)])
+    return close_ink(U(up, lo, tip), max(4, int(S * 0.12)))
 
 
 @glyph('}')
@@ -1307,8 +1455,15 @@ def g_hash(p):
 
 @glyph('$')
 def g_dollar(p):
-    bar = rect(300 - p.OP * 0.42, -100, 300 + p.OP * 0.42, p.cap + 90)
-    return U(g_S(p), bar)
+    x0, x1 = 300 - p.OP * 0.42, 300 + p.OP * 0.42
+    if p.bold:
+        # Bold: the S's counters are too narrow to be cut by a bar (they split into slivers); the
+        # bar shows above and below the S only, as in most bold faces
+        bar = U(rect(x0, p.cap - 60, x1, p.cap + 90), rect(x0, -100, x1, 60))
+    else:
+        bar = rect(x0, -100, x1, p.cap + 90)
+    # where the bar runs close beside the S's curves it leaves thin lenses of white: fill them
+    return close_ink(U(g_S(p), bar), 7)
 
 
 @glyph('%')

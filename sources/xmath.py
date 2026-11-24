@@ -215,8 +215,9 @@ def g_numero(p):
 
 @reg(0x2122)
 def g_trademark(p):
-    t = scale(F('T', p), 0.46, 300, 0, 160, 440, embolden=p.SC * 0.06)
-    m = squeeze(scale(F('M', p), 0.46, 300, 0, 300, 440, embolden=p.SC * 0.06), 0.8, 300, 0, 0)
+    from xlatin import small_bold
+    t = scale(F('T', p), 0.46, 300, 0, 160, 440, embolden=small_bold(p, 0.06))
+    m = squeeze(scale(F('M', p), 0.46, 300, 0, 300, 440, embolden=small_bold(p, 0.06) * (0.4 if p.bold else 1)), 0.8, 300, 0, 0)
     b = bbox(m)
     m = shift(m, 300 - b[0], 0)
     return U(t, m)
@@ -247,7 +248,8 @@ def g_euro(p):
 def g_rupee(p):
     S = p.SC
     top = rect(100, p.cap - p.Hb, 500, p.cap)
-    mid = rect(100, 500, 500, 500 + p.Hb)
+    gap = max(60, p.Hb * 0.8)                       # the two bars stay clearly apart in Bold
+    mid = rect(100, p.cap - 2 * p.Hb - gap, 500, p.cap - p.Hb - gap)
     bowl = stroke([(150, p.cap - p.Hb / 2, 0), (300, p.cap - p.Hb / 2, 0), (410, 560, -90), (300, 400, 180),
                    (150, 400, 180)], p.penU, widths=[p.Hb, p.Hb, S * 0.95, p.C, p.C])
     leg = diag(190, 400, 450, 0, S * 0.95, ylo=0, yhi=410)
@@ -327,74 +329,108 @@ def g_sheqel(p):
 
 
 # ------------------------------------------------------------------ letterlike
+# Double-struck capitals: the main stroke carries a white inline about a third of its width, with
+# equal walls either side (a channel narrower than ~0.3 of the stroke fills in at text sizes; the
+# walls must stay at least as heavy as the hairlines). Every inline is measured from the drawn
+# stroke, so it follows the weight.
+INLINE = 0.32
+
+
 def _inline(f, slots):
     for s in slots:
         f = D(f, s)
     return f
 
 
+def _run_at(f, y, which=0):
+    """(x0, x1) of the `which`-th ink run on row y (0 = leftmost, -1 = rightmost)."""
+    import engine as E
+    r = int(round(y - E.Y0))
+    row = f[r] < 0
+    xs = E.XX[0]
+    runs, i, n = [], 0, len(row)
+    while i < n:
+        if row[i]:
+            j = i
+            while j < n and row[j]:
+                j += 1
+            runs.append((float(xs[i]), float(xs[j - 1]) + 1))
+            i = j
+        else:
+            i += 1
+    return runs[which]
+
+
+def _stem_slot(f, p, which, y0=None, y1=None):
+    """Vertical inline in the stem that is the `which`-th ink run at mid cap height."""
+    a, b = _run_at(f, p.cap * 0.3, which)          # below any crossbar
+    w = (b - a) * INLINE
+    c = (a + b) / 2
+    y0 = p.T + 36 if y0 is None else y0
+    y1 = p.cap - p.T - 36 if y1 is None else y1
+    return rect(c - w / 2, y0, c + w / 2, y1)
+
+
+def _bowl_slot(f, p, cx, cy, ry_out):
+    """Inline in the left side of a round capital (C, Q), following its outer curve."""
+    a, b = _run_at(f, cy, 0)
+    w = (b - a) * INLINE
+    m = (b - a - w) / 2                       # wall width
+    rx = cx - a
+    return I(D(ellipse(cx, cy, rx - m, ry_out - m), ellipse(cx, cy, rx - m - w, ry_out - m - w)),
+             keep_left(cx - 50), keep_above(160), keep_below(p.cap - 160))
+
+
 @reg(0x2102)
 def g_doubleC(p):
     f = G.GLYPHS['C'](p)
-    t = p.HC * 0.9
-    slot = I(D(ellipse(320, p.cap / 2, 254 - t, p.cap / 2 - 20), ellipse(320, p.cap / 2, 254 - 100 + t, p.cap / 2 - 60)),
-             keep_left(250), keep_above(150), keep_below(p.cap - 150))
-    return shift(_inline(f, [slot]), 9, 0)
+    return shift(_inline(f, [_bowl_slot(f, p, 320, p.cap / 2, p.cap / 2 + p.o)]), 9, 0)
 
 
 @reg(0x210D)
 def g_doubleH(p):
     f = G.GLYPHS['H'](p)
-    t = p.HC * 0.8
-    S = p.SC * 0.96
-    l0, l1 = 86, 86 + S
-    r1 = 514
-    r0 = r1 - S
-    return _inline(f, [rect(l0 + t, p.T + 20, l1 - t, p.cap - p.T - 20), rect(r0 + t, p.T + 20, r1 - t, p.cap - p.T - 20)])
+    return _inline(f, [_stem_slot(f, p, 0), _stem_slot(f, p, -1)])
 
 
 @reg(0x2115)
 def g_doubleN(p):
     f = G.GLYPHS['N'](p)
-    t = p.HC * 0.8
+    # the diagonal: measure its horizontal run at mid height (the stems are the outer runs)
+    rs = [_run_at(f, p.cap * 0.5, k) for k in range(3)]
+    a, b = rs[1]
+    w = (b - a) * INLINE
+    l0, r1 = 92, 508
     th = p.HC * 1.2
-    l0 = 92
-    r1 = 508
-    sl = diag(l0 + 10, p.cap, r1 - 10, 0, p.SC * 0.95 - 2 * t, ylo=p.T + 30, yhi=p.cap - p.T - 30)
-    sl = I(sl, keep_right(l0 + th + 10), keep_left(r1 - th - 10))
+    sl = diag(l0 + 10, p.cap, r1 - 10, 0, w * 0.75, ylo=p.T + 40, yhi=p.cap - p.T - 40)
+    sl = I(sl, keep_right(l0 + th + 18), keep_left(r1 - th - 18))
     return _inline(f, [sl])
 
 
 @reg(0x2119)
 def g_doubleP(p):
     f = G.GLYPHS['P'](p)
-    t = p.HC * 0.8
-    sl, sr = 96, 96 + p.SC
-    return shift(_inline(f, [rect(sl + t, p.T + 20, sr - t, p.cap - p.T - 20)]), 11, 0)
+    return shift(_inline(f, [_stem_slot(f, p, 0)]), 11, 0)
 
 
 @reg(0x211A)
 def g_doubleQ(p):
     f = G.GLYPHS['Q'](p)
-    t = p.HC * 0.9
-    slot = I(D(ellipse(300, p.cap / 2, 238 - t, p.cap / 2 - 20), ellipse(300, p.cap / 2, 238 - 100 + t, p.cap / 2 - 60)),
-             keep_left(230), keep_above(150), keep_below(p.cap - 150))
-    return _inline(f, [slot])
+    return _inline(f, [_bowl_slot(f, p, 300, p.cap / 2, p.cap / 2 + p.o)])
 
 
 @reg(0x211D)
 def g_doubleR(p):
     f = G.GLYPHS['R'](p)
-    t = p.HC * 0.8
-    sl, sr = 92, 92 + p.SC
-    return shift(_inline(f, [rect(sl + t, p.T + 20, sr - t, p.cap - p.T - 20)]), 8, 0)
+    return shift(_inline(f, [_stem_slot(f, p, 0)]), 8, 0)
 
 
 @reg(0x2124)
 def g_doubleZ(p):
     f = G.GLYPHS['Z'](p)
-    t = p.HC * 0.8
-    sl = diag(492, p.cap - p.Hb / 2, 100, p.Hb / 2, p.SC * 0.95 - 2 * t, ylo=p.Hb + 30, yhi=p.cap - p.Hb - 30)
+    a, b = _run_at(f, p.cap * 0.5, 0)
+    w = (b - a) * INLINE
+    sl = diag(492, p.cap - p.Hb / 2, 100, p.Hb / 2, w * 0.8, ylo=p.Hb + 40, yhi=p.cap - p.Hb - 40)
     return _inline(f, [sl])
 
 
@@ -437,10 +473,20 @@ def g_aleph(p):
 
 @reg(0x2118)
 def g_weierstrass(p):
-    S = p.S * 0.85
-    nodes = [(170, 400, -60), (160, 140, -110), (100, p.desc + 40, -120), (180, p.desc + 40, 60), (210, 160, 70),
-             (360, 400, 20), (480, 230, -90), (330, 60, 180), (240, 220, 100)]
-    return stroke(nodes, Pen(S, p.C), widths=[p.C, S, p.C, p.C, S * 0.7, p.C, S, p.C, p.C])
+    """The Weierstrass p: a script p. A stem that starts with a thin entry, runs down and curls to
+    the left into a ball terminal; the bowl is the one pen stroke of b d p q (`bowl_right`), springing
+    from the stem as a hairline and returning to it, drawn taller than a p's (it is a calligraphic
+    letter: its bowl reaches into the ascender zone)."""
+    S = p.S
+    wt = p.pen.width(0) + 4
+    top = p.xh + 90                                  # the entry stands above the x-height
+    sx = 236                                         # centre line of the stem
+    nodes = [(sx + 26, top, -104), (sx, 380, -90), (sx, 20, -90), (sx - 50, p.desc + wt / 2 - p.o + 2, 190),
+             (sx - 132, p.desc + 46, 120)]
+    sw = S * (0.9 if p.bold else 1.0)                # the stem carries the bowl's weight too
+    stem = hook_with_ball(p, nodes, [p.C * 0.7, sw, sw, wt * 0.9, p.C], R=p.ball * 0.95)
+    bowl = G.bowl_right(p, sx - sw / 2, sx + sw / 2, 506, 170, p.xh + 10)
+    return U(stem, bowl)
 
 
 # Roman numerals (single letters)

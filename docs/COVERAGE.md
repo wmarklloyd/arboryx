@@ -1,4 +1,4 @@
-# Arbor Mono 1.0 — character coverage
+# Jaspera Mono 1.0 — character coverage
 
 | Unicode block | Range | Glyphs | Assigned in block |
 |---|---|---|---|

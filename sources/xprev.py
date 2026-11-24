@@ -7,16 +7,20 @@ import sys, os, time, unicodedata
 import glyphs as G, preview
 import xcore as X
 import importlib
-for mod in ['xlatin', 'xgreek', 'xmath', 'xbox', 'xextra', 'xafrican', 'xitalic']:
+for mod in ['xlatin', 'xgreek', 'xmath', 'xbox', 'xextra', 'xafrican', 'xitalic', 'xprop']:
     if os.path.exists(mod + '.py'):
         importlib.import_module(mod)
 import xcompose
 import xitalic
 text = sys.argv[1]; style = sys.argv[2]; out = sys.argv[3]; cols = int(sys.argv[4]) if len(sys.argv) > 4 else 16
-p = G.P('b' in style, 'i' in style); t = time.time()
+p = G.P('b' in style, 'i' in style, 'p' in style); t = time.time()   # style may add p: proportional (pr, pb, pi, pbi)
+import xprop
 fs = []
 for ch in text:
-    if p.italic and not os.environ.get('UP'):
+    if p.prop and not os.environ.get('UP'):
+        g, _, dx, _ = xprop.final(ord(ch), p)
+        fs.append(X.shift(g, dx, 0))
+    elif p.italic and not os.environ.get('UP'):
         fs.append(xitalic.final(ord(ch), p)[0])
     else:
         fs.append(xcompose.get(ord(ch), p))

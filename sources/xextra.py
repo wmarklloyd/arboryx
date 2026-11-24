@@ -97,7 +97,7 @@ def hbar(p, x0, x1, y):
 
 # ------------------------------------------------------------------ case partners
 reg(0x0186)(lambda p: mirror_x(F('C', p)))                                        # Ɔ open O
-reg(0x019F)(lambda p: U(F('O', p), hbar(p, 118, 482, p.cap / 2)))                 # Ɵ barred O
+reg(0x019F)(lambda p: U(F('O', p), rect(118, p.cap / 2 - p.C * 0.58, 482, p.cap / 2 + p.C * 0.58)))                 # Ɵ barred O
 reg(0x0244)(lambda p: U(F('U', p), hbar(p, 34, 566, 300)))                        # Ʉ barred U
 reg(0x0197)(lambda p: U(F('I', p), hbar(p, 128, 472, 330)))                       # Ɨ barred I
 reg(0x0245)(lambda p: rot180(F('V', p), p.cap / 2))                               # Ʌ turned V
