@@ -1,4 +1,5 @@
 """Capitals, drawn upright with the left stem edge (or round extreme) at x = 0."""
+from amp import jay
 from kit import (tf, K, Shape, ball, cap_serif, drop, dserif, foot, ln, meet, move, on, oval, poly, rect, turn)
 
 UC = {}
@@ -602,17 +603,8 @@ def Z_(p):
 @glyph('J')
 def J_(p):
     c = C(p)
-    S, br = c.S, p.ball
-    sx, e = p.bsx, p.ext                      # Mono: the hook reaches further and the serif grows
-    rx = br * sx
-    bx = -p.v(120, 112, 116, 108) - rx * .45 - e * .7
-    by = -12 + br * 1.0
-    cr = on(bx, by, br, -20, sx)
-    hook = [(0, 698), (S, 698), (S, 190),
-            (S, 62, S - 66, -12, S - 156 - e * .35, -12),
-            (bx + rx * .6, -12, bx + rx * .3, by - br, bx, by - br),
-            *drop(bx, by, br, 270, -3.0 - 20 / 90, sx=sx),
-            meet(cr, (.76 * sx, .65), (0, 160), (0, 1))]
-    s = Shape(hook)
-    s.add(cap_serif(p, 0, S, c.r + e * .3, c.r + e * .3, T=c.T, k=c.k))
-    return s, p.v(178, 176, 166, 164) + e * .7, S, p.v(94, 80, 88, 76) + e * .3
+    e = p.ext                                  # Mono: the hook reaches further and the serif grows
+    bx = p.v(-188, -188, -182, -182) - e * .7 if p.mono else p.v(-204, -196, -196, -190)
+    s = jay(p, c.S, c.r + e * .3, c.r + e * .3, bx, k=c.k, T=c.T)
+    left = bx - p.v(52, 66, 49, 62) * p.bsx
+    return s, -left - 8, c.S, p.v(94, 80, 88, 76) + e * .3

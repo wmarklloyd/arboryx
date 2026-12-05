@@ -79,7 +79,7 @@ monoserif/
 └── sources/                  ← all Python (run scripts from here)
     ├── companions/           ← THE SOURCE of the released Bold, Italic, Bold Italic (both families):
     │                           hand-drawn Béziers (uc, lc, num, punct, latin, marks, mono, kern, assemble);
-    │                           regular.py = the one change to the proportional Regular (zero.slash);
+    │                           amp.py = J, IJ and ampersand; regular.py = the redrawn Regular glyphs;
     │                           build.py is the driver; base/ = pinned input fonts + SHA256SUMS
     ├── engine.py             ← SDF geometry engine, pen strokes, tracing + Bézier fitting
     ├── glyphs.py             ← ASCII glyphs, weight parameters (class P), SHIFT table
@@ -111,14 +111,14 @@ monoserif/
 
 ## 4. Setup and commands
 
-**The released fonts (since 2026-12-04, v51).** `python sources/companions/build.py` (or
+**The released fonts (v51, then J and ampersand redrawn 2026-12-05).** `python sources/companions/build.py` (or
 `make companions`) draws, kerns, hints and names the six Bold, Italic and Bold Italic faces into
 `build/companions/`, puts the two Regulars beside them and compares all eight with `fonts/ttf`. Only
 `--install` (`make install-companions`) writes `fonts/ttf` (the files that differ), and only an
 owner-approved build is installed. Everything is derived from the fonts pinned in
-`sources/companions/base/`. No current source redraws the Regulars: the Mono Regular is the base file,
-and the proportional Regular is the base file with only `zero.slash` replaced by `regular.py`
-(narrower bar, v51; see `docs/PROJECT_BASELINE.md`).
+`sources/companions/base/`. The Regulars are the base files with only J, J circumflex, IJ and the
+ampersand redrawn by `regular.py` (both families), plus the narrower `zero.slash` of the proportional
+one; no source redraws their other glyphs.
 Proportional Italic spacing is `ITALIC_TRIM` in `space.py` plus the area-based `even_italic` in
 `kern.py`; Mono Italic cell placement corrections are `ITALIC_NUDGE` in `mono.py`.
 `buildx.py` and `hint.py` now write to `build/fields-ttf/` and refuse to write
@@ -360,14 +360,21 @@ Lessons from reviewing every glyph at display size. Keep them when drawing new g
   ball read as one teardrop. A ball hung below or behind the end leaves a notch (old r and f).
 - **Related letters share construction:** r's arm is n's arch cut short (`r_arm`: same spring point,
   same shoulder, then a turn into the ball). A flat-topped arm on a hairline reads as a lollipop.
-- **Small closed forms** (% zeros, @, & loop): size strokes like small figures (~0.5–0.55 × the cap
+- **Small closed forms** (% zeros, @): size strokes like small figures (~0.5–0.55 × the cap
   stem) and check that the counters stay open in Bold. `ring()` thickness eats the counter from the
   outside.
 - **Teardrops and tapers as geometry:** the comma (and every quote built from it) is a circle plus
   a tail between two tangent circular arcs. Pen strokes that taper to a point over a short distance
   wobble and pinch.
-- **Continuous strokes where the eye expects one:** &'s loop flows into its bowl and φ's loop into
-  its stem, each with the same tangent and thickness at the join.
+- **Continuous strokes where the eye expects one:** φ's loop flows into its stem with the same
+  tangent and thickness at the join.
+- **Ampersand (2026-12-05, `companions/amp.py`):** a figure eight of two strokes that cross at a waist.
+  The heavy stroke leaves the top of the upper loop, runs down its left side and on as the diagonal to
+  a serifed foot; the light stroke runs down the loop's right side, crosses, swells into the lower bowl
+  and crosses again into a serifed arm. Never a closed ring set on a bowl (the earlier drawing, which
+  the owner rejected).
+- **J (same date):** stem, hook and ball are one contour with a round inner bowl; never a flat sole. A
+  narrow J for a shared cell (Mono IJ) is its own drawing, not a squeezed one.
 - **Turns:** keep a curve's tangents consistent with its chords (a tangent shallower than the chord
   makes an S-bend), and its inner radius larger than half the stroke width, or the stroke folds
   into a slit. Heavy Bold strokes need wider turns or density relief (`p.dn`).

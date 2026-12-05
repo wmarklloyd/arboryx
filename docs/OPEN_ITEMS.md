@@ -1,9 +1,23 @@
 # Jaspara: open items (surveyed 2026-12-05)
 
-Inputs: the v51 fonts. Since the survey only the project address in their name tables changed
-(hashes: `build/github-2026-12-05/released.sha256`).
+Inputs: the v51 fonts. Since the survey the project address in their name tables changed, and the J
+and ampersand were redrawn (hashes: `build/release-J-amp-2026-12-05/released.sha256`).
 Proofs: `build/open-items-2026-12-05/`. Nothing was changed by this survey. This is a list, not a
 review of every glyph.
+
+## 0. Drawing faults (found 2026-12-05 after the survey; these come first)
+
+Report with proofs: `build/curve-report-2026-12-05/curve-report.html`.
+
+- Regular and Mono Regular: rough traced outlines in most letters. At the report, wobbling edges in 61
+  and 64 of 69 basic characters (623 and 754 wobbles); the redrawn Bold had none, the Italics 1 or 2
+  characters.
+- Fixed 2026-12-05 in all eight faces: J (with J circumflex and IJ) and the ampersand. Still rough: the
+  accent of J circumflex in both Regulars and the I inside the Mono Regular IJ. U+0248 and U+A7B2 keep
+  the earlier J drawing.
+- Redrawn styles also: flat shelf and kink inside Bold G, nub on the Italic f tail.
+- The quality gates never tested the Regulars and excused some glyphs from the curve-reversal check.
+- Proposed next, awaiting the owner: redraw the Regulars as authored curves in small groups.
 
 ## 1. Repository
 

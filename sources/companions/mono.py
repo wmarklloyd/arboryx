@@ -19,7 +19,7 @@ CELL = 573
 STEMMED = set('iıIt')
 EXTENDED = set('jȷfrJ')              # hooks and arms reach further instead of being stretched
 HOOKED = set('ŊŋĲĳƬƮ')                 # condensed, with a ball drawn wide so that it comes out round
-DIRECT = set('lM…')                  # drawn for the cell by their own Mono branch
+DIRECT = set('lM…Ĳ')                  # drawn for the cell by their own Mono branch
 DENSITY = {'w': .80, 'W': .76, 'N': 1.0, 'æ': .80, 'œ': .80, 'Æ': .80, 'Œ': .80, '@': .84, '%': .84,
            '©': .84, '®': .84, '™': .84, '‰': .80, '…': .80}
 FULL = set('—_‗―')                      # meet the neighbouring cell

@@ -1,12 +1,17 @@
-"""The one change to the pinned proportional Regular: a narrower bar in its slashed zero.
+"""The redrawn glyphs of the two pinned Regulars.
 
 usage: python sources/companions/regular.py OUTDIR          (build.py runs this, after hintit.py)
 
-The slashed zero (feature `zero`) is rebuilt from the Regular's own plain zero. The font is then
-hinted with the project settings, which reproduce the base Regular's instructions exactly, and only
-the new zero.slash (outline and instructions) is carried into a copy of the base font. Writes
-OUTDIR/hinted/Jaspara-Regular.ttf; every other glyph and table stays that of the base.
+Both Regulars come from the pinned base fonts. A few glyphs are redrawn here:
+  both          J, J circumflex, IJ and the ampersand (amp.py)
+  proportional  also the slashed zero (feature `zero`), rebuilt from the plain zero with a narrower bar
+Each font is hinted with the project settings, which reproduce the base Regular's instructions exactly,
+and only the redrawn glyphs (outline and instructions) are carried into a copy of the base font. The
+proportional J is 17 units wider than the base one: its mark anchors and the accent of J circumflex
+follow, and in IJ the J stands clear of the I. Writes OUTDIR/hinted/<family>-Regular.ttf; every other
+glyph stays that of the base. U+0248 and U+A7B2 keep the base drawing.
 """
+import copy
 import math
 import os
 import sys
@@ -21,13 +26,25 @@ from fontTools.pens.recordingPen import RecordingPen  # noqa: E402
 from fontTools.pens.reverseContourPen import ReverseContourPen  # noqa: E402
 from fontTools.pens.ttGlyphPen import TTGlyphPen  # noqa: E402
 from fontTools.ttLib import TTFont  # noqa: E402
+from fontTools.ttLib.tables import ttProgram  # noqa: E402
+from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphCoordinates  # noqa: E402
 
 from paths import BASE  # noqa: E402
 import hint  # noqa: E402
 import hintit  # noqa: E402
+import amp  # noqa: E402
+from lc import LC  # noqa: E402
+from uc import UC  # noqa: E402
+from num import NUM  # noqa: E402
+from punct import PUNCT  # noqa: E402
+from latin import LATIN  # noqa: E402
+from mono import Mono  # noqa: E402
 
 assert os.path.abspath(hint.CONTROL_DIR).startswith(VDIR), 'control files would leave the draft folder'
-NAME = 'Jaspara-Regular.ttf'
+HAND = {**LC, **UC, **NUM, **PUNCT, **LATIN}
+MOVE = 17                       # the proportional J: stem 231 -> 248, same ink edge and right side
+IJ_AT = 317                     # proportional IJ: its J, 46 clear of the I as in the other styles
+IJ_WAS = 227                    # where the J stood in the base IJ
 CENTRE, ANGLE = (280.0, 350.0), 62.0          # as in the base slashed zero, whose bar is 75 wide
 WIDTH = 54.0                                  # the Regular's thin of curves
 
@@ -86,36 +103,157 @@ def slashed_zero(font):
     return g
 
 
-def build():
-    base = TTFont(os.path.join(BASE, NAME), recalcTimestamp=False)
+def moved(shape, dx):
+    return shape.mapped(lambda x, y: x + dx, lambda x, y: y)
+
+
+def outlines(shape):
+    return kit.finish(kit.P('R'), shape, 0)
+
+
+def new_shapes(mono):
+    """name -> (cubic contours, advance)."""
+    if not mono:
+        p = kit.P('R')
+        j = amp.jay(p, 94, 84, 60, -204)
+        j_at = 231 + MOVE
+        s, lsb, ref, rsb = amp.ampersand(p)
+        return {'J': (outlines(moved(j, j_at)), 426 + MOVE),
+                'IJ': (outlines(moved(j, j_at + IJ_AT)), IJ_AT + 426 + MOVE),
+                'ampersand': (outlines(moved(s, lsb)), int(round(ref + lsb + rsb)))}
+    p = kit.P('R', mono=True)
+    p.ext = 86.0                                    # reaches the ink edge of the earlier J (53)
+    j = amp.jay(p, 94, 170, 63, -188 - .7 * p.ext)
+    small = amp.narrow_jay(kit.P('R'), 73, 88, 33, 174)      # IJ: stem 427..500, ink 253..533
+    s, lsb, ref, rsb = Mono(HAND).fit(kit.P('R', mono=True), '&')
+    return {'J': (outlines(moved(j, 353)), 573),
+            'IJ': (outlines(moved(small, 427)), 573),
+            'ampersand': (outlines(moved(s, lsb)), 573)}
+
+
+def tt_contours(font, glyph):
+    c, ends, flags = glyph.getCoordinates(font['glyf'])
+    out, start = [], 0
+    for e in ends:
+        out.append((list(c[start:e + 1]), list(flags[start:e + 1])))
+        start = e + 1
+    return out
+
+
+def assemble(font, contours):
+    """A simple glyph from (points, flags) contours."""
+    g = Glyph()
+    g.numberOfContours = len(contours)
+    pts, flags, ends = [], bytearray(), []
+    for p, f in contours:
+        pts += p
+        flags += bytes(v & 1 for v in f)
+        ends.append(len(pts) - 1)
+    g.coordinates, g.flags, g.endPtsOfContours = GlyphCoordinates(pts), flags, ends
+    g.program = ttProgram.Program()
+    g.program.fromBytecode(b'')
+    g.recalcBounds(font['glyf'])
+    return g
+
+
+def shifted(contour, dx):
+    pts, flags = contour
+    return [(x + dx, y) for x, y in pts], flags
+
+
+def redraw(font, mono):
+    """Replace J, J circumflex, IJ and the ampersand in a dehinted Regular; returns names and advances."""
+    old = {n: tt_contours(font, font['glyf'][n]) for n in ('J', 'Jcircumflex', 'IJ')}
+    assert [len(old[n]) for n in ('J', 'Jcircumflex', 'IJ')] == [1, 2, 2]
+    shapes = new_shapes(mono)
+
+    def drawn(name):
+        g = kit.ttglyph(shapes[name][0])
+        g.recalcBounds(font['glyf'])
+        return tt_contours(font, g)
+
+    new = {n: drawn(n) for n in shapes}
+    dx = 0 if mono else MOVE
+    accent = max(old['Jcircumflex'], key=lambda c: min(y for _, y in c[0]))
+    letter_i = min(old['IJ'], key=lambda c: max(x for x, _ in c[0]))
+    glyphs = {'J': new['J'],
+              'Jcircumflex': new['J'] + [shifted(accent, dx)],
+              'IJ': new['IJ'] + [letter_i],
+              'ampersand': new['ampersand']}
+    adv = {'J': shapes['J'][1], 'Jcircumflex': shapes['J'][1], 'IJ': shapes['IJ'][1],
+           'ampersand': shapes['ampersand'][1]}
+    for name, contours in glyphs.items():
+        g = assemble(font, contours)
+        font['glyf'][name] = g
+        font['hmtx'][name] = (adv[name], g.xMin)
+    return list(glyphs), adv
+
+
+def move_anchors(font):
+    shifts = {'J': lambda x: MOVE, 'Jcircumflex': lambda x: MOVE,
+              'IJ': lambda x: IJ_AT - IJ_WAS + MOVE if x > 400 else (IJ_AT - IJ_WAS + MOVE) // 2}
+    seen = 0
+    for lookup in font['GPOS'].table.LookupList.Lookup:
+        for sub in lookup.SubTable:
+            sub = getattr(sub, 'ExtSubTable', sub)
+            if not hasattr(sub, 'BaseCoverage'):
+                continue
+            for name, f in shifts.items():
+                if name not in sub.BaseCoverage.glyphs:
+                    continue
+                record = sub.BaseArray.BaseRecord[sub.BaseCoverage.glyphs.index(name)]
+                anchors = []
+                for a in record.BaseAnchor:
+                    if a is not None:
+                        a = copy.copy(a)
+                        a.XCoordinate += f(a.XCoordinate)
+                    anchors.append(a)
+                record.BaseAnchor = anchors
+                seen += 1
+    assert seen == 3, seen
+
+
+def build(family):
+    mono = family == 'JasparaMono'
+    name = f'{family}-Regular.ttf'
+    # (the proportional Regular is repacked, as it always has been here; the Mono one keeps its bytes)
+    base = TTFont(os.path.join(BASE, name), recalcTimestamp=False, recalcBBoxes=not mono)
     work = os.path.join(VDIR, 'regular')
     os.makedirs(work, exist_ok=True)
     os.makedirs(hint.CONTROL_DIR, exist_ok=True)
-    plain = os.path.join(work, 'dehinted-base.ttf')
-    hintit.dehint(os.path.join(BASE, NAME), plain)
+    plain = os.path.join(work, 'dehinted-' + name)
+    hintit.dehint(os.path.join(BASE, name), plain)
     draft = TTFont(plain)
-    draft['glyf']['zero.slash'] = slashed_zero(draft)
-    src = os.path.join(work, NAME)
+    names, advances = redraw(draft, mono)
+    if not mono:
+        draft['glyf']['zero.slash'] = slashed_zero(draft)
+        names.append('zero.slash')
+        advances['zero.slash'] = base['hmtx']['zero.slash'][0]
+    src = os.path.join(work, name)
     draft.save(src)
     hint.make_controls(src, src)
     tmp = tempfile.NamedTemporaryFile(suffix='.ttf', delete=False).name
     hint.autohint(src, tmp, reference=src, control_file=hint.control_path(src))
     hinted = TTFont(tmp)
-    for tag in ('fpgm', 'prep', 'cvt '):       # the new glyph program must fit the base font's own
+    for tag in ('fpgm', 'prep', 'cvt '):       # the new glyph programs must fit the base font's own
         assert hinted.reader[tag] == base.reader[tag], tag
-    glyph = hinted['glyf']['zero.slash']
-    glyph.expand(hinted['glyf'])
-    base['glyf']['zero.slash'] = glyph
-    base['hmtx']['zero.slash'] = (base['hmtx']['zero.slash'][0], glyph.xMin)
+    for g in names:
+        glyph = hinted['glyf'][g]
+        glyph.expand(hinted['glyf'])
+        base['glyf'][g] = glyph
+        base['hmtx'][g] = (advances[g], glyph.xMin)
     for field in ('maxSizeOfInstructions', 'maxStackElements', 'maxPoints', 'maxContours'):
         setattr(base['maxp'], field, max(getattr(base['maxp'], field), getattr(hinted['maxp'], field)))
-    done = os.path.join(VDIR, 'hinted', NAME)
+    if not mono:
+        move_anchors(base)
+    done = os.path.join(VDIR, 'hinted', name)
     os.makedirs(os.path.dirname(done), exist_ok=True)
     base.save(done)
     hinted.close()
     os.unlink(tmp)
-    print('slashed zero redrawn in', NAME, flush=True)
+    print('redrawn in', name + ':', ', '.join(names), flush=True)
 
 
 if __name__ == '__main__':
-    build()
+    for fam in ('Jaspara', 'JasparaMono'):
+        build(fam)

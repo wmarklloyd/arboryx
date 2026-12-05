@@ -3,6 +3,7 @@ section and paragraph marks, copyright signs, superior figures, fractions and th
 import copy
 import math
 
+from amp import narrow_ij
 from kit import (K, P, Shape, bowl, drop, flag, foot, ln, meet, move, on, oval, poly, rect, tf, turn)
 import lc as L
 import uc as U
@@ -426,6 +427,8 @@ def longs(p, ch):
 
 @glyph('ĳ', 'Ĳ')
 def ij(p, ch):
+    if ch == 'Ĳ' and p.mono:
+        return narrow_ij(p)
     a, b = ('i', 'j') if ch == 'ĳ' else ('I', 'J')
     s1, l1, r1, rs1 = get(p, a)
     s2, l2, r2, rs2 = get(p, b)

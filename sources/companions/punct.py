@@ -4,6 +4,7 @@ Positions and advances follow the live Regular; weights follow the face.
 """
 import math
 
+import amp
 from kit import K, Shape, drop, flipy, meet, move, on, oval, poly, rect, tf, turn
 from uc import UC
 
@@ -485,37 +486,7 @@ def dollar(p, ch):
 
 @glyph('&')
 def ampersand(p, ch):
-    h = p.v(76, 124, 72, 118)               # horizontal width of the main diagonal
-    th = p.v(80, 124, 76, 118)              # thick left side of the lower bowl
-    tl = p.v(44, 62, 40, 58)                # sides of the upper loop
-    tt = p.v(50, 64, 46, 60)
-    tb = p.v(56, 66, 52, 62)
-    # upper loop
-    s = Shape(oval(98, 408 - p.v(0, 16, 0, 16), 340 + p.v(0, 16, 0, 16), 686, k=.57))
-    # lower bowl: from the left side of the loop down, round the bottom, into the diagonal
-    bowl_o = [(100, 560),
-              (112, 452, 0, 346, 0, 206),
-              (0, 78, 98, -12, 222, -12),
-              (330, -12, 420, 52, 466, 156),
-              (404, 196),
-              (366, 106, 304, tb - 12, 232, tb - 12),
-              (146, tb - 12, th, 102, th, 204),
-              (th, 296, 150, 360, 210, 440),
-              (178, 520)]
-    s.add(bowl_o)
-    x_top, x_bot = 118, p.v(486, 448, 476, 438)
-    diag = poly((x_top, 462), (x_top + h * 1.08, 462), (x_bot + h + 24, 0), (x_bot, 0))
-    s.add(diag)
-    # arm: a slab serif on a short stroke that curves down into the bowl
-    a = p.v(50, 68, 46, 64)
-    arm = [(446, 340), (446 + a, 340), (446 + a, 262),
-           (446 + a, 182, 440, 132, 396, 94), (360, 130),
-           (428, 192, 446, 230, 446, 276)]
-    s.add(arm)
-    s.add(rect(376, 340 - p.v(44, 52, 40, 50), 566, 340))
-    s.cut(oval(98 + tl, 408 + tt, 340 - tl, 686 - tt + 6, k=.58))
-    right = max(566, x_bot + h + 24)
-    return s, p.v(30, 25, 28, 22), right, p.v(12, 7, 12, 7)
+    return amp.ampersand(p)
 
 
 @glyph('@')
