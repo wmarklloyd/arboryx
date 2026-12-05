@@ -7,6 +7,7 @@ Both Regulars come from the pinned base fonts. Some glyphs are redrawn here:
   both          A, r, b, y, x and every glyph carrying their outlines (headline.py; the proportional
                 r is 8 units wider, and the kerning after it is reset)
   proportional  also the slashed zero (feature `zero`), rebuilt from the plain zero with a narrower bar
+  both          the Greek letters with stacked accents, put together again from their parts (greek.py)
 Each font is hinted with the project settings, which reproduce the base Regular's instructions exactly,
 and only the redrawn glyphs (outline and instructions) are carried into a copy of the base font. The
 proportional J is 17 units wider than the base one: its mark anchors and the accent of J circumflex
@@ -35,6 +36,7 @@ from paths import BASE  # noqa: E402
 import hint  # noqa: E402
 import hintit  # noqa: E402
 import amp  # noqa: E402
+import greek  # noqa: E402
 import headline  # noqa: E402
 from headline import shifted, tt_contours  # noqa: E402
 from lc import LC  # noqa: E402
@@ -218,6 +220,9 @@ def build(family):
     more, widths = headline.redraw(draft, mono, assemble)
     names += more
     advances.update(widths)
+    stacked, capitals = greek.redraw(draft, mono, kit.P('R', mono=mono))     # after the new Mono A
+    names += stacked
+    advances.update({n: draft['hmtx'][n][0] for n in stacked})
     if not mono:
         draft['glyf']['zero.slash'] = slashed_zero(draft)
         names.append('zero.slash')
@@ -242,6 +247,7 @@ def build(family):
     if not mono:
         move_anchors(base)
         headline.kern(base)
+    greek.move_anchors(base, capitals, 0.0)
     done = os.path.join(VDIR, 'hinted', name)
     os.makedirs(os.path.dirname(done), exist_ok=True)
     base.save(done)

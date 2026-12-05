@@ -82,6 +82,7 @@ monoserif/
     ├── companions/           ← THE SOURCE of the released Bold, Italic, Bold Italic (both families):
     │                           hand-drawn Béziers (uc, lc, num, punct, latin, marks, mono, kern, assemble);
     │                           amp.py = J, IJ and ampersand; headline.py = A r b y x of the Regulars;
+    │                           greek.py = Greek letters with stacked accents, rebuilt from their parts;
     │                           regular.py = patches the redrawn glyphs into the Regulars;
     │                           build.py is the driver; base/ = pinned input fonts + SHA256SUMS
     ├── engine.py             ← SDF geometry engine, pen strokes, tracing + Bézier fitting
@@ -115,7 +116,7 @@ monoserif/
 ## 4. Setup and commands
 
 **The released fonts (v51, then J, ampersand, the Regular A r b y x and the proportional r redrawn
-2026-12-05).** `python sources/companions/build.py` (or
+and the polytonic Greek rebuilt, 2026-12-05).** `python sources/companions/build.py` (or
 `make companions`) draws, kerns, hints and names the six Bold, Italic and Bold Italic faces into
 `build/companions/`, puts the two Regulars beside them and compares all eight with `fonts/ttf`. Only
 `--install` (`make install-companions`) writes `fonts/ttf` (the files that differ), and only an
@@ -130,6 +131,17 @@ The r of proportional Bold, Italic and Bold Italic has a shorter arm (`lc.r`), a
 automatic kerning of its other pairs where it was.
 Proportional Italic spacing is `ITALIC_TRIM` in `space.py` plus the area-based `even_italic` in
 `kern.py`; Mono Italic cell placement corrections are `ITALIC_NUDGE` in `mono.py`.
+**Polytonic Greek** (2026-12-05, installed with the owner's approval): the base fonts'
+stacked accents were cut off at the top of the old drawing grid. `greek.py` rebuilds 150 letters per
+face, all eight faces, from the font's own plain letters and the marks of its single-accent letters:
+lowercase breathing and accent side by side, circumflex above; on capitals the marks stand to the left
+(proportional capitals widen, Mono capitals are condensed within the cell). It also covers the tonos
+and single-accent capitals. These letters have no kerning of their own; only the tonos capitals have
+mark anchors. The Mono capitals' grave sits higher than its acute, or the letter would be pushed far
+narrower. Study files: `build/polytonic-2026-12-05/`.
+The bold base fonts' eta iota subscript was merged into the long leg; `greek.py` hangs the alpha's
+iota below those twelve letters (installed with the owner's approval, 2026-12-05; study files
+`build/eta-iota-2026-12-05/`).
 `buildx.py` and `hint.py` now write to `build/fields-ttf/` and refuse to write
 `fonts/ttf` (`ARBORYX_ALLOW_LIVE=1` overrides). The builder needs `skia-pathops` and `uharfbuzz`.
 Much of §5 and §6 describes the distance-field drawings; about 950 glyphs per companion face still

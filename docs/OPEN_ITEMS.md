@@ -23,6 +23,19 @@ Report with proofs: `build/curve-report-2026-12-05/curve-report.html`.
 - Proposed next, awaiting the owner: redraw the Regulars as authored curves in small groups.
 
 
+Character review against Noto Serif and Georgia (2026-12-05):
+`build/noto-review-2026-12-05/REPORT.md`. Largest items: stacked Greek accents cut off at the drawing
+grid (up to 91 per face), wrong or broken characters, Greek capitals and derived letters left on older
+drawings, italic math symbols sheared.
+
+- Fixed and installed 2026-12-05: cut-off and misplaced Greek accents, and the tonos capitals of section 2
+  (`build/polytonic-2026-12-05/`). The new letters have no kerning; the narrowed Mono capitals with several
+  accents are weak. The other items are not fixed.
+- Found 2026-12-05 after that install: in all four bold faces (both families) the eta with iota subscript
+  showed no iota, only a nub on the right leg (U+1F90-1F97, 1FC2-1FC4, 1FC7). The fault predated the repair.
+  Fixed and installed 2026-12-05 in `fonts/ttf` and in the Windows user fonts (`build/eta-iota-2026-12-05/`).
+  At 14 px in Windows the bold iota is faint.
+
 ## 1. Repository
 
 - On 2026-12-05 the fonts, the sources that build them and the main notes went into the private

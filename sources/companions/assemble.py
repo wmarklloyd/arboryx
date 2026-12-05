@@ -18,6 +18,7 @@ import marks as M  # noqa: E402
 from lc import LC  # noqa: E402
 from mono import CELL, Mono, inside  # noqa: E402
 from kern import kern_one  # noqa: E402
+import greek  # noqa: E402
 from num import NUM, figure  # noqa: E402
 from punct import PUNCT  # noqa: E402
 from uc import UC  # noqa: E402
@@ -135,6 +136,8 @@ def build(style, outdir, mono=False, chars=None):
                 heights[name] = h
         live = TTFont(os.path.join(BASE, f'{family}-{style}.ttf'))
         C.set_anchors(p, f, bases, heights, live)
+        for name in greek.redraw(f, mono, p)[0]:
+            status[name] = 'composed'
         if not mono:
             f['OS/2'].recalcAvgCharWidth(f)
     if mono:
