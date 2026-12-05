@@ -134,6 +134,8 @@ def kern_feature(font, glyph_of, metrics, p):
     for k in keys:
         st = gap_stats(prof[k], prof[k])
         selfgap[k] = st[0] if st else None
+    for ch, aim in getattr(p, 'aim', {}).items():       # a letter's pair target set by the caller
+        selfgap[ord(ch)] = aim
     clear = p.S * 0.30
     pairs = []
     for a in keys:

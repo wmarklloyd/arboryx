@@ -41,12 +41,9 @@ Report with proofs: `build/curve-report-2026-12-05/curve-report.html`.
 
 ## 3. Spacing
 
-- The r crowds the following letter in proportional Italic, Bold and Bold Italic, as it did in the
-  Regular before 2026-12-05. Tightest gap after r against comparison pairs: Italic rn 33 vs 86-132;
-  Bold about 43-45 vs 54-104; Bold Italic about 42-58 vs 77-119.
 - The kerning pattern fixed in the Italic remains in the other three proportional styles:
-  er pr tr dh dk kr yr hr qf are +24 to +50, ro re -24 to -42 (Bold ra 0).
-- Italic ry and rt stay loose (clearance rule).
+  er pr tr dh dk kr yr hr qf are +24 to +50. (The pairs after r were reset in all four styles on
+  2026-12-05; pairs before r were left as they were.)
 
 ## 4. Design
 

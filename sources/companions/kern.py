@@ -19,6 +19,20 @@ GREEK = ''.join(chr(c) for c in list(range(0x391, 0x3A2)) + list(range(0x3A3, 0x
 EXTRA = 'ÆæŒœØøÞþßÐðŁłıȷƬƮ'
 STEM = {'Bold': 142, 'Italic': 86, 'BoldItalic': 140}
 
+# The r. The automatic kerning measures it against its own wide self-pair and pulls every neighbour in
+# until the clearance stops it, so the pairs r + lowercase are set by hand, as in the Regular
+# (headline.R_KERN). R_AIM is the self-pair gap of the earlier, longer-armed r: it stays the aim of the
+# automatic kerning, so that the other pairs with r keep their optical spacing.
+R_AIM = {'Bold': 179.05, 'Italic': 210.31, 'BoldItalic': 198.86}
+R_KERN = {
+    'Bold': dict(a=-16, b=0, c=-34, d=-30, e=-34, g=-28, h=0, i=2, j=-30, k=0, l=0, m=0, n=0, o=-36,
+                 p=2, q=-30, r=0, s=-6, t=10, u=8, v=4, w=4, x=0, y=4, z=-10),
+    'Italic': dict(a=-24, b=-8, c=-26, d=-22, e=-22, g=-16, h=-8, i=4, j=-26, k=-8, l=-8, m=2, n=2,
+                   o=-22, p=2, q=-24, r=2, s=-4, t=20, u=8, v=18, w=18, x=-16, y=20, z=-6),
+    'BoldItalic': dict(a=-26, b=-4, c=-28, d=-26, e=-26, g=-20, h=-4, i=4, j=-36, k=-4, l=-4, m=2, n=2,
+                       o=-30, p=2, q=-26, r=2, s=-6, t=10, u=8, v=12, w=12, x=-24, y=12, z=-10),
+}
+
 
 QUOTES = chr(39) + chr(34) + '‘’“”‚„'
 UNDER_QUOTE = 'AJLTVWY.,'       # shapes a quote may really tuck into
@@ -219,6 +233,24 @@ def rhythm_bc(path, font, cmap, fea):
     return value, '\n'.join(lines)
 
 
+def after_r(cmap, fea, values):
+    """Replace the class pairs r + lowercase by `values` (before the clearance pass, which still adds
+    exceptions where an accent would collide)."""
+    left = '@kL_' + xkern._cls(cmap[ord('r')])
+    wanted = {'@kR_' + xkern._cls(cmap[ord(c)]): v for c, v in values.items() if ord(c) in cmap}
+    lines = []
+    for line in fea.splitlines():
+        w = line.split()
+        if len(w) == 4 and w[0] == 'pos' and w[1] == left and w[2] in wanted:
+            continue
+        lines.append(line)
+    defined = {ln.split()[0] for ln in lines if ln.startswith('@kR_')}
+    assert set(wanted) <= defined, set(wanted) - defined
+    at = next(i for i, ln in enumerate(lines) if ln.strip().startswith('lookupflag')) + 1
+    lines[at:at] = [f'  pos {left} {right} {v};' for right, v in wanted.items() if v]
+    return '\n'.join(lines)
+
+
 def kern_one(path, style):
     path = Path(path)
     font = TTFont(path)
@@ -227,7 +259,7 @@ def kern_one(path, style):
     base = xkern.LETTERS
     xkern.LETTERS = base + GREEK + EXTRA
     try:
-        fea = xkern.kern_feature(font, cmap, metrics, SimpleNamespace(S=STEM[style]))
+        fea = xkern.kern_feature(font, cmap, metrics, SimpleNamespace(S=STEM[style], aim={'r': R_AIM[style]}))
     finally:
         xkern.LETTERS = base
     fea = calm_quotes(cmap, fea)
@@ -238,6 +270,7 @@ def kern_one(path, style):
         bc = rhythm_bc(path, font, cmap, fea)
     if bc[0]:
         fea = bc[1]
+    fea = after_r(cmap, fea, R_KERN[style])
     fea, exceptions = clearance(font, cmap, metrics, fea, lower=int(round(.3 * STEM[style])))
     work = TTFont(path)
     del work['GPOS']

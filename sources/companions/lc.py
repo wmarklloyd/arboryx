@@ -91,11 +91,19 @@ def r(p):
     S = p.S
     br = p.ball
     right = S + p.v(246, 244, 236, 236) + p.ext
+    top, ctrl = S + 108, S + 176
+    if not p.mono and p.style != 'R':
+        # proportional Bold, Italic and Bold Italic: a shorter arm and a smaller ball, so that the r
+        # no longer crowds the next letter (its sidebearing: space.R_RIGHT, its kerning: kern.R_KERN)
+        br = p.v(None, 65, 45, 62)
+        right -= p.v(None, 24, 24, 22)
+        top = S + 102
+        ctrl = top + .49 * (right - top)
     bx, by = right - br, p.v(442, 434, 440, 432)
     c = on(bx, by, br, 150)
     arm = [(S - 8, 440),
-           (S + 22, 500, S + 62, 532, S + 108, 532),
-           (S + 176, 532, bx + br, by + br * 1.30, bx + br, by),
+           (S + 22, 500, S + 62, 532, top, 532),
+           (ctrl, 532, bx + br, by + br * 1.30, bx + br, by),
            *drop(bx, by, br, 0, -2.0 - 1 / 3),
            meet(c, (-1, .24), (S, p.v(382, 366, 330, 320)), (0, -1)),
            (S - 8, p.v(386, 370, 334, 324))]

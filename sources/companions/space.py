@@ -32,6 +32,9 @@ POINTED = {'A': (-4, -4), 'X': (-2, -2), 'J': (-10, 14), 'v': (6, 6), 'w': (6, 6
 ITALIC_TRIM = {'a': (-2, 0), 'c': (-2, -4), 'd': (-2, 0), 'e': (-4, -2), 'f': (-2, -10), 'g': (0, -4),
                'h': (-2, -2), 'j': (-6, 0), 'k': (0, -4), 'o': (-6, 0), 's': (-4, -2), 't': (-4, -2),
                'u': (-2, 0), 'v': (-4, -4), 'w': (-4, -4), 'x': (-4, -2), 'y': (-6, -2), 'z': (-2, 0)}
+# The right sidebearing of the proportional r is set outright: the white under its arm made the
+# measured value too small, and the arm ran into the next letter.
+R_RIGHT = {'B': 37, 'I': 32, 'BI': 35}
 
 
 def shape_edges(shape):
@@ -131,6 +134,8 @@ def spaced(drawn, regular=None, report=None):
                 nl, nr = nl + dl_, nr + dr_
             if report is not None:
                 report[(p.style, ch)] = (round(hl), round(nl), round(hr), round(nr))
+            if ch == 'r' and not p.mono and p.style in R_RIGHT:
+                return shape, nl - zl, ref, R_RIGHT[p.style]
             return shape, nl - zl, ref, zr + nr - ref
         return fn
 

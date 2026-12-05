@@ -114,7 +114,8 @@ monoserif/
 
 ## 4. Setup and commands
 
-**The released fonts (v51, then J, ampersand and the Regular A r b y x redrawn 2026-12-05).** `python sources/companions/build.py` (or
+**The released fonts (v51, then J, ampersand, the Regular A r b y x and the proportional r redrawn
+2026-12-05).** `python sources/companions/build.py` (or
 `make companions`) draws, kerns, hints and names the six Bold, Italic and Bold Italic faces into
 `build/companions/`, puts the two Regulars beside them and compares all eight with `fonts/ttf`. Only
 `--install` (`make install-companions`) writes `fonts/ttf` (the files that differ), and only an
@@ -124,6 +125,9 @@ IJ and the ampersand; A r b y x and every glyph carrying their outlines (`headli
 proportional r advances 420 instead of 412, with the kerning after it reset in `headline.R_KERN`); and
 the narrower `zero.slash` of the proportional one. No source redraws their other glyphs. ttfautohint
 reads its zones from the unchanged base outlines, so fpgm, prep and cvt stay those of the base.
+The r of proportional Bold, Italic and Bold Italic has a shorter arm (`lc.r`), a set right sidebearing
+(`space.R_RIGHT`) and hand-set kerning before the lowercase (`kern.R_KERN`); `kern.R_AIM` keeps the
+automatic kerning of its other pairs where it was.
 Proportional Italic spacing is `ITALIC_TRIM` in `space.py` plus the area-based `even_italic` in
 `kern.py`; Mono Italic cell placement corrections are `ITALIC_NUDGE` in `mono.py`.
 `buildx.py` and `hint.py` now write to `build/fields-ttf/` and refuse to write
