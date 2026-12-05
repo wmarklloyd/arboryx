@@ -77,7 +77,7 @@ def measure(edges, capital):
 
 class Regular:
     def __init__(self, path=None):
-        f = TTFont(path or os.path.join(BASE, 'Jaspara-Regular.ttf'))
+        f = TTFont(path or os.path.join(BASE, 'Arboryx-Regular.ttf'))
         self.glyf, self.hmtx, self.cmap = f['glyf'], f['hmtx'], f.getBestCmap()
         self.cache = {}
 

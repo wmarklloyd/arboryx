@@ -2,7 +2,8 @@
 
 BASE holds the pinned input fonts: the eight faces as they stood before the redesign was released. The
 builder takes the glyphs it does not redraw from the Bold, Italic and Bold Italic there, and its metric
-references and blue zones from the Regulars there. Nothing here reads or writes fonts/ttf.
+references and blue zones from the Regulars there. Nothing here reads or writes fonts/ttf. Their name
+tables were rewritten when the family was renamed Arboryx; every other table is as it was.
 """
 import os
 import sys

@@ -40,8 +40,8 @@ ITALIC_NUDGE = {**dict.fromkeys('0123456789!?%#$&', -16), '_': 64, '‗': 64,
 class Mono:
     def __init__(self, drawn):
         self.drawn = drawn
-        self.mono = TTFont(os.path.join(BASE, 'JasparaMono-Regular.ttf'))
-        self.prop = TTFont(os.path.join(BASE, 'Jaspara-Regular.ttf'))
+        self.mono = TTFont(os.path.join(BASE, 'ArboryxMono-Regular.ttf'))
+        self.prop = TTFont(os.path.join(BASE, 'Arboryx-Regular.ttf'))
         self.cache = {}
         self.report = {}
 

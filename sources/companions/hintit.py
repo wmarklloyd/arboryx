@@ -2,7 +2,7 @@
 
 usage: python sources/companions/hintit.py VDIR [prop|mono ...]      (build.py runs this)
 
-Reads VDIR/JasparaNew[Mono]-*.ttf, writes VDIR/unhinted, VDIR/hinting (control files) and
+Reads VDIR/ArboryxNew[Mono]-*.ttf, writes VDIR/unhinted, VDIR/hinting (control files) and
 VDIR/hinted. Blue zones come from the base Regular of the same family (stripped of its instructions
 into VDIR/unhinted). Nothing under fonts/ttf, sources/hinting or build/unhinted is written.
 """
@@ -12,7 +12,7 @@ import sys
 import tempfile
 
 VDIR = os.path.abspath(sys.argv[1])
-os.environ['JASPARA_HINT_DIR'] = os.path.join(VDIR, 'hinting')
+os.environ['ARBORYX_HINT_DIR'] = os.path.join(VDIR, 'hinting')
 sys.dont_write_bytecode = True
 from fontTools.ttLib import TTFont  # noqa: E402
 
@@ -41,11 +41,11 @@ def run(family):
     os.makedirs(done, exist_ok=True)
     os.makedirs(hint.CONTROL_DIR, exist_ok=True)
     mono = family == 'mono'
-    live = 'JasparaMono' if mono else 'Jaspara'
+    live = 'ArboryxMono' if mono else 'Arboryx'
     reference = os.path.join(un, f'{live}-Regular.ttf')
     dehint(os.path.join(BASE, f'{live}-Regular.ttf'), reference)
     for style in STYLES:
-        base = f'JasparaNew{"Mono" if mono else ""}-{style}.ttf'
+        base = f'ArboryxNew{"Mono" if mono else ""}-{style}.ttf'
         src = os.path.join(un, base)
         dehint(os.path.join(VDIR, base), src)
         hint.make_controls(src, reference)

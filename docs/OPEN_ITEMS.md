@@ -1,7 +1,8 @@
-# Jaspara: open items (surveyed 2026-12-05)
+# Arboryx: open items (surveyed 2026-12-05, when the family was named Jaspara)
 
 Inputs: the v51 fonts. Since the survey the project address in their name tables changed, and the J
-and ampersand were redrawn (hashes: `build/release-J-amp-2026-12-05/released.sha256`).
+and ampersand were redrawn, and the family was renamed Arboryx (current hashes:
+`build/rename-arboryx-2026-12-05/released.sha256`).
 Proofs: `build/open-items-2026-12-05/`. Nothing was changed by this survey. This is a list, not a
 review of every glyph.
 
@@ -19,10 +20,13 @@ Report with proofs: `build/curve-report-2026-12-05/curve-report.html`.
 - The quality gates never tested the Regulars and excused some glyphs from the curve-reversal check.
 - Proposed next, awaiting the owner: redraw the Regulars as authored curves in small groups.
 
+- The readme headline "Arboryx" shows traced Regular outlines at large size; the lowercase b has a
+  broken foot and an angular counter (viewed 2026-12-05).
+
 ## 1. Repository
 
 - On 2026-12-05 the fonts, the sources that build them and the main notes went into the private
-  repository `github.com/wmarklloyd/jaspara`.
+  repository now named `github.com/wmarklloyd/arboryx`.
 - Old study scripts, process logs, `AGENTS.md` and the `build/` folder exist only on the owner's PC.
 
 ## 2. Visible faults in the live fonts
@@ -73,6 +77,9 @@ Report with proofs: `build/curve-report-2026-12-05/curve-report.html`.
 
 ## 7. Outside the project
 
-- The Windows user fonts and `MarkdownVision/typefaces/jaspara` match v51 except for the project
-  address in the name table. Markdown Vision's built packages were not checked.
+- The Windows user fonts were updated on 2026-12-05 to the redrawn J and ampersand, under the old name
+  Jaspara; Arboryx is not installed. Until Windows has been restarted and rechecked, programs built on
+  WPF cannot load the installed Jaspara fonts (stale system font cache).
+- `MarkdownVision/typefaces/jaspara` still holds the Jaspara-named v51 fonts (earlier J and ampersand).
+  Markdown Vision's built packages were not checked.
 - 17 old "Jaspera" font entries are still registered for the Windows user.

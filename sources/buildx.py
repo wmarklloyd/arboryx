@@ -1,4 +1,4 @@
-"""Build the full Jaspara Mono character set (Regular, Bold) with GPOS mark positioning."""
+"""Build the full Arboryx Mono character set (Regular, Bold) with GPOS mark positioning."""
 import os
 import sys
 import time
@@ -16,17 +16,17 @@ from fontTools.agl import UV2AGL
 import xnarrow
 from serif_alignment import align_fitted_serif, upper_serif
 
-FAMILY = "Jaspara Mono"          # single source of truth for the family name
-PROP_FAMILY = "Jaspara"          # the proportional companion family (xprop.py)
+FAMILY = "Arboryx Mono"          # single source of truth for the family name
+PROP_FAMILY = "Arboryx"          # the proportional companion family (xprop.py)
 # proportional spaces (U+0020/U+00A0 use SPACE_W): advance widths
 SPACE_W = 260
 PROP_SPACES = {0x2000: 500, 0x2001: 1000, 0x2002: 500, 0x2003: 1000, 0x2004: 333, 0x2005: 250, 0x2006: 167,
                0x2007: 560, 0x2008: None, 0x2009: 200, 0x200A: 100, 0x202F: 200, 0x205F: 222}
 VERSION = "2.100"
-REPO_URL = "https://github.com/wmarklloyd/jaspara"
+REPO_URL = "https://github.com/wmarklloyd/arboryx"
 COPYRIGHT = f"Copyright 2026 Mark Lloyd ({REPO_URL})"
 UNDERLINE = (-150, 70)      # post.underlinePosition / Thickness, shared by every style
-ADV = xnarrow.ADV          # advance of every glyph in Jaspara Mono: 573, the width of Noto Serif Mono (xnarrow.py)
+ADV = xnarrow.ADV          # advance of every glyph in Arboryx Mono: 573, the width of Noto Serif Mono (xnarrow.py)
 # Combining marks are drawn 1 unit right of the previous cell's centre, with their anchor there
 # too: rendering is unchanged, but GPOS never positions a mark by exactly (0, 0), which shapers
 # and shaperglot read as "not attached" on centred letters such as I and U.
@@ -38,10 +38,10 @@ def mark_x(p):
     return MARK_X if p.prop else MARK_X_MONO
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Output locations can be redirected (isolated trial builds never touch the live fonts or hint controls):
-#   JASPARA_FONT_DIR, JASPARA_BUILD_DIR, JASPARA_HINT_DIR
+#   ARBORYX_FONT_DIR, ARBORYX_BUILD_DIR, ARBORYX_HINT_DIR
 # Not fonts/ttf: this builder does not reproduce the released fonts there (see sources/companions/).
-FONT_DIR = os.environ.get('JASPARA_FONT_DIR') or os.path.join(ROOT, 'build', 'fields-ttf')
-BUILD_DIR = os.environ.get('JASPARA_BUILD_DIR') or os.path.join(ROOT, 'build')
+FONT_DIR = os.environ.get('ARBORYX_FONT_DIR') or os.path.join(ROOT, 'build', 'fields-ttf')
+BUILD_DIR = os.environ.get('ARBORYX_BUILD_DIR') or os.path.join(ROOT, 'build')
 FILE_STEM = FAMILY.replace(' ', '')
 
 RANGES = [(0x0020, 0x007F), (0x00A0, 0x0100), (0x0100, 0x0180), (0x0180, 0x0250), (0x0250, 0x02B0),
@@ -557,7 +557,7 @@ def build(bold, out, italic=False, procs=2, prop=False):
         'manufacturer': "Mark Lloyd",
         'vendorURL': REPO_URL,
         'designerURL': REPO_URL,
-        'description': ("A serifed text typeface, the proportional companion to Jaspara Mono: extended "
+        'description': ("A serifed text typeface, the proportional companion to Arboryx Mono: extended "
                         "Latin, Greek, IPA, mathematics." if prop else
                         "A serifed monospace for code, terminals and academic writing: extended Latin, "
                         "Greek, IPA, mathematics, arrows and box drawing."),
@@ -674,7 +674,7 @@ if __name__ == '__main__':
     import hint
     hint.guard_live([os.path.join(FONT_DIR, 'any.ttf')])        # before an hour of building, not after
     os.makedirs(FONT_DIR, exist_ok=True)
-    # r b i bi: Jaspara Mono;  pr pb pi pbi: Jaspara (proportional). No style given: Jaspara Mono, all four.
+    # r b i bi: Arboryx Mono;  pr pb pi pbi: Arboryx (proportional). No style given: Arboryx Mono, all four.
     worker_args = [a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--workers=')]
     if len(worker_args) > 1:
         raise SystemExit('use --workers=N once')

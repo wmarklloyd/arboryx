@@ -1,12 +1,12 @@
 import os
 from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-R = os.path.join(ROOT, 'fonts/ttf/JasperaMono-Regular.ttf'); B = os.path.join(ROOT, 'fonts/ttf/JasperaMono-Bold.ttf')
+R = os.path.join(ROOT, 'fonts/ttf/ArboryxMono-Regular.ttf'); B = os.path.join(ROOT, 'fonts/ttf/ArboryxMono-Bold.ttf')
 L = ImageFont.Layout.RAQM
 W, H = 1900, 2480
 im = Image.new('RGB', (W, H), (250, 247, 240)); d = ImageDraw.Draw(im)
 ink = (26, 24, 22); mute = (128, 116, 104); acc = (150, 60, 40)
-d.text((70, 50), 'Jaspera Mono', font=ImageFont.truetype(B, 110, layout_engine=L), fill=ink)
+d.text((70, 50), 'Arboryx Mono', font=ImageFont.truetype(B, 110, layout_engine=L), fill=ink)
 d.text((76, 182), '1.0 — 1,339 glyphs · Latin, Greek, IPA, mathematics, box drawing · Regular & Bold',
        font=ImageFont.truetype(R, 27, layout_engine=L), fill=mute)
 y = 250
@@ -66,5 +66,5 @@ lines(['def mean(xs: list[float]) -> float:   # μ = Σx / n',
        '    return sum(xs) / len(xs) if xs else float("nan")   # 0O 1lI |'], feat=None)
 lines(['if (α != β && x <= 0x1F) { return [a, b] -> {c}; }'], font=B)
 im = im.crop((0, 0, W, y + 50))
-im.save(os.path.join(ROOT, 'specimens/JasperaMono-academic-specimen.png'))
+im.save(os.path.join(ROOT, 'specimens/ArboryxMono-academic-specimen.png'))
 print(im.size)

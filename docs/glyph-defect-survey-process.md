@@ -1,9 +1,9 @@
-# Jaspera Glyph Defect Survey and Correction Process
+# Arboryx Glyph Defect Survey and Correction Process
 
 ## Purpose
 
-The goal is to find and correct real, visible glyph defects across Jaspera and
-Jaspera Mono, in Regular, Bold, Italic, and Bold Italic. The reference case is
+The goal is to find and correct real, visible glyph defects across Arboryx and
+Arboryx Mono, in Regular, Bold, Italic, and Bold Italic. The reference case is
 the lowercase **e**: the Bold eye tightened where the crossbar met the right
 shoulder, so the shared drawing was opened locally and its dependent e forms
 were checked in all eight fonts. This is a defect survey and correction pass,

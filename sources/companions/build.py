@@ -1,4 +1,4 @@
-"""Build the released Bold, Italic and Bold Italic of Jaspara and Jaspara Mono.
+"""Build the released Bold, Italic and Bold Italic of Arboryx and Arboryx Mono.
 
 usage: python sources/companions/build.py [--install]
 
@@ -9,7 +9,7 @@ build/companions/ is written unless --install is given. --install copies only th
 into fonts/ttf, after saving the replaced files in build/companions/replaced/. Install
 only a build the owner has reviewed and approved.
 
-JASPARA_COMPANION_DIR changes the output folder.
+ARBORYX_COMPANION_DIR changes the output folder.
 """
 import hashlib
 import os
@@ -25,12 +25,10 @@ from fontTools.ttLib import TTFont  # noqa: E402
 
 from paths import BASE, ROOT  # noqa: E402
 
-OUT = os.path.abspath(os.environ.get('JASPARA_COMPANION_DIR') or os.path.join(ROOT, 'build', 'companions'))
+OUT = os.path.abspath(os.environ.get('ARBORYX_COMPANION_DIR') or os.path.join(ROOT, 'build', 'companions'))
 LIVE = os.path.join(ROOT, 'fonts', 'ttf')
-FAMILIES = ('Jaspara', 'JasparaMono')
+FAMILIES = ('Arboryx', 'ArboryxMono')
 STYLES = ('Bold', 'Italic', 'BoldItalic')
-OLD_ADDRESS = 'github.com/wmarklloyd/monoserif'
-ADDRESS = 'github.com/wmarklloyd/jaspara'
 
 
 def check_base():
@@ -46,31 +44,21 @@ def step(script, *args):
     subprocess.run([sys.executable, os.path.join(HERE, script), *args], check=True, env=env)
 
 
-def set_address(font):
-    """The pinned base fonts carry the project's earlier address; write the current one."""
-    for record in font['name'].names:
-        text = record.toUnicode()
-        if OLD_ADDRESS in text:
-            record.string = text.replace(OLD_ADDRESS, ADDRESS)
-
-
 def package():
-    """Give the hinted drafts their family names and every face the project address."""
+    """Give the hinted drafts their family names and gather the eight faces."""
     ttf = os.path.join(OUT, 'ttf')
     os.makedirs(ttf, exist_ok=True)
     for family in FAMILIES:
         for style in STYLES:
-            draft = f'JasparaNew{"Mono" if family == "JasparaMono" else ""}-{style}.ttf'
+            draft = f'ArboryxNew{"Mono" if family == "ArboryxMono" else ""}-{style}.ttf'
             font = TTFont(os.path.join(OUT, 'hinted', draft), recalcTimestamp=False)
             for record in font['name'].names:
                 text = record.toUnicode()
-                if 'JasparaNew' in text:
-                    record.string = text.replace('JasparaNew', 'Jaspara')
-            set_address(font)
+                if 'ArboryxNew' in text:
+                    record.string = text.replace('ArboryxNew', 'Arboryx')
             font.save(os.path.join(ttf, f'{family}-{style}.ttf'))
-        font = TTFont(os.path.join(OUT, 'hinted', f'{family}-Regular.ttf'), recalcTimestamp=False, recalcBBoxes=False)
-        set_address(font)
-        font.save(os.path.join(ttf, f'{family}-Regular.ttf'))
+        shutil.copyfile(os.path.join(OUT, 'hinted', f'{family}-Regular.ttf'),
+                        os.path.join(ttf, f'{family}-Regular.ttf'))
     return ttf
 
 

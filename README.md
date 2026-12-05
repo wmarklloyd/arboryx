@@ -1,14 +1,14 @@
-# Jaspara
+# Arboryx
 
 Original serifed typefaces, drawn entirely in code. Elegant enough for academic writing, sturdy enough
 for terminals and editors.
 
-![Jaspara and Jaspara Mono specimen](specimens/jaspara.png)
+![Arboryx and Arboryx Mono specimen](specimens/arboryx.png)
 
 | Family | What it is | Styles |
 |---|---|---|
-| **Jaspara** | Proportional, with class kerning, f-ligatures and tabular figures | Regular, Italic, Bold, Bold Italic |
-| **Jaspara Mono** | Monospaced on a 573-unit cell (UPM 1000), for code and terminals | Regular, Italic, Bold, Bold Italic |
+| **Arboryx** | Proportional, with class kerning, f-ligatures and tabular figures | Regular, Italic, Bold, Bold Italic |
+| **Arboryx Mono** | Monospaced on a 573-unit cell (UPM 1000), for code and terminals | Regular, Italic, Bold, Bold Italic |
 
 The fonts are in [`fonts/ttf/`](fonts/ttf), as static, hinted TrueType files.
 
@@ -18,8 +18,8 @@ About 1,670 code points per face: Latin with Vietnamese and scholarly transliter
 polytonic, IPA, combining marks with mark positioning, mathematics, arrows, super- and subscripts,
 fractions, currency signs, box drawing and block elements. All outlines are original.
 
-OpenType features: `ccmp`, `mark`, `mkmk`, `sups`, `subs`, `sinf`; in Jaspara also `kern`, `liga` and
-`zero` (slashed zero). Jaspara Mono has a slashed zero by default.
+OpenType features: `ccmp`, `mark`, `mkmk`, `sups`, `subs`, `sinf`; in Arboryx also `kern`, `liga` and
+`zero` (slashed zero). Arboryx Mono has a slashed zero by default.
 
 ## Status
 

@@ -1,4 +1,4 @@
-"""Kerning for Jaspera (proportional), computed from the outlines.
+"""Kerning for Arboryx (proportional), computed from the outlines.
 
 For every pair of kerning classes (a base letter or punctuation mark plus its accented forms), the
 horizontal gap between the right edge of the left glyph and the left edge of the right glyph is

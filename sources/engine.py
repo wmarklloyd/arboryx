@@ -1,4 +1,4 @@
-"""Jaspera Mono glyph engine.
+"""Arboryx Mono glyph engine.
 
 Glyphs are built as signed distance fields (negative = ink) from primitives:
 boxes, (super)ellipses, convex polygons, and variable-width pen strokes along

@@ -1,9 +1,9 @@
-# What the masters teach — a working checklist for Jaspera
+# What the masters teach — a working checklist for Arboryx
 
-## Jaspera family review
+## Arboryx family review
 
-Jaspera Mono came first. Its fixed cell made the wide letters, narrow letters, numeral
-distinctions and small counters the first design problems to solve. The proportional Jaspera
+Arboryx Mono came first. Its fixed cell made the wide letters, narrow letters, numeral
+distinctions and small counters the first design problems to solve. The proportional Arboryx
 reuses the stroke model, accents and overall vertical proportions, then gives letters room
 to take natural widths and kern together. Both faces use a 520-unit x-height and 700-unit
 cap height on a 1,000-unit em. Both sit on the same baseline. The proportional setting of
@@ -20,7 +20,7 @@ same kind of join and left a small step on the right edge of the stem.
 
 Caslon’s multi-size broadside makes the lowercase rhythm easy to compare across sizes.
 Baskerville’s *Virgil* and double-pica specimen show how a tapered serif can join the stem
-gradually while still finishing crisply. Jaspera applies those observations to its existing
+gradually while still finishing crisply. Arboryx applies those observations to its existing
 construction, with enough thickness at the tip for screen use.
 [Caslon broadside](https://emuseum.toledomuseum.org/objects/49938/a-specimen-showing-broadside) ·
 [Baskerville's Virgil](https://www.c82.net/images/printing-types/figs/fig-269.jpg) ·
@@ -77,7 +77,7 @@ overview for the full repertoire or open a numbered sheet at native resolution.
 ## General checklist
 
 A digest of the canonical writing on type design, turned into checks that can be applied to every
-glyph of Jaspera Mono and Jaspera. Paraphrased from the sources (no quotations); the
+glyph of Arboryx Mono and Arboryx. Paraphrased from the sources (no quotations); the
 "how we check it" column points at the tools in `sources/`.
 
 ## Sources

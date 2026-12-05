@@ -1,4 +1,4 @@
-"""Jaspera Mono glyph designs (original drawings, parametric).
+"""Arboryx Mono glyph designs (original drawings, parametric).
 
 Grid: 1000 UPM, every glyph advances 600 units. Proportions follow the
 lessons of Go Mono / Lucida Typewriter (generous width, tall x-height, open
@@ -28,7 +28,7 @@ class P:
     def __init__(self, bold=False, italic=False, prop=False):
         self.bold = b = bold
         self.italic = italic
-        self.prop = prop                     # proportional family (Jaspera) instead of Jaspera Mono
+        self.prop = prop                     # proportional family (Arboryx) instead of Arboryx Mono
         self.slant = 10.0 if italic else 0.0   # degrees; italics are designed upright, sheared last
         self.tan = math.tan(math.radians(self.slant))
         self.W = 600

@@ -1,4 +1,4 @@
-"""Jaspera — the proportional companion to Jaspera Mono (v2.0).
+"""Arboryx — the proportional companion to Arboryx Mono (v2.0).
 
 Same letterforms, same weights, same marks and composition machinery; what changes is everything
 the mono design did to fill a fixed 600-unit cell:

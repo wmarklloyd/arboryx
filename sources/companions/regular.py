@@ -18,7 +18,7 @@ import sys
 import tempfile
 
 VDIR = os.path.abspath(sys.argv[1])
-os.environ['JASPARA_HINT_DIR'] = os.path.join(VDIR, 'hinting')
+os.environ['ARBORYX_HINT_DIR'] = os.path.join(VDIR, 'hinting')
 sys.dont_write_bytecode = True
 import kit  # noqa: E402,F401      (puts skia-pathops on the path)
 import pathops  # noqa: E402
@@ -214,7 +214,7 @@ def move_anchors(font):
 
 
 def build(family):
-    mono = family == 'JasparaMono'
+    mono = family == 'ArboryxMono'
     name = f'{family}-Regular.ttf'
     # (the proportional Regular is repacked, as it always has been here; the Mono one keeps its bytes)
     base = TTFont(os.path.join(BASE, name), recalcTimestamp=False, recalcBBoxes=not mono)
@@ -255,5 +255,5 @@ def build(family):
 
 
 if __name__ == '__main__':
-    for fam in ('Jaspara', 'JasparaMono'):
+    for fam in ('Arboryx', 'ArboryxMono'):
         build(fam)

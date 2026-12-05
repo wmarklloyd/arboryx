@@ -184,7 +184,7 @@ def even_italic(font, cmap, metrics, fea):
 def regular_ratio():
     """b-c over a-b in the Regular as it actually sets, with its own kerning applied."""
     import uharfbuzz as hb
-    path = Path(BASE) / 'Jaspara-Regular.ttf'
+    path = Path(BASE) / 'Arboryx-Regular.ttf'
     f = TTFont(path); cm = f.getBestCmap()
     hf = hb.Font(hb.Face(hb.Blob.from_file_path(str(path))))
     gaps = []

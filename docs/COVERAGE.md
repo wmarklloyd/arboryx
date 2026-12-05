@@ -1,4 +1,4 @@
-# Jaspara Mono — character coverage
+# Arboryx Mono — character coverage
 
 The counts below date from version 1.0. The current fonts cover more, including polytonic Greek.
 

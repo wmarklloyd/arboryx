@@ -1,14 +1,14 @@
 #!/bin/sh
 # Run fontspector without make (same as `make check`). From the repository root:
-#   sh check.sh                      # Jaspara Mono, googlefonts profile
-#   sh check.sh googlefonts jaspara    # Jaspara (proportional)
+#   sh check.sh                      # Arboryx Mono, googlefonts profile
+#   sh check.sh googlefonts arboryx    # Arboryx (proportional)
 #   sh check.sh universal            # vendor-neutral profile
 # FONTSPECTOR overrides the binary (default: the 1.9.1 build in the sister project arbor-mono).
 PROFILE=${1:-googlefonts}
-DIR=${2:-jasparamono}                  # google/fonts directory name: ofl/jasparamono, ofl/jaspara
+DIR=${2:-arboryxmono}                  # google/fonts directory name: ofl/arboryxmono, ofl/arboryx
 case "$DIR" in
-  jasparamono) STEM=JasparaMono ;;
-  jaspara) STEM=Jaspara ;;
+  arboryxmono) STEM=ArboryxMono ;;
+  arboryx) STEM=Arboryx ;;
   *) echo "unknown family directory $DIR"; exit 2 ;;
 esac
 FONTSPECTOR=${FONTSPECTOR:-$HOME/arbor-mono/out/tools/extract/fontspector-1.9.1-x86_64-pc-windows-gnu/fontspector.exe}

@@ -1,4 +1,4 @@
-"""Hint Jaspera Mono with ttfautohint at its strongest settings.
+"""Hint Arboryx Mono with ttfautohint at its strongest settings.
 
     python hint.py                 # hint build/fields-ttf/*.ttf (buildx.py runs this after building)
     python hint.py --controls-only # just regenerate sources/hinting/*.ttfa.txt
@@ -46,9 +46,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # fonts/ttf holds released fonts that buildx.py does not reproduce (the companions come from
 # sources/companions/). This builder's output and its unhinted copies live under build/.
 LIVE_DIR = os.path.join(ROOT, 'fonts', 'ttf')
-FONT_DIR = os.environ.get('JASPARA_FONT_DIR') or os.path.join(ROOT, 'build', 'fields-ttf')
+FONT_DIR = os.environ.get('ARBORYX_FONT_DIR') or os.path.join(ROOT, 'build', 'fields-ttf')
 UNHINTED_DIR = os.path.join(ROOT, 'build', 'fields-unhinted')
-CONTROL_DIR = os.environ.get('JASPARA_HINT_DIR') or os.path.join(ROOT, 'sources', 'hinting')
+CONTROL_DIR = os.environ.get('ARBORYX_HINT_DIR') or os.path.join(ROOT, 'sources', 'hinting')
 
 TTFA = dict(hinting_range_min=6, hinting_range_max=96, hinting_limit=0, increase_x_height=14,
             windows_compatibility=True, default_script='latn', fallback_script='latn',
@@ -308,24 +308,24 @@ def make_controls(src, reference=None):
 
 # ------------------------------------------------------------------ main
 def guard_live(paths):
-    """Refuse to write released fonts unless JASPARA_ALLOW_LIVE=1 says it is meant."""
+    """Refuse to write released fonts unless ARBORYX_ALLOW_LIVE=1 says it is meant."""
     live = os.path.normcase(os.path.abspath(LIVE_DIR))
     inside = [p for p in paths if os.path.normcase(os.path.dirname(os.path.abspath(p))) == live]
-    if inside and os.environ.get('JASPARA_ALLOW_LIVE') != '1':
+    if inside and os.environ.get('ARBORYX_ALLOW_LIVE') != '1':
         raise SystemExit('refusing to write fonts/ttf: this builder does not reproduce the released fonts '
-                         '(set JASPARA_ALLOW_LIVE=1 only to replace them on purpose)')
+                         '(set ARBORYX_ALLOW_LIVE=1 only to replace them on purpose)')
 
 
 def hint_family(paths, controls_only=False):
     """Hint `paths` in place. Every style but Regular takes Regular's blue zones as reference, read
-    from build/unhinted/JasperaMono-Regular.ttf, so any subset of the family can be re-hinted."""
+    from build/unhinted/ArboryxMono-Regular.ttf, so any subset of the family can be re-hinted."""
     if not controls_only:
         guard_live(paths)
     paths = sorted(paths, key=lambda p: not p.endswith('-Regular.ttf'))   # Regular first
     srcs = {p: unhinted_copy(p) for p in paths}
     regular = next((srcs[p] for p in paths if p.endswith('-Regular.ttf')), None)
     if regular is None:
-        stem = os.path.basename(paths[0]).split('-')[0]     # same family's Regular (JasperaMono, Jaspera)
+        stem = os.path.basename(paths[0]).split('-')[0]     # same family's Regular (ArboryxMono, Arboryx)
         cand = os.path.join(UNHINTED_DIR, stem + '-Regular.ttf')
         regular = cand if os.path.exists(cand) else None
     for p in paths:

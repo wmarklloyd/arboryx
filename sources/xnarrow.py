@@ -1,4 +1,4 @@
-"""The 573-unit cell of Jaspera Mono.
+"""The 573-unit cell of Arboryx Mono.
 
 The mono glyphs are drawn in a 600-unit cell centred on x = 300. The built font uses a 573-unit
 advance (the same as Noto Serif Mono) with letters that fill the cell, so every glyph is mapped
@@ -23,7 +23,7 @@ from scipy.ndimage import minimum_filter1d
 import xcore as X
 import engine as E
 
-ADV = 573                    # advance of every spacing glyph in Jaspera Mono
+ADV = 573                    # advance of every spacing glyph in Arboryx Mono
 OLD = 600                    # the drawing cell
 MIN_SB = 22                  # smallest sidebearing a narrowed letter is given (Noto Serif Mono: 18-30)
 SHIFT = ADV / 2 - OLD / 2    # -13.5: the cell centre moves by this much

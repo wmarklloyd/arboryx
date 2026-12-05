@@ -63,7 +63,7 @@ DOTLESS = {'iogonek.dotless': ('ı', [0x328]), 'uni1ECB.dotless': ('ı', [0x323]
 
 def build(style, outdir, mono=False, chars=None):
     p = kit.P(STYLES[style], mono=mono)
-    family = 'JasparaMono' if mono else 'Jaspara'
+    family = 'ArboryxMono' if mono else 'Arboryx'
     f = TTFont(os.path.join(BASE, f'{family}-{style}.ttf'))
     cmap = f.getBestCmap()
     fitter = Mono(HAND) if mono else None
@@ -141,10 +141,10 @@ def build(style, outdir, mono=False, chars=None):
         assert all(f['hmtx'][n][0] in (0, CELL) for n in f.getGlyphOrder() if n != '.notdef'), 'cell width'
     for r in f['name'].names:
         if r.nameID in (1, 3, 4, 6, 16):
-            s = r.toUnicode().replace('JasparaNew', 'Jaspara').replace('Jaspara', 'JasparaNew')
+            s = r.toUnicode().replace('ArboryxNew', 'Arboryx').replace('Arboryx', 'ArboryxNew')
             r.string = s
     os.makedirs(outdir, exist_ok=True)
-    out = os.path.join(outdir, f'JasparaNew{"Mono" if mono else ""}-{style}.ttf')
+    out = os.path.join(outdir, f'ArboryxNew{"Mono" if mono else ""}-{style}.ttf')
     f.save(out)
     return out, status
 

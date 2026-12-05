@@ -137,7 +137,7 @@ FIG['8'] = [
 ]
 
 
-# ------------------------------------------------------------------ slashed zero (Jaspara Mono)
+# ------------------------------------------------------------------ slashed zero (Arboryx Mono)
 def _split(p0, c, t):
     """The first t of the cubic p0, c = (x1, y1, x2, y2, x3, y3), and the rest."""
     mix = lambda a, b: (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)

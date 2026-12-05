@@ -1,4 +1,4 @@
-# monoserif — Jaspara Mono
+# monoserif — Arboryx Mono
 
 Project file for Claude Code. Read this first; it is the complete context for the project.
 
@@ -6,12 +6,12 @@ Project file for Claude Code. Read this first; it is the complete context for th
 
 ## 1. What this is
 
-**Jaspara Mono** is an original serifed monospace typeface, built entirely in code (Python). It is meant
+**Arboryx Mono** is an original serifed monospace typeface, built entirely in code (Python). It is meant
 to be elegant enough for academic writing and robust enough for terminals and code editors.
 
 - Four styles: **Regular** (400), **Bold** (700), **Italic** and **Bold Italic** (true cursive italics,
   10°, v1.400). Static TTFs in `fonts/ttf/`.
-- **Jaspara** (v2.000): the proportional companion family, four styles, built from the same sources (§5.6).
+- **Arboryx** (v2.000): the proportional companion family, four styles, built from the same sources (§5.6).
 - **1,449 glyphs per style, 1,452 code points.** Every spacing glyph advances exactly 573 units
   (UPM 1000, the advance of Noto Serif Mono; v2.200, see §5.7); the 36 combining marks are zero-width.
 - Coverage: complete Basic Latin, Latin-1, Latin Extended-A; Latin Extended Additional (Vietnamese,
@@ -22,7 +22,7 @@ to be elegant enough for academic writing and robust enough for terminals and co
 - Fully covers Google Fonts **GF_Latin_Core** (list in `docs/gf_latin_core.txt`) and **GF_Latin_African** (557/557).
 - License intent: **SIL OFL 1.1**. Goal: publish on GitHub and onboard to **Google Fonts**.
 
-The project directory is `monoserif`; the font's family name is currently **"Jaspara Mono"** (see §2,
+The project directory is `monoserif`; the font's family name is currently **"Arboryx Mono"** (see §2,
 naming).
 
 ---
@@ -47,13 +47,15 @@ Treat these as requirements unless the owner changes them.
   - Owner asked for a **complete Latin + mathematics** set for academic work (v1.0).
   - Owner's next request: make the fonts **pass Google's fontspector** (googlefonts profile). Started,
     not yet implemented — the full plan is §9.
-- **Name (v2.300): Jaspara.** The owner renamed the family *Jaspara*: the monospace is **Jaspara Mono**,
-  the proportional companion **Jaspara**. Earlier it was **Jaspera Mono** / **Jaspera** (v2.100; formerly Arbor Mono / Arbor). A search found no existing
-  typeface of that name (only Japera, Jasper, Aspera). ("Puget" was rejected earlier: it exists.)
-  To rename again, change `FAMILY` / `PROP_FAMILY` in `sources/buildx.py` (file names follow), then
-  `OFL.txt`, `check.sh`, the drafts in `docs/google-fonts-drafts/`, `academic_specimen.py`,
-  `termproof.py`, `hintqa.py`, `Makefile` and this file.
-- Repository: `github.com/wmarklloyd/jaspara`, private (created 2026-12-05). It holds the fonts, the
+- **Name (2026-12-05): Arboryx.** The owner renamed the family *Arboryx*: the monospace is
+  **Arboryx Mono**, the proportional companion **Arboryx**. Earlier names: Jaspara (v2.300), Jaspera
+  (v2.100), Arbor before that. Whether "Arboryx" is already used by another typeface has not been
+  searched. ("Puget" was rejected earlier: it exists.)
+  To rename again, change `FAMILY` / `PROP_FAMILY` in `sources/buildx.py`, the family stems and name
+  tables of the pinned fonts in `sources/companions/` (with `SHA256SUMS`), then `OFL.txt`, `check.sh`,
+  the drafts in `docs/google-fonts-drafts/`, `academic_specimen.py`, `termproof.py`, `hintqa.py`,
+  `Makefile`, the readme specimen and this file.
+- Repository: `github.com/wmarklloyd/arboryx`, private (created 2026-12-05 as `jaspara`, renamed the same day). It holds the fonts, the
   sources that build them and the main notes; study scripts and process logs stay on the owner's PC.
 
 ---
@@ -122,7 +124,7 @@ one; no source redraws their other glyphs.
 Proportional Italic spacing is `ITALIC_TRIM` in `space.py` plus the area-based `even_italic` in
 `kern.py`; Mono Italic cell placement corrections are `ITALIC_NUDGE` in `mono.py`.
 `buildx.py` and `hint.py` now write to `build/fields-ttf/` and refuse to write
-`fonts/ttf` (`JASPARA_ALLOW_LIVE=1` overrides). The builder needs `skia-pathops` and `uharfbuzz`.
+`fonts/ttf` (`ARBORYX_ALLOW_LIVE=1` overrides). The builder needs `skia-pathops` and `uharfbuzz`.
 Much of §5 and §6 describes the distance-field drawings; about 950 glyphs per companion face still
 carry earlier outlines from the base fonts, the rest are drawn in `sources/companions/`.
 
@@ -130,8 +132,8 @@ carry earlier outlines from the base fonts, the rest are drawn in `sources/compa
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt          # fonttools numpy scipy scikit-image Pillow skia-pathops uharfbuzz
 make companions   # released companion faces → build/companions/ (compared with fonts/ttf)
-make build        # distance-field Jaspara Mono → build/fields-ttf  (uses multiprocessing)
-make specimen     # specimens/JasparaMono-academic-specimen.png
+make build        # distance-field Arboryx Mono → build/fields-ttf  (uses multiprocessing)
+make specimen     # specimens/ArboryxMono-academic-specimen.png
 make proof        # glyph-book PNGs per block → build/proof/
 make check        # fontspector googlefonts profile -> build/fontspector/ (no make? `sh check.sh`)
 make hint         # re-hint build/fields-ttf from build/fields-unhinted
@@ -148,8 +150,8 @@ SC=0.3 python3 prev.py "nMQ" b /tmp/p.png 3          # proof ASCII glyphs (appli
 YB=1060 SC=0.2 python3 xprev.py "ǗẪ" r /tmp/p.png    # taller crop for stacked accents (YA/YB env)
 python3 measure.py "nobdM" r    # stroke widths + ink %
 python3 center.py "PQRFL" r     # centering metrics
-python3 hoh.py ../fonts/ttf/JasparaMono-Regular.ttf /tmp/hoh.png
-python3 book.py ../fonts/ttf/JasparaMono-Regular.ttf /tmp/greek.png 0370 0400 46
+python3 hoh.py ../fonts/ttf/ArboryxMono-Regular.ttf /tmp/hoh.png
+python3 book.py ../fonts/ttf/ArboryxMono-Regular.ttf /tmp/greek.png 0370 0400 46
 ```
 
 Shaped proofs (combining marks, `sups`/`subs`) need Pillow with **libraqm**
@@ -262,10 +264,10 @@ Always **look at proofs** (Read the PNG) after changing a glyph; build only when
 - Previews: `xprev.py TEXT i|bi OUT.png`; `UP=1` shows the upright design before the slant.
 
 
-### 5.6 Jaspara — the proportional family (`xprop.py`, `xkern.py`, v2.000)
+### 5.6 Arboryx — the proportional family (`xprop.py`, `xkern.py`, v2.000)
 - `P(bold, italic, prop=True)`; `xcore.field` looks up `PROP_ITALIC` → `ITALIC` → `PROP` → mono. Built
-  with `buildx.py pr pb pi pbi` (`p` = all four) into `build/fields-ttf/Jaspara-*.ttf`; fontspector with
-  `sh check.sh googlefonts jaspera`. Family name `PROP_FAMILY`.
+  with `buildx.py pr pb pi pbi` (`p` = all four) into `build/fields-ttf/Arboryx-*.ttf`; fontspector with
+  `sh check.sh googlefonts arboryx`. Family name `PROP_FAMILY`.
 - **What changes from the mono** (everything that existed only to fill the 600 cell): narrow letters
   i ı j ȷ l r f t get natural serifs (roman l is the classic serifed l; italic l a short cursive
   exit); m w drawn at full weight and natural width; capitals widened by `widen()` (horizontal
@@ -286,20 +288,20 @@ Always **look at proofs** (Read the PNG) after changing a glyph; build only when
   glyph shifted on the grid can wrap round its edge (the engine grid is now x −330…930).
 
 ### 5.7 The 573-unit cell (`xnarrow.py`, v2.200)
-- Jaspara Mono advances **573** (Noto Serif Mono's advance); the glyphs are still *drawn* in a 600 cell
+- Arboryx Mono advances **573** (Noto Serif Mono's advance); the glyphs are still *drawn* in a 600 cell
   centred on x = 300. Each glyph is mapped x' = dc + (x - dc)*a + tx: tx = -13.5 (cell centre moves),
   and a glyph that would leave less than `MIN_SB` (22) on a side is narrowed about its ink centre
   (a < 1; ~200 glyphs, widest Ⱳ a≈0.84, W a≈0.93) with stems thickened back (`minimum_filter1d`).
 - Box drawing, blocks and em dashes are scaled by 573/600 about x = 0 so they still tile.
 - Applied to fields before tracing (only when a < 1), to the outline as a translation when tracing,
   and to GPOS anchors; marks sit at `MARK_X_MONO` (-286). Heights and weights are unchanged and equal
-  to Jaspara's. The proportional family is untouched. `NARROW=0` turns it off in `xprev.py`.
+  to Arboryx's. The proportional family is untouched. `NARROW=0` turns it off in `xprev.py`.
 
 ---
 
 ## 6. Design system
 
-### Metrics (UPM 1000; Jaspara Mono advance 573 for every spacing glyph, drawn in a 600 cell, §5.7)
+### Metrics (UPM 1000; Arboryx Mono advance 573 for every spacing glyph, drawn in a 600 cell, §5.7)
 | | value |
 |---|---|
 | x-height | 520 |
@@ -502,7 +504,7 @@ FAIL under the same profile. Reuse its practice:
 - **fontspector binary:** `%USERPROFILE%\arbor-mono\out\tools\extract\fontspector-1.9.1-x86_64-pc-windows-gnu\fontspector.exe`
   (not on PATH; `make check FONTSPECTOR=…` or the Makefile default). Flags it uses:
   `-p googlefonts -l warn --full-lists --succinct --html … --ghmarkdown …`.
-- **Check a copy in a directory named like google/fonts** (`build/fontspector/jasperamono/`), so
+- **Check a copy in a directory named like google/fonts** (`build/fontspector/arboryxmono/`), so
   `dirname_matches_nameid_1` passes.
 - **Post-build fix-up script** (its `scripts/hint.py`): set head.flags bit 3, add STAT (wght + ital
   axes; GF requires STAT on statics), add `meta` (`dlng`/`slng`), set OVERLAP flags, rewrite WOFF2 from
@@ -531,7 +533,7 @@ FAIL under the same profile. Reuse its practice:
 - Vertical metrics: typo = hhea = 960 / −280, lineGap 0, USE_TYPO_METRICS (fsSelection bit 7);
   sum 1240 (1.24 × UPM); win metrics cover the bbox.
 - fsType 0; fsSelection/macStyle consistent; usWeightClass 400/700; RIBBI names; PostScript names;
-  file names `JasparaMono-Regular.ttf` / `JasparaMono-Bold.ttf`; version string "Version 1.000".
+  file names `ArboryxMono-Regular.ttf` / `ArboryxMono-Bold.ttf`; version string "Version 1.000".
 - gasp 0xFFFF → 0x000F (correct for unhinted fonts). No DSIG, no unwanted tables.
 - Space and NBSP (`uni00A0`) are inkless with equal widths; .notdef has contours.
 - GDEF classes: combining marks in the mark class, no spacing glyphs in it; legacy spacing accents are
@@ -543,7 +545,7 @@ FAIL under the same profile. Reuse its practice:
    `This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org`
 2. **Name ID 14 (license URL):** `https://openfontlicense.org`
 3. **Name ID 0 (copyright):** must match `Copyright YYYY The <Family> Project Authors (<repo URL>)`,
-   e.g. `Copyright 2026 Mark Lloyd (https://github.com/wmarklloyd/jaspara)` (owner decision, 2026-12-04: the copyright holder is Mark Lloyd, so the Google Fonts `The <Family> Project Authors` form is no longer used) — identical
+   e.g. `Copyright 2026 Mark Lloyd (https://github.com/wmarklloyd/arboryx)` (owner decision, 2026-12-04: the copyright holder is Mark Lloyd, so the Google Fonts `The <Family> Project Authors` form is no longer used) — identical
    to the first line of `OFL.txt` and to `copyright` in METADATA.pb.
 4. **Smart dropout control** (`googlefonts/smart_dropout`): unhinted fonts need a `prep` table with
    `PUSHW[] 511, SCANCTRL[], PUSHB[] 4, SCANTYPE[]` (bytes `B8 01 FF 85 B0 04 8D`). Set maxp accordingly
@@ -644,3 +646,6 @@ FAIL under the same profile. Reuse its practice:
 - **v2.300** — family renamed **Jaspara Mono** / **Jaspara** (owner decision, 2026-12-03). Live production
   fonts keep their outlines, metrics, kerning and hinting; only the name table, file names and the
   build constants changed. Old files are kept in `build/rename-2026-12-03/`.
+- **2026-12-05** — family renamed **Arboryx Mono** / **Arboryx** (owner decision); repository renamed
+  `arboryx`. Only the name tables, file names, build constants and references changed: every other
+  font table is identical to the Jaspara release. Old files: `build/rename-arboryx-2026-12-05/`.
