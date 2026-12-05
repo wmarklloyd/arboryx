@@ -81,7 +81,8 @@ monoserif/
 └── sources/                  ← all Python (run scripts from here)
     ├── companions/           ← THE SOURCE of the released Bold, Italic, Bold Italic (both families):
     │                           hand-drawn Béziers (uc, lc, num, punct, latin, marks, mono, kern, assemble);
-    │                           amp.py = J, IJ and ampersand; regular.py = the redrawn Regular glyphs;
+    │                           amp.py = J, IJ and ampersand; headline.py = A r b y x of the Regulars;
+    │                           regular.py = patches the redrawn glyphs into the Regulars;
     │                           build.py is the driver; base/ = pinned input fonts + SHA256SUMS
     ├── engine.py             ← SDF geometry engine, pen strokes, tracing + Bézier fitting
     ├── glyphs.py             ← ASCII glyphs, weight parameters (class P), SHIFT table
@@ -113,14 +114,16 @@ monoserif/
 
 ## 4. Setup and commands
 
-**The released fonts (v51, then J and ampersand redrawn 2026-12-05).** `python sources/companions/build.py` (or
+**The released fonts (v51, then J, ampersand and the Regular A r b y x redrawn 2026-12-05).** `python sources/companions/build.py` (or
 `make companions`) draws, kerns, hints and names the six Bold, Italic and Bold Italic faces into
 `build/companions/`, puts the two Regulars beside them and compares all eight with `fonts/ttf`. Only
 `--install` (`make install-companions`) writes `fonts/ttf` (the files that differ), and only an
 owner-approved build is installed. Everything is derived from the fonts pinned in
-`sources/companions/base/`. The Regulars are the base files with only J, J circumflex, IJ and the
-ampersand redrawn by `regular.py` (both families), plus the narrower `zero.slash` of the proportional
-one; no source redraws their other glyphs.
+`sources/companions/base/`. The Regulars are the base files patched by `regular.py` (both families): J, J circumflex,
+IJ and the ampersand; A r b y x and every glyph carrying their outlines (`headline.py`; the
+proportional r advances 420 instead of 412, with the kerning after it reset in `headline.R_KERN`); and
+the narrower `zero.slash` of the proportional one. No source redraws their other glyphs. ttfautohint
+reads its zones from the unchanged base outlines, so fpgm, prep and cvt stay those of the base.
 Proportional Italic spacing is `ITALIC_TRIM` in `space.py` plus the area-based `even_italic` in
 `kern.py`; Mono Italic cell placement corrections are `ITALIC_NUDGE` in `mono.py`.
 `buildx.py` and `hint.py` now write to `build/fields-ttf/` and refuse to write

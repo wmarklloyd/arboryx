@@ -2,8 +2,10 @@
 
 usage: python sources/companions/regular.py OUTDIR          (build.py runs this, after hintit.py)
 
-Both Regulars come from the pinned base fonts. A few glyphs are redrawn here:
+Both Regulars come from the pinned base fonts. Some glyphs are redrawn here:
   both          J, J circumflex, IJ and the ampersand (amp.py)
+  both          A, r, b, y, x and every glyph carrying their outlines (headline.py; the proportional
+                r is 8 units wider, and the kerning after it is reset)
   proportional  also the slashed zero (feature `zero`), rebuilt from the plain zero with a narrower bar
 Each font is hinted with the project settings, which reproduce the base Regular's instructions exactly,
 and only the redrawn glyphs (outline and instructions) are carried into a copy of the base font. The
@@ -33,6 +35,8 @@ from paths import BASE  # noqa: E402
 import hint  # noqa: E402
 import hintit  # noqa: E402
 import amp  # noqa: E402
+import headline  # noqa: E402
+from headline import shifted, tt_contours  # noqa: E402
 from lc import LC  # noqa: E402
 from uc import UC  # noqa: E402
 from num import NUM  # noqa: E402
@@ -131,15 +135,6 @@ def new_shapes(mono):
             'ampersand': (outlines(moved(s, lsb)), 573)}
 
 
-def tt_contours(font, glyph):
-    c, ends, flags = glyph.getCoordinates(font['glyf'])
-    out, start = [], 0
-    for e in ends:
-        out.append((list(c[start:e + 1]), list(flags[start:e + 1])))
-        start = e + 1
-    return out
-
-
 def assemble(font, contours):
     """A simple glyph from (points, flags) contours."""
     g = Glyph()
@@ -154,11 +149,6 @@ def assemble(font, contours):
     g.program.fromBytecode(b'')
     g.recalcBounds(font['glyf'])
     return g
-
-
-def shifted(contour, dx):
-    pts, flags = contour
-    return [(x + dx, y) for x, y in pts], flags
 
 
 def redraw(font, mono):
@@ -225,6 +215,9 @@ def build(family):
     hintit.dehint(os.path.join(BASE, name), plain)
     draft = TTFont(plain)
     names, advances = redraw(draft, mono)
+    more, widths = headline.redraw(draft, mono, assemble)
+    names += more
+    advances.update(widths)
     if not mono:
         draft['glyf']['zero.slash'] = slashed_zero(draft)
         names.append('zero.slash')
@@ -233,7 +226,9 @@ def build(family):
     draft.save(src)
     hint.make_controls(src, src)
     tmp = tempfile.NamedTemporaryFile(suffix='.ttf', delete=False).name
-    hint.autohint(src, tmp, reference=src, control_file=hint.control_path(src))
+    # r, x, b and y are among the letters ttfautohint reads its alignment zones from; the zones and the
+    # shared programs must stay the base font's, so they are read from the unchanged outlines
+    hint.autohint(src, tmp, reference=plain, control_file=hint.control_path(src))
     hinted = TTFont(tmp)
     for tag in ('fpgm', 'prep', 'cvt '):       # the new glyph programs must fit the base font's own
         assert hinted.reader[tag] == base.reader[tag], tag
@@ -246,6 +241,7 @@ def build(family):
         setattr(base['maxp'], field, max(getattr(base['maxp'], field), getattr(hinted['maxp'], field)))
     if not mono:
         move_anchors(base)
+        headline.kern(base)
     done = os.path.join(VDIR, 'hinted', name)
     os.makedirs(os.path.dirname(done), exist_ok=True)
     base.save(done)

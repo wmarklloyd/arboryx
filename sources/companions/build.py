@@ -3,7 +3,7 @@
 usage: python sources/companions/build.py [--install]
 
 Draws, kerns, hints and names the six companion fonts into build/companions/ttf/, with the two
-Regulars beside them (the base Regulars with the few glyphs redrawn by regular.py), then compares
+Regulars beside them (the base Regulars with the glyphs redrawn by regular.py), then compares
 all eight with the fonts in fonts/ttf. Nothing outside
 build/companions/ is written unless --install is given. --install copies only the fonts that differ
 into fonts/ttf, after saving the replaced files in build/companions/replaced/. Install

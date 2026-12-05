@@ -16,12 +16,12 @@ Report with proofs: `build/curve-report-2026-12-05/curve-report.html`.
 - Fixed 2026-12-05 in all eight faces: J (with J circumflex and IJ) and the ampersand. Still rough: the
   accent of J circumflex in both Regulars and the I inside the Mono Regular IJ. U+0248 and U+A7B2 keep
   the earlier J drawing.
+- Fixed 2026-12-05 in both Regulars: A r b y x and the glyphs carrying their outlines (60 proportional,
+  61 Mono). Their accents were not redrawn. The other letters are still rough.
 - Redrawn styles also: flat shelf and kink inside Bold G, nub on the Italic f tail.
 - The quality gates never tested the Regulars and excused some glyphs from the curve-reversal check.
 - Proposed next, awaiting the owner: redraw the Regulars as authored curves in small groups.
 
-- The readme headline "Arboryx" shows traced Regular outlines at large size; the lowercase b has a
-  broken foot and an angular counter (viewed 2026-12-05).
 
 ## 1. Repository
 
@@ -41,6 +41,9 @@ Report with proofs: `build/curve-report-2026-12-05/curve-report.html`.
 
 ## 3. Spacing
 
+- The r crowds the following letter in proportional Italic, Bold and Bold Italic, as it did in the
+  Regular before 2026-12-05. Tightest gap after r against comparison pairs: Italic rn 33 vs 86-132;
+  Bold about 43-45 vs 54-104; Bold Italic about 42-58 vs 77-119.
 - The kerning pattern fixed in the Italic remains in the other three proportional styles:
   er pr tr dh dk kr yr hr qf are +24 to +50, ro re -24 to -42 (Bold ra 0).
 - Italic ry and rt stay loose (clearance rule).
