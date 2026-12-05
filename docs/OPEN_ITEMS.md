@@ -1,0 +1,64 @@
+# Jaspara: open items (surveyed 2026-12-05)
+
+Inputs: the v51 fonts. Since the survey only the project address in their name tables changed
+(hashes: `build/github-2026-12-05/released.sha256`).
+Proofs: `build/open-items-2026-12-05/`. Nothing was changed by this survey. This is a list, not a
+review of every glyph.
+
+## 1. Repository
+
+- On 2026-12-05 the fonts, the sources that build them and the main notes went into the private
+  repository `github.com/wmarklloyd/jaspara`.
+- Old study scripts, process logs, `AGENTS.md` and the `build/` folder exist only on the owner's PC.
+
+## 2. Visible faults in the live fonts
+
+- Proportional, all four styles: Greek capitals with tonos (U+0386, 0388-038A, 038C, 038E, 038F) run
+  into or against the following letter (seen in all four).
+- Proportional: won (U+20A9), naira (U+20A6), subscript m (U+2098) and several Roman numeral characters
+  (U+2162, 2164, 2169, 216E, 216F, 217F) exceed their 560 advance; won and the numerals overlap
+  neighbours.
+- Proportional Regular capital Y and its accented forms: sidebearings 1 and -47 (Bold: -4 and -6).
+  Five of the nine Regular pairs closer than 10 units begin with Y. Changing the Regular needs the owner.
+
+## 3. Spacing
+
+- The kerning pattern fixed in the Italic remains in the other three proportional styles:
+  er pr tr dh dk kr yr hr qf are +24 to +50, ro re -24 to -42 (Bold ra 0).
+- Italic ry and rt stay loose (clearance rule).
+
+## 4. Design
+
+- Companion faces still carry earlier outlines: 954 of 1689 glyphs per proportional face, 941 of 1670
+  per Mono face (v51 ledgers). Proportional Bold by block: box drawing and shapes 190, polytonic Greek
+  217, math 107, Greek 79, IPA and modifiers 72, Latin Extended-B 53, letterlike 45, currency 35,
+  punctuation 29, phonetic extensions 25, arrows 22, combining 15; in Latin-1 and Extended-A only
+  the currency sign, not sign, L with middle dot (two) and n with apostrophe.
+- Greek capital Alpha differs from Latin A (earlier drawing). AE upper triangle tight. Mono m w AE OE
+  remain dense.
+
+## 5. Verification not done for v51
+
+- Windows GDI dark, DirectWrite, word processors, print. Composed glyphs not individually viewed.
+
+## 6. Release and records
+
+- Version string is still 2.100.
+- Out of date: `docs/COVERAGE.md` counts, parts of `CLAUDE.md`, and the 2026-12-02 work queue in
+  `docs/PROJECT_BASELINE.md`, whose owner decision 1 (upright italic O/o) conflicts with `AGENTS.md` and
+  the released fonts (italic O/o lean).
+- fontspector: one FAIL per family (copyright wording, owner's choice). WARN: vendor ID NONE, missing
+  U+2029 (proportional), code points outside the METADATA subsets, soft-dotted, overlap flag, alt caron,
+  contour count, jaggy and semi-vertical segments; Mono also numberOfHMetrics and overlapping segments.
+- Google Fonts: the repository is private; no AUTHORS, CONTRIBUTORS, CHANGELOG or CI. No source redraws
+  the Regulars or the carried glyphs; they exist only as pinned binary base fonts.
+- Variable fonts: dropped by the owner on 2026-12-05. Old variable drafts and `sources/variable_*.py`
+  remain on disk.
+  The 16 variable folders in build/ are about 0.3 GB, there are 19 scripts, and 6 [wght] fonts are
+  installed for the Windows user. The whole git-ignored build/ folder measures 208 GB.
+
+## 7. Outside the project
+
+- The Windows user fonts and `MarkdownVision/typefaces/jaspara` match v51 except for the project
+  address in the name table. Markdown Vision's built packages were not checked.
+- 17 old "Jaspera" font entries are still registered for the Windows user.

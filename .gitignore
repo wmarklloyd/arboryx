@@ -3,3 +3,7 @@ __pycache__/
 .venv/
 build/
 .DS_Store
+raw-fonts/
+# generated ttfautohint control files
+sources/hinting/*
+!sources/hinting/.gitkeep

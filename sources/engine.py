@@ -328,7 +328,8 @@ def stroke(nodes, pen, widths=None, step=5.0, return_outline=False):
     lab, n = _label(inside)
     if n > 1:
         sz = np.bincount(lab.ravel())
-        tiny = sz < 12
+        # Component sizes are specified in square font units, not grid cells.
+        tiny = sz * STEP * STEP < 12
         tiny[0] = False
         if tiny.any():
             inside = inside & ~tiny[lab]
@@ -344,8 +345,10 @@ def stroke(nodes, pen, widths=None, step=5.0, return_outline=False):
     ins = inside[rs, cs]
     if ins.any() and not ins.all():
         from scipy.ndimage import distance_transform_edt as _edt
-        d_out = _edt(~ins) - 0.5
-        d_in = _edt(ins) - 0.5
+        # Convert distances to font units before combining them with the
+        # analytic distance field. A grid cell is STEP units wide.
+        d_out = (_edt(~ins) - 0.5) * STEP
+        d_in = (_edt(ins) - 0.5) * STEP
         w = out[rs, cs]
         out[rs, cs] = np.where(ins, np.minimum(w, -np.maximum(np.minimum(-w, m), d_in - 0.5)),
                                np.maximum(w, np.minimum(d_out - 0.5, m))).astype(np.float32)

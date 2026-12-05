@@ -66,25 +66,33 @@ def exit_start(p, S, pen=None):
     return max(160, pen.width(0) + 2 + S * 0.55 * 1.3 + 30)
 
 
-def exit_tail(p, sl, sr, y_from=160, reach=118, pen=None):
+def exit_tail(p, sl, sr, y_from=160, reach=118, pen=None, inner=0.55, waist=1.0, rise=None):
     """Exit stroke: the stem turns into a short rising flick to the right at the baseline."""
     pen = p.pen if pen is None else pen
     c = (sl + sr) / 2
-    wt = pen.width(0) + 2
+    wt = (pen.width(0) + 2) * waist
     # The inside of the turn is a real round counter, its radius tied to the stem width (about
     # half a stem, as in good book italics): too small a radius closes the crotch into a slit.
     S = sr - sl
-    rin = S * 0.55
+    rin = S * inner
     xb = sr + rin                                   # lowest point of the turn
     y_from = max(y_from, exit_start(p, S, pen))     # where the stem starts to turn
     # a level cut makes a clean terminal (a cap square to the rising stroke reads as a notch); it sits
     # clear above the inside of the turn, whose height grows with the stroke (Bold)
     top = max(EXIT_TOP, wt + 26)
     # heavier strokes rise more gently into the terminal (a steep rise kinks the outer contour)
-    rise_dx, rise_a = (84, 40) if p.bold else (64, 52)
+    rise_dx, rise_a = rise or ((84, 40) if p.bold else (64, 52))
     nodes = [(c, y_from, -90), (xb, -p.o + wt / 2, 0), (xb + rise_dx, top + 22, rise_a)]
     f = stroke(nodes, pen, widths=[sr - sl, wt, p.C])
     return G.close_ink(I(f, U(keep_below(top), keep_left(xb))), max(4, int(S * 0.15)))
+
+
+def i_exit_tail(p, sl, sr, waist_factor=1.0, inner_factor=1.0):
+    """The i's Bold italic exit: a more open inner turn and a softer rising terminal."""
+    return exit_tail(p, sl, sr, reach=124,
+                     inner=(0.61 * inner_factor) if p.bold else 0.55,
+                     waist=(0.92 if p.bold else 1.0) * waist_factor,
+                     rise=(84, 36) if p.bold else None)
 
 
 def _left_bowl(p, rl, rr, xl=90):
@@ -94,15 +102,17 @@ def _left_bowl(p, rl, rr, xl=90):
 
 # ------------------------------------------------------------------ letters
 @ital('n')
-def i_n(p):
+def i_n(p, shoulder_factor=1.0, exit_waist_factor=1.0, top_weight_factor=None):
+    if top_weight_factor is None:
+        top_weight_factor = 0.85 if p.bold else 1.0
     S = p.S
     sl, sr = 104, 104 + S
     rr = 472
     rl = rr - S
     left = stem_with_flag(p, sl, sr, 0, p.xh + 4, 54)
-    arch = n_arch(p, sl, sr, rl, rr)
+    arch = n_arch(p, sl, sr, rl, rr, shoulder=220 * shoulder_factor, top_weight_factor=top_weight_factor)
     right = rect(rl, exit_start(p, S) - 2, rr, p.xh - 210)
-    return U(left, arch, right, exit_tail(p, rl, rr))
+    return U(left, arch, right, exit_tail(p, rl, rr, waist=exit_waist_factor))
 
 
 @ital(0x014B)
@@ -117,26 +127,28 @@ def i_eng(p):
     right = rect(rl, -40, rr, p.xh - 210)
     c = (rl + rr) / 2
     wb = p.pen.width(0) + 4
-    hook = hook_with_ball(p, [(c, -30, -90), (c - 130, p.desc + wb / 2 - p.o + 6, 180), (c - (168 if p.bold else 196), p.desc + 80, 125)],
+    lower_open = 28 if p.bold else 0
+    hook = hook_with_ball(p, [(c, -30, -90), (c - 130 + lower_open, p.desc + wb / 2 - p.o + 6, 180), (c - (168 if p.bold else 196) + lower_open, p.desc + 80, 125)],
                           [S, wb, p.C], drop=-0.2, dx=16)
     return U(left, arch, right, hook)
 
 
 @ital('h')
-def i_h(p):
+def i_h(p, shoulder_factor=1.0):
     S = p.S
     sl, sr = 104, 104 + S
     rr = 472
     rl = rr - S
     left = stem_with_flag(p, sl, sr, 0, p.asc, 54)
-    arch = n_arch(p, sl, sr, rl, rr)
+    arch = n_arch(p, sl, sr, rl, rr, shoulder=(238 if p.bold else 220) * shoulder_factor, tens=1.12)
     right = rect(rl, exit_start(p, S) - 2, rr, p.xh - 210)
-    return U(left, arch, right, exit_tail(p, rl, rr))
+    tail = exit_tail(p, rl, rr, y_from=exit_start(p, S) + 12)
+    return U(left, arch, right, tail)
 
 
 @ital('m')
-def i_m(p):
-    S = p.S * (0.78 if p.bold else 0.83)
+def i_m(p, channel_factor=1.0):
+    S = p.S * (0.73 if p.bold else 0.83) * channel_factor
     sl, sr = 58, 58 + S
     rr = 492
     rl = rr - S
@@ -154,39 +166,49 @@ def i_m(p):
 
 
 @ital('u')
-def i_u(p):
+def i_u(p, bowl_end_factor=0.62):
     S = p.S
     sl, sr = 100, 100 + S
     rr = 472
     rl = rr - S
     left = stem_with_flag(p, sl, sr, 226, p.xh + 4, 54)
     right = stem_with_flag(p, rl, rr, exit_start(p, S) - 2, p.xh + 4, 54)
-    return U(left, right, G.u_bowl(p, sl, sr, rl, rr), exit_tail(p, rl, rr))
+    tail = exit_tail(p, rl, rr, inner=0.63, waist=0.92, rise=(84, 36)) if p.bold else exit_tail(p, rl, rr)
+    return U(left, right, G.u_bowl(p, sl, sr, rl, rr,
+                                   end_factor=bowl_end_factor), tail)
 
 
-def _i_stem(p, dot):
+def _i_stem(p, dot, exit_waist_factor=1.0, exit_inner_factor=1.0):
     S = p.S
     sl = 300 - S / 2 - 18
     sr = sl + S
     st = stem_with_flag(p, sl, sr, exit_start(p, S) - 2, p.xh + 4, 104, rise=6, drop=30)
-    f = U(st, exit_tail(p, sl, sr, reach=124))
+    f = U(st, i_exit_tail(p, sl, sr, exit_waist_factor,
+                          inner_factor=exit_inner_factor))
     if dot:
         f = U(f, circle((sl + sr) / 2 - 6, p.xh + 172, p.dot))
     return f
 
 
 ital('i')(lambda p: _i_stem(p, True))
-ital(0x0131)(lambda p: _i_stem(p, False))
+ital(0x0131)(lambda p: _i_stem(
+    p, False, exit_waist_factor=0.88 if p.bold else 1.0,
+    exit_inner_factor=1.08 if p.bold else 1.0))
 
 
 @ital('a')
-def i_a(p):
+def i_a(p, circled_terminal_shorten=0, exit_waist_factor=1.0, exit_inner_factor=1.0):
     S = p.S
     rr = 474
     rl = rr - S
     stem = rect(rl, exit_start(p, S) - 2, rr, p.xh + 4)
     bowl = _left_bowl(p, rl, rr, 92)
-    return U(stem, bowl, exit_tail(p, rl, rr))
+    rise = None
+    if circled_terminal_shorten:
+        default_dx, default_angle = (84, 40) if p.bold else (64, 52)
+        rise = (default_dx - circled_terminal_shorten, default_angle)
+    return U(stem, bowl, exit_tail(p, rl, rr, inner=0.55 * exit_inner_factor,
+                                   waist=exit_waist_factor, rise=rise))
 
 
 @ital('d')
@@ -222,7 +244,7 @@ def i_q(p):
 
 
 @ital('b')
-def i_b(p):
+def i_b(p, corner_close=0.24):
     S = p.S
     sl, sr = 100, 100 + S
     xr = 512
@@ -231,46 +253,62 @@ def i_b(p):
     # round into its bowl instead of standing on the roman spur
     outer = G.ellipse((sl + xr) / 2, p.xh / 2, (xr - sl) / 2, p.xh / 2 + p.o, 2.15)
     st = I(st, U(keep_above(p.xh / 2), outer))
-    return U(st, bowl_right(p, sl, sr, xr, 0, p.xh))
+    return U(st, bowl_right(p, sl, sr, xr, 0, p.xh, corner_close=corner_close))
 
 
 @ital('p')
-def i_p(p):
+def i_p(p, corner_close=0.24):
     S = p.S
     sl, sr = 100, 100 + S
     st = stem_with_flag(p, sl, sr, p.desc, p.xh + 4, 48)
-    f = U(st, bowl_right(p, sl, sr, 512, 0, p.xh))
+    f = U(st, bowl_right(p, sl, sr, 512, 0, p.xh, corner_close=corner_close))
     return bracket(p, f, foot(p, sl - 52, sr + 64, y=p.desc))
 
 
 @ital('r')
-def i_r(p):
+def i_r(p, return_factor=1.0):
     """The roman r's arch-derived arm (glyphs.r_arm) on a footless stem."""
     S = p.S
     sl = 196                                         # same stem position as the roman r
     sr = sl + S
     st = stem_with_flag(p, sl, sr, 0, p.xh + 4, 58)
-    return U(st, G.r_arm(p, sl, sr))
+    return U(st, G.r_arm(p, sl, sr, return_factor=return_factor))
 
 
 @ital('x')
-def i_x(p):
+def i_x(p, crossing_factor=1.0):
     """Italic x in the vocabulary of the italic v w y: flat tops with the roman head serifs, the thick
     diagonal leaving with an exit flick at the bottom right, the thin diagonal cut plain at its foot.
     (A curled entry reads as a Greek chi.)"""
     S = p.S * 0.96
     wt = p.pen.width(0) + 2
-    thick = stroke([(150, p.xh + 40, -62), (380, 96, -62), (452, -p.o + wt / 2, 0), (522, 92, 56)],
-                   p.pen, widths=[S, S, wt, p.C])
+    if p.bold:
+        # Ease the Bold Italic curl's upper bend and reduce the heavy local turn.
+        curl_tangent = 8
+        curl_widths = [S, S, wt * 0.94, p.C * 0.94]
+    else:
+        curl_tangent = 0
+        curl_widths = [S, S, wt, p.C]
+    thick = stroke([(150, p.xh + 40, -62), (380, 96, -62), (452, -p.o + wt / 2, curl_tangent), (522, 92, 56)],
+                   p.pen, widths=curl_widths)
     thick = close_slivers(I(thick, keep_below(p.xh), U(keep_below(EXIT_TOP + 8), keep_left(452))))
-    thin = I(line(112, 0, 488, p.xh, p.HC * 1.1), keep_above(0), keep_below(p.xh))
+    if crossing_factor < 0.999:
+        # A short waist in this diagonal reduces only the script-x crossing.
+        w = p.HC * 1.1
+        y0, y1 = p.xh * (143 / 376), p.xh * (211 / 376)
+        thin = stroke([(112, 0, 0), (255, y0, 0), (288, (y0 + y1) / 2, 0),
+                       (323, y1, 0), (488, p.xh, 0)],
+                      p.pen, widths=[w, w, w * crossing_factor, w, w])
+    else:
+        thin = line(112, 0, 488, p.xh, p.HC * 1.1)
+    thin = I(thin, keep_above(0), keep_below(p.xh))
     f = U(thick, thin)
     return bracket(p, f, foot(p, 70, 236, y=p.xh, top=True), foot(p, 404, 540, y=p.xh, top=True),
                    k=p.k * 0.6)
 
 
 @ital('k')
-def i_k(p):
+def i_k(p, bend_factor=1.0):
     S = p.S
     sl, sr = 96, 96 + S
     st = stem_with_flag(p, sl, sr, 0, p.asc, 50)
@@ -284,7 +322,7 @@ def i_k(p):
     # so the turn is spread over the whole leg and never folds
     ang = math.degrees(math.atan2(-ly, 452 - lx))
     # same rule as exit_tail: the inside of the turn gets a radius of about half a stem
-    w2 = w * (0.8 if p.bold else 0.94)
+    w2 = w * (0.8 if p.bold else 0.94) * bend_factor
     x2, y2 = (404, 200) if p.bold else (420, 160)
     xb = x2 + w2 / 2 + S * (0.42 if p.bold else 0.5)
     nodes = [(lx, ly + 20, ang), (x2, y2, -68), (xb, -p.o + wt / 2, 0), (xb + 64, 92, 54)]
@@ -300,17 +338,23 @@ def i_k(p):
 
 
 @ital('f')
-def i_f(p):
+def i_f(p, bottom_ball_factor=1.0):
     S = p.S
     c = 292
     sl, sr = c - S / 2, c + S / 2
     wt = p.pen.width(0) + 4
+    # Give repeated italic f's more room in the fixed mono cell while keeping
+    # the proportional companion's established cursive construction.
+    reach = 192 if p.prop else 172
+    bar_left = 150 if p.prop else 138
+    bar_right = 156 if p.prop else 144
     st = rect(sl, 0, sr, p.asc - 160)
-    top = hook_with_ball(p, [(c, p.asc - 170, 90), (c + 116, p.asc + p.o - wt / 2, 0), (c + 192, p.asc - 72, -62)],
+    top = hook_with_ball(p, [(c, p.asc - 170, 90), (c + 116, p.asc + p.o - wt / 2, 0), (c + reach, p.asc - 72, -62)],
                          [S, wt, p.C], drop=0.3, dx=-14)
-    bot = hook_with_ball(p, [(c, 10, -90), (c - 116, p.desc + wt / 2 - p.o, 180), (c - 192, p.desc + 72, 118)],
-                         [S, wt, p.C], drop=-0.3, dx=14)
-    bar = rect(c - 150, p.xh - p.Hb, c + 156, p.xh)
+    bot = hook_with_ball(p, [(c, 10, -90), (c - 116, p.desc + wt / 2 - p.o, 180), (c - reach, p.desc + 72, 118)],
+                         [S, wt, p.C], R=p.ball * (0.90 if p.bold else 1.0) * bottom_ball_factor,
+                         drop=-0.3, dx=14)
+    bar = rect(c - bar_left, p.xh - p.Hb, c + bar_right, p.xh)
     return U(SU(U(st, top, bot), bar, 8))
 
 
@@ -319,6 +363,19 @@ ital('g')(lambda p: field(0x0261, p))                 # single-storey g
 
 # ------------------------------------------------------------------ slant and placement
 def is_upright(cp):
+    # Owner-approved upright O/o family: these glyphs keep a vertical bowl in
+    # Italic and Bold Italic; do not apply the global italic shear. Precomposed
+    # accents inherit the base decision through Unicode canonical decomposition.
+    # The OE/oe ligatures are not in this group: they slant with their E/e half
+    # (owner decision 2026-12-04, as in the released italics).
+    o_family = {0x0051, 0x0071,       # Q, q: O/o bowl plus tail
+                0x00D8, 0x00F8,       # O/o with stroke
+                0x039F, 0x03BF}        # Greek Omicron controls
+    if cp in o_family:
+        return True
+    d = ud.normalize('NFD', chr(cp))
+    if d and d[0] in ('O', 'o'):
+        return True
     return any(a <= cp < b for a, b in UPRIGHT)
 
 

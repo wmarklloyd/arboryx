@@ -1,4 +1,6 @@
-# Jaspera Mono 1.0 — character coverage
+# Jaspara Mono — character coverage
+
+The counts below date from version 1.0. The current fonts cover more, including polytonic Greek.
 
 | Unicode block | Range | Glyphs | Assigned in block |
 |---|---|---|---|

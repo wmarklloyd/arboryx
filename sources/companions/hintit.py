@@ -1,0 +1,67 @@
+"""Hint the draft faces with the project's own hinting settings, entirely inside the draft folder.
+
+usage: python sources/companions/hintit.py VDIR [prop|mono ...]      (build.py runs this)
+
+Reads VDIR/JasparaNew[Mono]-*.ttf, writes VDIR/unhinted, VDIR/hinting (control files) and
+VDIR/hinted. Blue zones come from the base Regular of the same family (stripped of its instructions
+into VDIR/unhinted). Nothing under fonts/ttf, sources/hinting or build/unhinted is written.
+"""
+import os
+import shutil
+import sys
+import tempfile
+
+VDIR = os.path.abspath(sys.argv[1])
+os.environ['JASPARA_HINT_DIR'] = os.path.join(VDIR, 'hinting')
+sys.dont_write_bytecode = True
+from fontTools.ttLib import TTFont  # noqa: E402
+
+from paths import BASE  # noqa: E402
+import hint  # noqa: E402
+
+assert os.path.abspath(hint.CONTROL_DIR).startswith(VDIR), 'control files would leave the draft folder'
+STYLES = ('Bold', 'Italic', 'BoldItalic')
+
+
+def dehint(src, out):
+    f = TTFont(src)
+    glyf = f['glyf']
+    for name in f.getGlyphOrder():
+        glyf[name].removeHinting()
+    for tag in ('fpgm', 'prep', 'cvt ', 'TTFA', 'hdmx', 'LTSH', 'VDMX', 'gasp'):
+        if tag in f:
+            del f[tag]
+    f.save(out)
+    assert not hint.is_hinted(out), out
+
+
+def run(family):
+    un, done = os.path.join(VDIR, 'unhinted'), os.path.join(VDIR, 'hinted')
+    os.makedirs(un, exist_ok=True)
+    os.makedirs(done, exist_ok=True)
+    os.makedirs(hint.CONTROL_DIR, exist_ok=True)
+    mono = family == 'mono'
+    live = 'JasparaMono' if mono else 'Jaspara'
+    reference = os.path.join(un, f'{live}-Regular.ttf')
+    dehint(os.path.join(BASE, f'{live}-Regular.ttf'), reference)
+    for style in STYLES:
+        base = f'JasparaNew{"Mono" if mono else ""}-{style}.ttf'
+        src = os.path.join(un, base)
+        dehint(os.path.join(VDIR, base), src)
+        hint.make_controls(src, reference)
+        tmp = tempfile.NamedTemporaryFile(suffix='.ttf', delete=False).name
+        hint.autohint(src, tmp, reference=reference, control_file=hint.control_path(src))
+        t = TTFont(tmp)
+        t['head'].flags |= 1 << 3
+        t.save(os.path.join(done, base))
+        t.close()
+        os.unlink(tmp)
+        print('hinted', base, flush=True)
+    for style in ('Regular',):
+        shutil.copyfile(os.path.join(BASE, f'{live}-{style}.ttf'),
+                        os.path.join(done, f'{live}-{style}.ttf'))
+
+
+if __name__ == '__main__':
+    for fam in (sys.argv[2:] or ['prop', 'mono']):
+        run(fam)

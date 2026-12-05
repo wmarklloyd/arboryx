@@ -4,4 +4,6 @@ scipy>=1.10
 scikit-image>=0.21
 ttfautohint-py>=0.5   # hinting (hint.py)
 freetype-py>=2.4     # hinting QA and accent deltas (hint.py, hintqa.py)
+skia-pathops>=0.9    # outline booleans (sources/companions)
+uharfbuzz>=0.50      # shaping for the companion kerning (sources/companions)
 Pillow>=10.0   # with libraqm for shaped proofs (Image.core raqm support)

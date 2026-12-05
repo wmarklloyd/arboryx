@@ -1,34 +1,54 @@
-# Jaspera Mono
+# Jaspara
 
-A serifed monospace for code, terminals and academic writing. Generous programming-font proportions
-(600-unit cell, tall x-height, open counters) with the detailing of transitional book faces:
-modulated strokes, bracketed serifs, ball terminals. Every outline is original.
+Original serifed typefaces, drawn entirely in code. Elegant enough for academic writing, sturdy enough
+for terminals and editors.
 
-![Academic specimen](specimens/JasperaMono-academic-specimen.png)
+![Jaspara and Jaspara Mono specimen](specimens/jaspara.png)
 
-- Regular, Bold, Italic and Bold Italic, 1,449 glyphs each; the italics are true cursive italics
-  (single-storey a and g, descending f, exit strokes) on the same grid as the romans
-- Extended Latin (incl. Vietnamese and scholarly transliteration), monotonic Greek, IPA,
-  combining diacritics with mark positioning, mathematics, arrows, super/subscripts, fractions,
-  currency, box drawing and block elements
-- Slashed zero; distinct 1 l I |; operators on a common math axis
-- OpenType features: `mark`, `mkmk`, `ccmp`, `sups`, `subs`, `sinf`
-- Hinted with ttfautohint for crisp screen and terminal rendering; Regular and Bold share x-height,
-  cap height and baseline at every pixel size
-- Covers the Google Fonts Latin Core and Latin African glyph sets
+| Family | What it is | Styles |
+|---|---|---|
+| **Jaspara** | Proportional, with class kerning, f-ligatures and tabular figures | Regular, Italic, Bold, Bold Italic |
+| **Jaspara Mono** | Monospaced on a 573-unit cell (UPM 1000), for code and terminals | Regular, Italic, Bold, Bold Italic |
+
+The fonts are in [`fonts/ttf/`](fonts/ttf), as static, hinted TrueType files.
+
+## What they cover
+
+About 1,670 code points per face: Latin with Vietnamese and scholarly transliteration, Greek including
+polytonic, IPA, combining marks with mark positioning, mathematics, arrows, super- and subscripts,
+fractions, currency signs, box drawing and block elements. All outlines are original.
+
+OpenType features: `ccmp`, `mark`, `mkmk`, `sups`, `subs`, `sinf`; in Jaspara also `kern`, `liga` and
+`zero` (slashed zero). Jaspara Mono has a slashed zero by default.
+
+## Status
+
+Work in progress. Known faults, including some colliding characters in the proportional family and
+older drawings still present outside basic Latin, are listed in
+[`docs/OPEN_ITEMS.md`](docs/OPEN_ITEMS.md).
 
 ## Build
 
+Developed on Windows with Python 3.12.
+
 ```bash
-pip install -r requirements.txt
-make build      # fonts/ttf/ (built, then hinted)
-make specimen   # specimens/
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements.txt      # Linux, macOS: .venv/bin/python
+.venv/Scripts/python sources/companions/build.py
 ```
 
-The fonts are generated entirely by Python in `sources/` (signed-distance-field glyph geometry,
-traced and curve-fitted to TrueType). See `CLAUDE.md` for the full design and architecture notes,
-and `docs/COVERAGE.md` for the character set.
+This builds all eight faces into `build/companions/` and compares them with `fonts/ttf/`. It writes to
+`fonts/ttf/` only with `--install`.
+
+| Folder | Contents |
+|---|---|
+| `sources/companions/` | The current Bold, Italic and Bold Italic drawings, spacing, kerning and hinting |
+| `sources/companions/base/` | Pinned input fonts: the builder takes the Regulars and the glyphs not yet redrawn from these |
+| `sources/*.py` | The earlier distance-field builder (`buildx.py`, writes `build/fields-ttf/`) and proof tools |
+| `docs/` | Design research, coverage, open items and Google Fonts drafts |
+
+Design and architecture notes are in [`CLAUDE.md`](CLAUDE.md).
 
 ## License
 
-SIL Open Font License 1.1 — see `OFL.txt`.
+SIL Open Font License 1.1; see [`OFL.txt`](OFL.txt).

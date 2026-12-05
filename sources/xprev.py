@@ -7,7 +7,7 @@ import sys, os, time, unicodedata
 import glyphs as G, preview
 import xcore as X
 import importlib
-for mod in ['xlatin', 'xgreek', 'xmath', 'xbox', 'xextra', 'xafrican', 'xitalic', 'xprop']:
+for mod in ['xlatin', 'xgreek', 'xmath', 'xbox', 'xextra', 'xafrican', 'xitalic', 'xprop', 'xpolytonic']:
     if os.path.exists(mod + '.py'):
         importlib.import_module(mod)
 import xcompose
@@ -24,6 +24,11 @@ for ch in text:
         fs.append(xitalic.final(ord(ch), p)[0])
     else:
         fs.append(xcompose.get(ord(ch), p))
+    if not p.prop and not os.environ.get('UP') and os.environ.get('NARROW', '1') != '0':
+        # the mono font's 573 cell (xnarrow.py): recentre / narrow, as the build does
+        import xnarrow
+        g, (a, dc, tx) = xnarrow.apply(ord(ch), p, fs[-1])
+        fs[-1] = X.shift(g, tx, 0) if tx else g
 guides = [(0, (255, 150, 150)), (p.xh, (150, 200, 255)), (p.cap, (150, 255, 150)), (p.asc, (200, 200, 200)), (p.desc, (200, 200, 200))]
 preview.render_fields(fs, out, scale=float(os.environ.get('SC', '0.2')), guides=guides, cols=cols)
 print('ok', round(time.time() - t, 1))

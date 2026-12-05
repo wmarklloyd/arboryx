@@ -19,7 +19,7 @@ ROW = 10                       # row spacing, units
 Y_LO, Y_HI = -300, 1000
 V = 50                         # vertical neighbourhood
 DMAX = 320
-K = 0.62                       # share of the difference to the target that is kerned
+K = 0.80                       # share of the difference to the target that is kerned (v2.400)
 MIN_KERN = 12
 MAX_NEG, MAX_POS = -150, 50
 
@@ -134,7 +134,7 @@ def kern_feature(font, glyph_of, metrics, p):
     for k in keys:
         st = gap_stats(prof[k], prof[k])
         selfgap[k] = st[0] if st else None
-    clear = p.S * 0.55
+    clear = p.S * 0.30
     pairs = []
     for a in keys:
         for b in keys:

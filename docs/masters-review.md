@@ -1,5 +1,81 @@
 # What the masters teach — a working checklist for Jaspera
 
+## Jaspera family review
+
+Jaspera Mono came first. Its fixed cell made the wide letters, narrow letters, numeral
+distinctions and small counters the first design problems to solve. The proportional Jaspera
+reuses the stroke model, accents and overall vertical proportions, then gives letters room
+to take natural widths and kern together. Both faces use a 520-unit x-height and 700-unit
+cap height on a 1,000-unit em. Both sit on the same baseline. The proportional setting of
+the test paragraph occupied 23% less line width than the mono setting. In the mixed proof,
+inline code was easy to separate from prose while variables and numerals still looked related.
+That makes a case for the mono-first approach in this family. A reverse build would be needed
+to compare the effort directly.
+
+### Outlines
+
+The roman **i** had a wide, square-ended foot. The stem and serif shared the same baseline, but
+their smooth union pushed the middle of the foot 6–7 font units below it. The head serif used the
+same kind of join and left a small step on the right edge of the stem.
+
+Caslon’s multi-size broadside makes the lowercase rhythm easy to compare across sizes.
+Baskerville’s *Virgil* and double-pica specimen show how a tapered serif can join the stem
+gradually while still finishing crisply. Jaspera applies those observations to its existing
+construction, with enough thickness at the tip for screen use.
+[Caslon broadside](https://emuseum.toledomuseum.org/objects/49938/a-specimen-showing-broadside) ·
+[Baskerville's Virgil](https://www.c82.net/images/printing-types/figs/fig-269.jpg) ·
+[Baskerville's double-pica specimen](https://www.c82.net/images/printing-types/figs/fig-271.jpg)
+
+- The mono roman **i** and **ı** use a foot 44 units shorter, with 8 units of taper at each tip.
+  The proportional forms and roman **l** use the same taper with their existing shorter reach.
+- The bracket stays rounded above the baseline. The undersides of the roman **i**, **ı**, **h**,
+  **m**, **n**, and **r** sit on the baseline in the field, like the proportional roman **l**.
+- The shared flag join preserves the straight edge opposite the flag. Accented forms pick up the
+  corrections through composition, and the italics retain their rising exits.
+
+### Terminal counters
+
+I compared white spaces in rasterized glyphs at 9–20 pixels per em across all four mono
+styles. The pass used FreeType grayscale hinting and a fixed coverage threshold to find
+enclosed white pixels. I checked findings in terminal lines because a loop that opens into
+an adjacent pixel can read clearly even when the threshold counts it as open.
+[Charles Bigelow’s notes on Go Mono](https://go.dev/blog/go-fonts)
+
+- **g**. The roman upper bowl is wider and deeper with lighter walls, especially in Bold.
+  The ear, two-storey structure and lower loop keep their roles. At 11 px the Bold original
+  showed only its lower counter in the thresholded proof. The revision showed both. At 16 px
+  the Bold upper counter grew from three to five low-coverage pixels. The single-storey italic
+  forms were assessed separately.
+- **% and ‰**. The percent bowls have more white space. Both lower per-mille bowls now
+  sit to the right of the slash. The old Bold lower bowls had walls wider than their
+  horizontal radii. The new outlines restore the three counters at outline scale,
+  though some still fill at small terminal sizes.
+- **Other tight spots**. At the smallest sizes, the roman **a**, the upper **e** counter and
+  the openings in **&** and **@** depend on the weight and grid fit. **A**, **B**, **8**,
+  and the slashed **0** were checked in context. The lightest white pixels in these
+  counters sometimes fall below the threshold in very small settings. The terminal
+  proofs record the limits of this pass with one grayscale renderer.
+
+### Academic settings
+
+The mixed proof sets proportional prose beside mono identifiers and an aligned table. It
+also checks Greek variables, scholarly accents, percentages, and inline mathematical
+symbols. HarfBuzz checks compare precomposed and decomposed accented forms. Both families
+provide inline math coverage. A dedicated math font handles layout that needs an OpenType
+MATH table, including extensible delimiters and vertically stacked fractions.
+
+### Proofs
+
+The internal atlas renders outlines at **600 pixels per em** with hinting disabled. It indexes every
+glyph ID, including combining marks, ligatures, other unencoded glyphs, and spaces. Select a face's
+overview for the full repertoire or open a numbered sheet at native resolution.
+
+```powershell
+.venv/Scripts/python.exe sources/glyphproof.py build/glyph-review/after (Get-ChildItem fonts/ttf/*.ttf).FullName
+```
+
+## General checklist
+
 A digest of the canonical writing on type design, turned into checks that can be applied to every
 glyph of Jaspera Mono and Jaspera. Paraphrased from the sources (no quotations); the
 "how we check it" column points at the tools in `sources/`.
