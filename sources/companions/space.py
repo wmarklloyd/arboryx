@@ -93,8 +93,11 @@ class Regular:
         return self.cache[ch]
 
 
-def spaced(drawn, regular=None, report=None):
-    """A copy of the glyph registry whose letters carry the new sidebearings."""
+def spaced(drawn, regular=None, report=None, extra=None):
+    """A copy of the glyph registry whose letters carry the new sidebearings.
+    extra: name -> (drawing, character, left model, right model) for letters the Regular does not
+    have (the Cyrillic): a side with a Latin model takes that letter's correction, a side without one
+    stays as drawn."""
     reg = regular or Regular()
     anchors = {}
     out = dict(drawn)
@@ -139,7 +142,37 @@ def spaced(drawn, regular=None, report=None):
             return shape, nl - zl, ref, zr + nr - ref
         return fn
 
+    def fn_modelled(draw, ch, models):
+        def fn(p):
+            shape, lsb, ref, rsb = draw(p)
+            zl, zr, dl, dr = measure(shape_edges(shape), ch.isupper())
+            ink = [lsb + zl, ref + rsb - zr]
+            model = 'H' if ch.isupper() else 'n'
+            base = reg.sides(model)
+            if p.style == 'R':               # the Regular's own n and H, and its full correction
+                target, blend = base, 1.0
+            else:
+                key = (p.style, p.mono, model)
+                if key not in anchors:
+                    h = hand(p, model)
+                    anchors[key] = (h[8] + h[6], h[9] + h[7])
+                target, blend = anchors[key], BLEND
+            new = list(ink)
+            for side, other in enumerate(models):
+                if other is None:
+                    continue
+                auto = target[side] + (reg.sides(other)[side] - base[side]) - (dl, dr)[side]
+                new[side] = ink[side] + float(np.clip(blend * (auto - ink[side]), -LIMIT, LIMIT))
+                floor = min(ink[side], 14 if ch.isupper() else 0)
+                new[side] = max(new[side], floor)
+                if p.style == 'I' and not p.mono:
+                    new[side] += ITALIC_TRIM.get(other, (0, 0))[side]
+            return shape, new[0] - zl, ref, zr + new[1] - ref
+        return fn
+
     for ch in drawn:
         if len(ch) == 1 and ch.isalpha() and ch not in SKIP and ord(ch) in reg.cmap:
             out[ch] = fn_for(ch)
+    for name, (draw, ch, left, right) in (extra or {}).items():
+        out[name] = fn_modelled(draw, ch, (left, right))
     return out

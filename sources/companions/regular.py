@@ -8,8 +8,9 @@ Both Regulars come from the pinned base fonts. Some glyphs are redrawn here:
                 r is 8 units wider, and the kerning after it is reset)
   proportional  also the slashed zero (feature `zero`), rebuilt from the plain zero with a narrower bar
   both          the Greek letters with stacked accents, put together again from their parts (greek.py)
+  both          the Cyrillic, which the base fonts do not have (cyrtables.py, cyrillic.py)
 Each font is hinted with the project settings, which reproduce the base Regular's instructions exactly,
-and only the redrawn glyphs (outline and instructions) are carried into a copy of the base font. The
+and only the redrawn and new glyphs (outline and instructions) are carried into a copy of the base font. The
 proportional J is 17 units wider than the base one: its mark anchors and the accent of J circumflex
 follow, and in IJ the J stands clear of the I. Writes OUTDIR/hinted/<family>-Regular.ttf; every other
 glyph stays that of the base. U+0248 and U+A7B2 keep the base drawing.
@@ -36,6 +37,7 @@ from paths import BASE  # noqa: E402
 import hint  # noqa: E402
 import hintit  # noqa: E402
 import amp  # noqa: E402
+import cyrtables  # noqa: E402
 import greek  # noqa: E402
 import headline  # noqa: E402
 from headline import shifted, tt_contours  # noqa: E402
@@ -208,8 +210,7 @@ def move_anchors(font):
 def build(family):
     mono = family == 'ArboryxMono'
     name = f'{family}-Regular.ttf'
-    # (the proportional Regular is repacked, as it always has been here; the Mono one keeps its bytes)
-    base = TTFont(os.path.join(BASE, name), recalcTimestamp=False, recalcBBoxes=not mono)
+    base = TTFont(os.path.join(BASE, name), recalcTimestamp=False)
     work = os.path.join(VDIR, 'regular')
     os.makedirs(work, exist_ok=True)
     os.makedirs(hint.CONTROL_DIR, exist_ok=True)
@@ -227,6 +228,8 @@ def build(family):
         draft['glyf']['zero.slash'] = slashed_zero(draft)
         names.append('zero.slash')
         advances['zero.slash'] = base['hmtx']['zero.slash'][0]
+    cyrillic = cyrtables.draft_regular(draft, mono, plain, os.path.join(BASE, name), HAND,
+                                       lambda f, n: tt_contours(f, f['glyf'][n]), assemble)
     src = os.path.join(work, name)
     draft.save(src)
     hint.make_controls(src, src)
@@ -248,6 +251,11 @@ def build(family):
         move_anchors(base)
         headline.kern(base)
     greek.move_anchors(base, capitals, 0.0)
+    added = cyrtables.finish_regular(base, hinted, cyrillic)
+    if not mono:
+        print(cyrtables.kern(base, 'Regular'), flush=True)
+        base['OS/2'].recalcAvgCharWidth(base)
+    print(f'Cyrillic in {name}: {len(added)} glyphs', flush=True)
     done = os.path.join(VDIR, 'hinted', name)
     os.makedirs(os.path.dirname(done), exist_ok=True)
     base.save(done)

@@ -78,8 +78,9 @@ def swell(hi, radius):
     return out
 
 
-def clearance(font, cmap, metrics, fea, lower=CLEAR):
-    """Glyph-pair exceptions wherever an accent, a hook or a descender would still collide."""
+def clearance(font, cmap, metrics, fea, lower=CLEAR, glyphs=None, keep=None):
+    """Glyph-pair exceptions wherever an accent, a hook or a descender would still collide.
+    glyphs: name -> character, to check instead of the Latin and Greek; keep: which pairs to report."""
     glyf = font['glyf']
     classes, value = {}, {}
     for line in fea.splitlines():
@@ -94,6 +95,8 @@ def clearance(font, cmap, metrics, fea, lower=CLEAR):
            and (chr(cp).isalpha() or chr(cp) in xkern.PUNCT + DIGITS)]
     names = [cmap[cp] for cp in cps if metrics[cmap[cp]][0] > 0]
     chars = {cmap[cp]: chr(cp) for cp in cps}
+    if glyphs:
+        names, chars = [n for n in glyphs if metrics[n][0] > 0], glyphs
     prof = [xkern.profile(glyf[n], glyf) for n in names]
     lo = np.array([q[0] for q in prof])
     hi = np.array([q[1] for q in prof])
@@ -111,6 +114,8 @@ def clearance(font, cmap, metrics, fea, lower=CLEAR):
         for j, b in enumerate(names):
             if chars[a] in xkern.PUNCT + DIGITS and chars[b] in xkern.PUNCT + DIGITS:
                 continue                              # figures stay tabular
+            if keep and not keep(a, b):
+                continue
             k = value.get((classes.get(a), classes.get(b)), 0)
             floor = lower if chars[a].islower() and chars[b].islower() else CLEAR
             need = max(floor - g[j], -spare[j])

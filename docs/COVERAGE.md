@@ -124,3 +124,10 @@ Total mapped code points: 1351
 
 ⟂⟦⟧⟨⟩⟵⟶⟷⟸⟹⟺⟼
 
+## Cyrillic (added 2026-12-05)
+
+124 letters, in all eight faces: the 114 of GF_Cyrillic_Core and ЀЃЅЌЍѐѓѕќѝ. Localized forms for Bulgarian
+(`BGR`), Serbian and Macedonian (`SRB`, `MKD`) and Bashkir (`BSH`) through `locl`. № was already present.
+Not yet reviewed by a Cyrillic reader. Arboryx Mono now maps 1,797 code points, Arboryx 1,795.
+
+ЀЁЂЃЄЅІЇЈЉЊЋЌЍЎЏАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюяѐёђѓєѕіїјљњћќѝўџҐґҒғҖҗҚқҢңҮүҰұҲҳҶҷҺһӘәӢӣӨөӮӯ

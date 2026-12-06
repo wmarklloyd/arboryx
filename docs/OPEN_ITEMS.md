@@ -36,6 +36,12 @@ drawings, italic math symbols sheared.
   Fixed and installed 2026-12-05 in `fonts/ttf` and in the Windows user fonts (`build/eta-iota-2026-12-05/`).
   At 14 px in Windows the bold iota is faint.
 
+## Cyrillic (installed in `fonts/ttf` and the Windows user fonts 2026-12-05)
+
+`build/cyrillic-2026-12-05/`. Open: review by a Cyrillic reader; the Bashkir forms (unverified); letters
+outside GF_Cyrillic_Core (U+0463, U+046B, U+0498-0499, U+04A0-04A1, U+04AA-04AB); not tried in Windows applications.
+See `PROJECT_BASELINE.md`.
+
 ## 1. Repository
 
 - On 2026-12-05 the fonts, the sources that build them and the main notes went into the private

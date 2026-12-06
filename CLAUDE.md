@@ -12,14 +12,14 @@ to be elegant enough for academic writing and robust enough for terminals and co
 - Four styles: **Regular** (400), **Bold** (700), **Italic** and **Bold Italic** (true cursive italics,
   10°, v1.400). Static TTFs in `fonts/ttf/`.
 - **Arboryx** (v2.000): the proportional companion family, four styles, built from the same sources (§5.6).
-- **1,449 glyphs per style, 1,452 code points.** Every spacing glyph advances exactly 573 units
+- **1,811 glyphs per style, 1,797 code points** (Arboryx: 1,830 and 1,795). Every spacing glyph advances exactly 573 units
   (UPM 1000, the advance of Noto Serif Mono; v2.200, see §5.7); the 36 combining marks are zero-width.
 - Coverage: complete Basic Latin, Latin-1, Latin Extended-A; Latin Extended Additional (Vietnamese,
   scholarly transliteration) 246/256; Latin Extended-B essentials; monotonic Greek + math variants;
   common IPA; combining diacritics with GPOS mark positioning; mathematical operators; arrows;
   letterlike symbols (ℕℤℚℝℂ…); super/subscripts; fractions; currency; complete box drawing; block
   elements; geometric shapes. Full list: `docs/COVERAGE.md`.
-- Fully covers Google Fonts **GF_Latin_Core** (list in `docs/gf_latin_core.txt`) and **GF_Latin_African** (557/557).
+- Cyrillic: GF_Cyrillic_Core and ten more letters (124), with localized forms. Fully covers Google Fonts **GF_Latin_Core** (list in `docs/gf_latin_core.txt`) and **GF_Latin_African** (557/557).
 - License intent: **SIL OFL 1.1**. Goal: publish on GitHub and onboard to **Google Fonts**.
 
 The project directory is `monoserif`; the font's family name is currently **"Arboryx Mono"** (see §2,
@@ -142,6 +142,10 @@ narrower. Study files: `build/polytonic-2026-12-05/`.
 The bold base fonts' eta iota subscript was merged into the long leg; `greek.py` hangs the alpha's
 iota below those twelve letters (installed with the owner's approval, 2026-12-05; study files
 `build/eta-iota-2026-12-05/`).
+**Cyrillic** (2026-12-05, installed with the owner's approval; `build/cyrillic-2026-12-05/`): GF_Cyrillic_Core
+and Bulgarian, Serbian, Macedonian and Bashkir localized forms in all eight faces. `cyrillic.py` holds the
+drawings, `cyrtables.py` the copies of Latin shapes, accented forms, kerning, anchors and OpenType rules
+(`layout` must run after hinting). Not yet reviewed by a Cyrillic reader.
 `buildx.py` and `hint.py` now write to `build/fields-ttf/` and refuse to write
 `fonts/ttf` (`ARBORYX_ALLOW_LIVE=1` overrides). The builder needs `skia-pathops` and `uharfbuzz`.
 Much of §5 and §6 describes the distance-field drawings; about 950 glyphs per companion face still
@@ -613,7 +617,7 @@ FAIL under the same profile. Reuse its practice:
 2. **Glyph quality pass:** done in v1.500 for r t , ; quotes & @ % ℵ ϑ ≺ ≻ ∡ ∞ φ, italic r x, and all ball
    terminals (§6, "Drawing rules"). Still open: Æ Œ æ œ ĳ are condensed composites;
    Greek tonos capitals are squeezed; italic z is the slanted roman.
-3. **Cyrillic** (GF_Cyrillic_Core), **polytonic Greek**.
+3. ~~**Cyrillic** (GF_Cyrillic_Core), **polytonic Greek**~~ done 2026-12-05 (§4).
 4. ~~Hinting~~ — done in v1.300 (§5.4). Possible next step: manual deltas for the 9 stacked-accent
    capitals that still touch at 14/16 px, or a lower usWinAscent trade-off.
 5. More math (U+27C0–27EF, U+2980–29FF, more arrows), `frac` and `zero` features, `case` forms.

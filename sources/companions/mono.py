@@ -22,6 +22,12 @@ HOOKED = set('ŊŋĲĳƬƮ')                 # condensed, with a ball drawn wide
 DIRECT = set('lM…Ĳ')                  # drawn for the cell by their own Mono branch
 DENSITY = {'w': .80, 'W': .76, 'N': 1.0, 'æ': .80, 'œ': .80, 'Æ': .80, 'Œ': .80, '@': .84, '%': .84,
            '©': .84, '®': .84, '™': .84, '‰': .80, '…': .80}
+# Cyrillic with three or four uprights, or two bowls: relieved like w and W
+DENSITY.update({**dict.fromkeys('ШЩЖЮФЫЉЊҖ', .80), **dict.fromkeys('шщжюыљњҗ', .80), **dict.fromkeys('фмЪЂъ', .88)})
+CLOSE = set('ШЩЖҖшщжҗ')                 # three uprights in one cell: shorter serifs
+# Bold: further relief where a counter would close to a slit
+BOLD_RELIEF = {**dict.fromkeys('ЮЉЊ', .84), **dict.fromkeys('ЫЖҖ', .86), **dict.fromkeys('ШЩ', .93),
+               **dict.fromkeys('юыљњжҗ', .90), 'Ф': .92, 'ЂЋ': .96, 'Ђ': .94}
 FULL = set('—_‗―')                      # meet the neighbouring cell
 SOFT = 12.0
 # Mono Italic and Bold Italic, applied after the fitting (owner: some characters could be aligned
@@ -34,7 +40,8 @@ SOFT = 12.0
 ITALIC_NUDGE = {**dict.fromkeys('0123456789!?%#$&', -16), '_': 64, '‗': 64,
                 **dict.fromkeys(chr(34) + chr(39) + '“”‘’`', -30), '^': -26, '*': -24,
                 '.': 18, ',': 20, '‚': 20, '„': 20,
-                'a': -14, 'd': -14, 'h': -12, 'm': -12, 'n': -12, 'u': -10, 'i': 8, 'ı': 8}
+                'a': -14, 'd': -14, 'h': -12, 'm': -12, 'n': -12, 'u': -10, 'i': 8, 'ı': 8,
+                **dict.fromkeys('нң', -12), **dict.fromkeys('цшщџчҷ', -10)}
 
 
 class Mono:
@@ -91,13 +98,15 @@ class Mono:
         k = goal / width
         if ch in DIRECT or (p.italic and ch in 'iı'):
             k = 1.0
-        elif ch == 'm':
+        elif ch == 'm' or (p.italic and ch in 'шщ'):     # the cursive sha is the m turned over
             s = p.S * p.v(.80, .66, .76, .63)
             q = self.compensated(p, 1.0, s / p.S)
             q.hx = q.rx = 1.0
             q.fr = p.fr
             q.reach = p.reach - 8
             q.cm = (goal - 3 * s - 2 * (q.reach - p.v(4, 8, 0, 0))) / 2
+            if ch != 'm':                                # no foot serifs to allow for
+                q.cm = (goal - 3 * s) / 2
             shape, _, ref, _ = self.drawn[ch](q)
             k = s / p.S
             x0, _, x1, _ = shape.p.bounds
@@ -123,6 +132,8 @@ class Mono:
             ref = fx(ref, 0)
         elif abs(k - 1) > .015 or (ch.islower() and width > CELL - 2 * self.side(p)):
             dens = DENSITY.get(ch, .98 if ch.isupper() else .94 if k < .85 else 1.0)
+            if p.bold:
+                dens *= BOLD_RELIEF.get(ch, 1.0)
             open_n = p.bold and ch in 'nhu'          # Bold: keep these counters open
             if open_n:
                 dens = .98
@@ -132,6 +143,8 @@ class Mono:
                     q.bsx = max(1.0, k ** -.8)
                 if open_n:
                     q.rx, q.fr = 1.0, p.fr
+                if ch in CLOSE:                      # neighbouring serifs must stay apart
+                    q.rx *= p.v(.74, .66, .74, .66)
                 shape, _, ref, _ = self.drawn[ch](q)
                 x0, _, x1, _ = shape.p.bounds
                 new = goal / (x1 - x0)

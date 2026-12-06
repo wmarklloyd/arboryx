@@ -14,6 +14,7 @@ from fontTools.ttLib import TTFont  # noqa: E402
 from paths import BASE  # noqa: E402
 import compose as C  # noqa: E402
 import kit  # noqa: E402
+import cyrtables  # noqa: E402
 import marks as M  # noqa: E402
 from lc import LC  # noqa: E402
 from mono import CELL, Mono, inside  # noqa: E402
@@ -134,6 +135,10 @@ def build(style, outdir, mono=False, chars=None):
             status[name] = 'redrawn'
             if kind in M.ABOVE:
                 heights[name] = h
+        cyrillic, made, added = cyrtables.add_companion(f, p, mono, HAND, drawn, offset)
+        cyrtables.copied_anchors(f, made, cyrillic, bases)
+        bases.update(cyrillic)
+        status.update(dict.fromkeys(added, 'cyrillic'))
         live = TTFont(os.path.join(BASE, f'{family}-{style}.ttf'))
         C.set_anchors(p, f, bases, heights, live)
         for name in greek.redraw(f, mono, p)[0]:
@@ -160,6 +165,7 @@ if __name__ == '__main__':
             out, status = build(st, sys.argv[1], mono)
             if not mono:
                 print(kern_one(out, st))
+                print(cyrtables.kern_file(out, st))
             tag = st + ('-Mono' if mono else '')
             json.dump(status, open(os.path.join(sys.argv[1], f'status-{tag}.json'), 'w'), indent=0, sort_keys=True)
             counts = {k: list(status.values()).count(k) for k in sorted(set(status.values()))}

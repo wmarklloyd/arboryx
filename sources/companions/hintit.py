@@ -18,6 +18,7 @@ from fontTools.ttLib import TTFont  # noqa: E402
 
 from paths import BASE  # noqa: E402
 import hint  # noqa: E402
+import cyrtables  # noqa: E402
 
 assert os.path.abspath(hint.CONTROL_DIR).startswith(VDIR), 'control files would leave the draft folder'
 STYLES = ('Bold', 'Italic', 'BoldItalic')
@@ -52,7 +53,8 @@ def run(family):
         tmp = tempfile.NamedTemporaryFile(suffix='.ttf', delete=False).name
         hint.autohint(src, tmp, reference=reference, control_file=hint.control_path(src))
         t = TTFont(tmp)
-        t['head'].flags |= 1 << 3
+        cyrtables.layout(t)      # after hinting: ttfautohint assigns styles by GSUB coverage, and a cyrl
+        t['head'].flags |= 1 << 3                       # script there moves a few Latin glyphs' hints
         t.save(os.path.join(done, base))
         t.close()
         os.unlink(tmp)

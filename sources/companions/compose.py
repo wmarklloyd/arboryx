@@ -4,7 +4,9 @@ import unicodedata as ud
 import marks as M
 from kit import TAN, SHEAR_Y, Shape, move
 
-ASCENDER = set('bdhklſfþß')
+ASCENDER = set('bdhklſfþßбђћф')
+# Cyrillic letters that take the attachment points of the Latin letter of the same shape
+LOOK = dict(zip('АВЕКМНОРСТХІаеорсухһі', 'ABEKMHOPCTXIaeopcyxhi'))
 LATVIAN = set(map(ord, 'ĢĶĻŅŖķļņŗ'))
 APOSTROPHE = {0x10F: 'd', 0x13E: 'l', 0x165: 't', 0x13D: 'L'}
 SPACING = {0xB4: 0x301, 0x2C6: 0x302, 0x2C7: 0x30C, 0x2D8: 0x306, 0x2D9: 0x307, 0x2DA: 0x30A,
@@ -23,6 +25,7 @@ def bounds(shape):
 
 def anchors(p, ch, shape, ref):
     """Attachment points of a base letter in its own upright design coordinates."""
+    ch = LOOK.get(ch, ch)
     x0, y0, x1, y1 = bounds(shape)
     c = (x0 + x1) / 2
     S, C = p.S, p.SC

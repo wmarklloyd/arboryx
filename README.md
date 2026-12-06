@@ -14,11 +14,12 @@ The fonts are in [`fonts/ttf/`](fonts/ttf), as static, hinted TrueType files.
 
 ## What they cover
 
-About 1,670 code points per face: Latin with Vietnamese and scholarly transliteration, Greek including
-polytonic, IPA, combining marks with mark positioning, mathematics, arrows, super- and subscripts,
-fractions, currency signs, box drawing and block elements. All outlines are original.
+About 1,800 code points per face: Latin with Vietnamese and scholarly transliteration, Greek including
+polytonic, Cyrillic (the Google Fonts Core set, with Bulgarian, Serbian, Macedonian and Bashkir forms),
+IPA, combining marks with mark positioning, mathematics, arrows, super- and subscripts, fractions,
+currency signs, box drawing and block elements. All outlines are original.
 
-OpenType features: `ccmp`, `mark`, `mkmk`, `sups`, `subs`, `sinf`; in Arboryx also `kern`, `liga` and
+OpenType features: `ccmp`, `locl`, `mark`, `mkmk`, `sups`, `subs`, `sinf`; in Arboryx also `kern`, `liga` and
 `zero` (slashed zero). Arboryx Mono has a slashed zero by default.
 
 ## Status
