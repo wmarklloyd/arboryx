@@ -43,7 +43,8 @@ DONORS = {(0x300, True): 'Ù', (0x301, True): 'Ú', (0x304, True): 'Ū', (0x306,
           (0x300, False): 'ù', (0x301, False): 'ú', (0x304, False): 'ū', (0x306, False): 'ŭ'}
 LANGUAGES = {'BGR ': 'BGR', 'BSH ': 'BSH', 'MKD ': 'SRB', 'SRB ': 'SRB'}
 REGULAR_STEM = 88
-PARTED = 'їЇʼ'                                  # see part_dots
+PARTED = 'їЇʼïÏ'                                # see part_dots (the Latin ï and Ï have the same wide dots)
+ASCII = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
 BESIDE = '()[]{}?!.,:;-–—\'"‘’‚“”„«»‹›'            # the punctuation they are checked against
 
 
@@ -456,7 +457,7 @@ def part_dots(font, style):
     cmap = font.getBestCmap()
     glyf, metrics = font['glyf'], font['hmtx']
     stem = K.STEM.get(style, REGULAR_STEM)
-    chars = [c for c in dict.fromkeys(LETTERS + BESIDE + PARTED) if ord(c) in cmap]
+    chars = [c for c in dict.fromkeys(LETTERS + ASCII + BESIDE + PARTED) if ord(c) in cmap]
     seen = {}
 
     def edges(c):
@@ -475,7 +476,7 @@ def part_dots(font, style):
     added = {}
     for a in chars:
         for b in chars:
-            if not (a in PARTED or b in PARTED) or not (a in LETTERS or b in LETTERS):
+            if not (a in PARTED or b in PARTED) or not (a in LETTERS + ASCII or b in LETTERS + ASCII):
                 continue
             text = hb.Buffer()
             text.add_str(a + b)

@@ -1,0 +1,29 @@
+# Changelog
+
+Dates are the days the work was done. The family was named Arbor, Jaspera and Jaspara before Arboryx; older entries use
+the name of the day. Every release is installed from a build the owner has reviewed; the sources are in `sources/`.
+
+## 2026-12-06: small capitals, wider letterlike glyphs, Greek capitals with accents
+
+- Small capitals (`smcp`, `c2sc`) in all eight faces: Latin, Greek (monotonic and polytonic), Cyrillic, the other cased
+  letters; 532 `.sc` glyphs per Arboryx face, 524 per Arboryx Mono face. Turkish, Azeri and Crimean Tatar get a dotted small
+  capital for i. See `docs/SMALL_CAPS_PLAN.md`.
+- Won, naira, subscript m and the Roman numerals III, V, X, D, M, m (Arboryx) have their own widths; they were drawn wider
+  than the 560 advance they had and overlapped their neighbours.
+- Greek capitals with an accent standing to their left (tonos and polytonic capitals) have more room on the left, so the
+  accent no longer touches the letter before.
+- Kerning against the Latin ï and Ï and the Cyrillic ї, Ї and modifier apostrophe: pairs closer than the clearance are opened.
+- `docs/COVERAGE.md` is generated from the fonts (`sources/coverage.py`); a zip of the fonts is in `dist/`.
+
+## 2026-12-05
+
+- Renamed Arboryx (monospace: Arboryx Mono). Cyrillic (GF_Cyrillic_Core and Bulgarian, Serbian, Macedonian and Bashkir
+  forms) in all eight faces. Polytonic Greek rebuilt; iota subscript restored in the bold eta. Redrawn J, ampersand, and the
+  Regular A r b y x. Repository `wmarklloyd/arboryx`, private.
+
+## 2026-12-03 and earlier
+
+- v2.200: Mono advance 573. v2.100: curved joins redrawn, masters' review, defect pass. v2.000: the proportional family with
+  computed spacing and class kerning. v1.500: terminal-first review. v1.400: italics. v1.300: hinting. v1.200: GF_Latin_African,
+  fontspector 0 FAIL. v1.100: fontspector pass. v1.0: extended Latin, Greek, IPA, maths, box drawing. v0.1 to v0.3: ASCII
+  Regular and Bold. Details in `CLAUDE.md`, section 11.

@@ -41,6 +41,7 @@ import amp  # noqa: E402
 import cyrtables  # noqa: E402
 import greek  # noqa: E402
 import headline  # noqa: E402
+import widths as letterlike  # noqa: E402   (regular.py has a variable named widths)
 from headline import shifted, tt_contours  # noqa: E402
 from lc import LC  # noqa: E402
 from uc import UC  # noqa: E402
@@ -226,6 +227,10 @@ def build(family):
     stacked, capitals = greek.redraw(draft, mono, kit.P('R', mono=mono))     # after the new Mono A
     names += stacked
     advances.update({n: draft['hmtx'][n][0] for n in stacked})
+    if not mono:
+        fitted, widths_of = letterlike.redraw(draft, kit.P('R'))
+        names += fitted
+        advances.update(widths_of)
     if not mono:
         draft['glyf']['zero.slash'] = slashed_zero(draft)
         names.append('zero.slash')

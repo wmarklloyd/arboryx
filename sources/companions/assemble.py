@@ -20,6 +20,7 @@ from lc import LC  # noqa: E402
 from mono import CELL, Mono, inside  # noqa: E402
 from kern import kern_one  # noqa: E402
 import greek  # noqa: E402
+import widths  # noqa: E402
 from num import NUM, figure  # noqa: E402
 from punct import PUNCT  # noqa: E402
 from uc import UC  # noqa: E402
@@ -144,6 +145,8 @@ def build(style, outdir, mono=False, chars=None):
         for name in greek.redraw(f, mono, p)[0]:
             status[name] = 'composed'
         if not mono:
+            for name in widths.redraw(f, p)[0]:
+                status[name] = 'refitted'
             f['OS/2'].recalcAvgCharWidth(f)
     if mono:
         assert all(f['hmtx'][n][0] in (0, CELL) for n in f.getGlyphOrder() if n != '.notdef'), 'cell width'

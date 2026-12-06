@@ -475,7 +475,7 @@ def redraw(font, mono, p):
         if ch in LOWER:
             new[name] = lowercase(parts, p, ch, marks), adv
         else:
-            contours, grow, across = capital(parts, p, mono, ch, marks, p.v(30, 24, 30, 24))
+            contours, grow, across = capital(parts, p, mono, ch, marks, p.v(62, 50, 62, 50))
             new[name] = contours, adv + grow
             anchors[name] = plain, across
     if fused(font, lean):

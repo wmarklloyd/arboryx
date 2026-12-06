@@ -46,7 +46,8 @@ Evaluated against established Cyrillic fonts 2026-12-05 (`build/cyrillic-review/
 standard. Italic U+0432, Serbian italic U+0442 (Mono) and the U+0457 and U+02BC collisions were fixed and
 installed in `fonts/ttf` and the Windows user fonts 2026-12-05 (`build/cyrillic-fix/`).
 Still open: the non-cursive italics, the breve, narrow letters and kerning. The Latin pairs with U+00EF,
-U+00CF and U+02BC that collide the same way are not fixed.
+U+00CF and U+02BC that collided the same way were opened in the Regular (the other three styles had them already);
+2026-12-06 build, not yet installed.
 
 ## 1. Repository
 
@@ -56,11 +57,9 @@ U+00CF and U+02BC that collide the same way are not fixed.
 
 ## 2. Visible faults in the live fonts
 
-- Proportional, all four styles: Greek capitals with tonos (U+0386, 0388-038A, 038C, 038E, 038F) run
-  into or against the following letter (seen in all four).
-- Proportional: won (U+20A9), naira (U+20A6), subscript m (U+2098) and several Roman numeral characters
-  (U+2162, 2164, 2169, 216E, 216F, 217F) exceed their 560 advance; won and the numerals overlap
-  neighbours.
+- Fixed in the 2026-12-06 build (`build/smallcaps-2026-12-06/open-build/ttf/`), awaiting the owner's approval to
+  install: Greek capitals with tonos and polytonic capitals (accent room on the left); won, naira, subscript m
+  and the Roman numerals now have their natural advance (they exceeded 560 and overlapped neighbours).
 - Proportional Regular capital Y and its accented forms: sidebearings 1 and -47 (Bold: -4 and -6).
   Five of the nine Regular pairs closer than 10 units begin with Y. Changing the Regular needs the owner.
 
@@ -87,13 +86,13 @@ U+00CF and U+02BC that collide the same way are not fixed.
 ## 6. Release and records
 
 - Version string is still 2.100.
-- Out of date: `docs/COVERAGE.md` counts, parts of `CLAUDE.md`, and the 2026-12-02 work queue in
+- `docs/COVERAGE.md` is generated from the fonts (`sources/coverage.py`, 2026-12-06). Out of date: parts of `CLAUDE.md`, and the 2026-12-02 work queue in
   `docs/PROJECT_BASELINE.md`, whose owner decision 1 (upright italic O/o) conflicts with `AGENTS.md` and
   the released fonts (italic O/o lean).
 - fontspector: one FAIL per family (copyright wording, owner's choice). WARN: vendor ID NONE, missing
   U+2029 (proportional), code points outside the METADATA subsets, soft-dotted, overlap flag, alt caron,
   contour count, jaggy and semi-vertical segments; Mono also numberOfHMetrics and overlapping segments.
-- Google Fonts: the repository is private; no AUTHORS, CONTRIBUTORS, CHANGELOG or CI. No source redraws
+- Google Fonts: the repository is private; AUTHORS, CONTRIBUTORS and CHANGELOG added 2026-12-06 (not yet committed); no CI. No source redraws
   the Regulars or the carried glyphs; they exist only as pinned binary base fonts.
 - Variable fonts: dropped by the owner on 2026-12-05. Old variable drafts and `sources/variable_*.py`
   remain on disk.

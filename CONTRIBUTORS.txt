@@ -1,0 +1,4 @@
+Mark Lloyd (https://github.com/wmarklloyd): design, drawing, build and hinting code.
+
+Letterforms, kerning, hinting and small-capital generation were written with the help of Claude (Anthropic), under the
+owner's direction and review.
