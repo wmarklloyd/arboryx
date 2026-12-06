@@ -10,10 +10,13 @@ draft that is hinted and carry the new glyphs into the base font. There is no co
 fonts, and none is added.
 """
 import copy
+import io
 import os
 import unicodedata as ud
 from types import SimpleNamespace
 
+import numpy as np
+import uharfbuzz as hb
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables import otTables as ot
@@ -23,7 +26,7 @@ import kern as K
 import kit
 import marks as M
 import xkern
-from cyrillic import CYR, ITALIC_SIDES, LOCL, SIDES
+from cyrillic import CYR, FIT_AS, ITALIC_SIDES, LOCL, SIDES
 from mono import CELL, Mono, inside
 
 # Google Fonts' Cyrillic Core, and the letters Macedonian adds
@@ -40,6 +43,8 @@ DONORS = {(0x300, True): 'Ù', (0x301, True): 'Ú', (0x304, True): 'Ū', (0x306,
           (0x300, False): 'ù', (0x301, False): 'ú', (0x304, False): 'ū', (0x306, False): 'ŭ'}
 LANGUAGES = {'BGR ': 'BGR', 'BSH ': 'BSH', 'MKD ': 'SRB', 'SRB ': 'SRB'}
 REGULAR_STEM = 88
+PARTED = 'їЇʼ'                                  # see part_dots
+BESIDE = '()[]{}?!.,:;-–—\'"‘’‚“”„«»‹›'            # the punctuation they are checked against
 
 
 def uni(ch):
@@ -102,8 +107,9 @@ def drawings(p, glyphs, hand, mono):
         shared = Mono({**hand, **CYR})
 
         def fitted(name, g):
-            fitter = shared if name == uni(g['ch']) else Mono({**hand, **CYR, g['ch']: g['data']})
-            return lambda q: fitter.fit(q, g['ch'])
+            ch = FIT_AS.get(name, g['ch'])
+            fitter = shared if name == uni(g['ch']) else Mono({**hand, **CYR, ch: g['data']})
+            return lambda q: fitter.fit(q, ch)
         return {n: fitted(n, g) for n, g in chosen.items()}
     from space import spaced
     extra = {n: (g['data'], g['ch'], *sides_of(p, n, g['ch'])) for n, g in chosen.items()}
@@ -414,6 +420,13 @@ def kern(font, style):
     chars = {n: ch for ch, names, _ in classes for n in names}
     fea, exceptions = K.clearance(font, cmap, metrics, fea, lower=int(round(.3 * stem)), glyphs=chars,
                                   keep=lambda a, b: a in measured or b in measured)
+    _append_kern(font, fea)
+    return dict(face=style, drawn_classes=len(drawn), class_pairs=len(pairs), exceptions=exceptions,
+                joined=len(kin), parted=part_dots(font, style))
+
+
+def _append_kern(font, fea):
+    """Compile fea and add its lookups to every kern feature, after those already there."""
     work = TTFont()
     work.setGlyphOrder(font.getGlyphOrder())
     addOpenTypeFeaturesFromString(work, 'languagesystem DFLT dflt;\n' + fea, tables=['GPOS'])
@@ -430,8 +443,57 @@ def kern(font, style):
             record.Feature.LookupCount = len(record.Feature.LookupListIndex)
             count += 1
     assert count
-    return dict(face=style, drawn_classes=len(drawn), class_pairs=len(pairs), exceptions=exceptions,
-                joined=len(kin))
+
+
+def part_dots(font, style):
+    """Open every pair with U+0457, U+0407 or U+02BC that the kerning so far leaves closer than the
+    face's clearance. The two dots of the yi are wider than its stem, and the modifier apostrophe is no
+    punctuation the automatic kerning knows; a copy took its Latin twin's pairs, collisions and all.
+    Returns pair -> units added."""
+    data = io.BytesIO()
+    font.save(data)
+    shaper = hb.Font(hb.Face(hb.Blob(data.getvalue())))
+    cmap = font.getBestCmap()
+    glyf, metrics = font['glyf'], font['hmtx']
+    stem = K.STEM.get(style, REGULAR_STEM)
+    chars = [c for c in dict.fromkeys(LETTERS + BESIDE + PARTED) if ord(c) in cmap]
+    seen = {}
+
+    def edges(c):
+        if c not in seen:
+            glyph = glyf[cmap[ord(c)]]
+            lo, hi = xkern.profile(glyph, glyf)
+            fine_lo, fine_hi = K.fine_profile(glyph, glyf)
+            seen[c] = (lo, hi, fine_lo.astype(np.float32),
+                       K.swell(fine_hi[None].astype(np.float32), K.CLEAR)[0])
+        return seen[c]
+
+    def closest(adv, right, left):
+        gap = adv - right + left
+        return float(gap[np.isfinite(gap)].min()) if np.isfinite(gap).any() else 1e9
+
+    added = {}
+    for a in chars:
+        for b in chars:
+            if not (a in PARTED or b in PARTED) or not (a in LETTERS or b in LETTERS):
+                continue
+            text = hb.Buffer()
+            text.add_str(a + b)
+            text.guess_segment_properties()
+            hb.shape(shaper, text, {'liga': False})
+            assert len(text.glyph_infos) == 2, a + b
+            adv = metrics[cmap[ord(a)]][0]
+            kerned = text.glyph_positions[0].x_advance - adv
+            floor = int(round(.3 * stem)) if a.islower() and b.islower() else K.CLEAR
+            gap = closest(adv, edges(a)[1], edges(b)[0])
+            spare = closest(adv, edges(a)[3], edges(b)[2])
+            need = max(floor - gap - kerned, -spare - kerned)
+            if need > 0:
+                added[a + b] = min(int(np.ceil(need / 2) * 2), 150)
+    if added:
+        lines = [f'  pos {cmap[ord(a)]} {cmap[ord(b)]} {v};' for (a, b), v in added.items()]
+        _append_kern(font, '\n'.join(['feature kern {', '  lookupflag IgnoreMarks;', *lines, '} kern;']))
+    return added
 
 
 def kern_file(path, style):

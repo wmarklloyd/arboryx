@@ -18,7 +18,9 @@ CYR = {}          # character -> drawing
 LOCL = {}         # glyph name of a localised form -> (its character, drawing)
 SIDES = {}        # character or glyph name -> Latin letters whose spacing each side follows (None: as drawn)
 # the sides of the italic's cursive forms, which differ from those of the upright letter
-ITALIC_SIDES = {'г': ('s', 's'), 'ґ': ('n', None), 'д': ('o', 'o'), 'ц': ('u', None), 'ш': ('u', 'u'),
+# localised forms the Mono fits to its cell as another letter, the one they are drawn from
+FIT_AS = {'uni0442.loclSRB': 'ш'}
+ITALIC_SIDES = {'в': ('o', 'o'), 'г': ('s', 's'), 'ґ': ('n', None), 'д': ('o', 'o'), 'ц': ('u', None), 'ш': ('u', 'u'),
                 'щ': ('u', None), 'џ': ('u', 'u'), 'м': (None, 'n'), 'uni0448.loclSRB': ('u', 'u'),
                 'uni0442.loclSRB': ('u', 'u'), 'uni0434.loclSRB': ('o', None)}
 
@@ -964,8 +966,45 @@ def be_srb(p):
     return s, p.sb_rd, W, p.sb_rd
 
 
+def ve_italic(p):
+    """The cursive ve: one rounded left side carrying a small upper bowl on a larger lower one. Both
+    counters rest on the bar with a corner at the left side, which keeps it from reading as a figure 8."""
+    O = p.O
+    W = p.co + 2 * O - p.v(14, 14, 16, 16)
+    wb = p.v(262, 252, 264, 254)                        # under side of the bar
+    wt = wb + p.v(46, 56, 44, 54)                       # its upper side
+    ur = W - p.v(30, 26, 30, 26)                        # the upper bowl stands inside the lower
+    nx = ur - p.v(58, 54, 58, 54)                       # where the two bowls meet on the right
+    tx, bx = .54 * W, .49 * W
+    outer = [(tx, 532),
+             (tx + .64 * (ur - tx), 532, ur, 494, ur, 425),
+             (ur, 366, nx + .60 * (ur - nx), 322, nx, wt - 8),
+             (nx + .70 * (W - nx), wt - 30, W, 218, W, 142),
+             (W, 50, bx + .60 * (W - bx), -12, bx, -12),
+             (.34 * bx, -12, 0, 74, 0, 232),
+             (0, 416, .34 * tx, 532, tx, 532)]
+    li, ri = O + 2, W - O                               # the lower counter
+    bot = -12 + p.tb
+    low = [(li, wb),
+           (.50 * W, wb + 8),
+           (ri - .30 * (ri - .50 * W), wb + 2, ri, 214, ri, 142),
+           (ri, 82, bx + .62 * (ri - bx), bot, bx - 4, bot),
+           (li + .30 * (bx - li), bot, li, bot + 44, li, 138)]
+    ul, ux, top = O + 8, ur - O + p.v(12, 20, 12, 20), 532 - p.tt       # the upper counter
+    mid = .56 * W
+    up = [(ul, wt),
+          (ul + 14, wt + .55 * (top - wt), ul + .45 * (mid - ul), top, mid, top),
+          (mid + .62 * (ux - mid), top, ux, top - 36, ux, 418),
+          (ux, 358, mid + .20 * (ux - mid), wt + 6, .42 * W, wt)]
+    s = Shape(outer)
+    s.cut(low, up)
+    return s, p.sb_rd, W, p.sb_rd
+
+
 @glyph('в', 'n', None)
 def ve(p):
+    if p.italic:
+        return ve_italic(p)
     S = p.S
     t = p.v(48, 60, 45, 57)
     ur, lr = S + p.v(228, 222, 218, 212), S + p.v(258, 254, 248, 244)
@@ -985,10 +1024,12 @@ def ve_bgr(p):
     t = p.v(50, 62, 47, 59)
     ur, lr = S + p.v(212, 214, 204, 206), S + p.v(274, 266, 264, 256)
     waist = 416
-    o1, i1 = _lobe(None, S, ur, waist - t / 2, 750, p.O - p.v(24, 32, 24, 32), t, t, a=S + p.v(80, 70, 76, 66))
-    o2, i2 = _lobe(None, S, lr, -4, waist + t / 2, p.O - p.v(8, 12, 8, 12), t + 4, t, a=S + p.v(104, 94, 100, 90))
+    top = 758 if p.italic else 750                  # italic: the bowl runs out of the head's high corner
+    o1, i1 = _lobe(None, S, ur, waist - t / 2, top, p.O - p.v(24, 32, 24, 32), t, t, a=S + p.v(80, 70, 76, 66))
+    low = 0 if p.italic else -4                     # italic: level with the stem's plain end
+    o2, i2 = _lobe(None, S, lr, low, waist + t / 2, p.O - p.v(8, 12, 8, 12), t + 4, t, a=S + p.v(104, 94, 100, 90))
     if p.italic:
-        s = Shape(rect(0, 0, S, 690), head(p, 0, 760))
+        s = Shape(rect(0, 0, S, 690), head(p, 0, top))
     else:
         s = Shape(rect(0, 2, S, 748), lserif(p, 0, S, p.reach - 3, 0, y=750), foot(p, 0, S, p.reach - 3, 0))
     s.add(o1, o2)

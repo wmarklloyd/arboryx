@@ -42,6 +42,12 @@ drawings, italic math symbols sheared.
 outside GF_Cyrillic_Core (U+0463, U+046B, U+0498-0499, U+04A0-04A1, U+04AA-04AB); not tried in Windows applications.
 See `PROJECT_BASELINE.md`.
 
+Evaluated against established Cyrillic fonts 2026-12-05 (`build/cyrillic-review/REPORT.md`): not yet at their
+standard. Italic U+0432, Serbian italic U+0442 (Mono) and the U+0457 and U+02BC collisions were fixed and
+installed in `fonts/ttf` and the Windows user fonts 2026-12-05 (`build/cyrillic-fix/`).
+Still open: the non-cursive italics, the breve, narrow letters and kerning. The Latin pairs with U+00EF,
+U+00CF and U+02BC that collide the same way are not fixed.
+
 ## 1. Repository
 
 - On 2026-12-05 the fonts, the sources that build them and the main notes went into the private
