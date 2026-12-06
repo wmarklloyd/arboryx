@@ -30,7 +30,10 @@ from pathops import LineCap, LineJoin, Path, PathOp, PathPen, op  # noqa: E402
 CAP_H = 700.0
 GROW = {'R': 3.5, 'B': 5.0, 'I': 3.5, 'BI': 5.0}       # outline offset per side
 MITER = 4.0
-NEWER_PAIRS = {0x264: 0xA7CB, 0x19B: 0xA7DC, 0xA7CD: 0xA7CC, 0xA7DB: 0xA7DA}     # Unicode 16
+SELF = {0x298}              # caseless letters of full capital height whose small capital is their own reduction (the profile
+                            # expects smcp to change ʘ: Nǁng and ǃXoon)
+NEWER_PAIRS = {0xDF: 0x1E9E,                # ß: its small capital is the one of the capital sharp s (not Unicode 16: the case pair is one-way)
+               0x264: 0xA7CB, 0x19B: 0xA7DC, 0xA7CD: 0xA7CC, 0xA7DB: 0xA7DA}     # Unicode 16
 
 
 def targets(font, have):
@@ -41,6 +44,9 @@ def targets(font, have):
     for cp in sorted(cmap):
         ch = chr(cp)
         if cp in have or ud.category(ch) != 'Ll':
+            continue
+        if cp in SELF:
+            out[cp] = (cp, cp)
             continue
         up = ch.upper()
         if len(up) != 1:

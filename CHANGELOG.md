@@ -3,6 +3,19 @@
 Dates are the days the work was done. The family was named Arbor, Jaspera and Jaspara before Arboryx; older entries use
 the name of the day. Every release is installed from a build the owner has reviewed; the sources are in `sources/`.
 
+## 2026-12-06 (later): Google Fonts preparation
+
+- Copyright notice in the Google Fonts form, "Copyright 2026 The Arboryx Project Authors (URL)" (`OFL.txt`, name ID 0, METADATA
+  drafts); the holder is named in `AUTHORS.txt`.
+- Yat (Ѣ ѣ) and big yus (Ѫ ѫ), the Bulgarian auxiliary letters, in all eight faces; the Mono big yus has its own narrow drawing.
+- Small capital of ʘ (Arboryx, Arboryx Mono) and of ß (Mono); ǰ ẖ ẗ ẘ ẙ take the small capital of their letter and the mark in the Mono.
+- Arboryx: U+2028 and U+2029 map to the space glyph. The dot of i, j and the other soft-dotted letters goes under the
+  breathing marks U+0312-0314 and U+0342 too.
+- The overlap flag is set on the glyphs fontspector reports (`sources/companions/overlaps.json`).
+- `sources/companions/polish.py` applies these table changes to all eight faces after hinting.
+- Draft METADATA.pb files list the subsets cyrillic, cyrillic-ext, greek, greek-ext, latin, latin-ext, math, menu, symbols2
+  and vietnamese; the descriptions mention Cyrillic, polytonic Greek and small capitals.
+
 ## 2026-12-06: small capitals, wider letterlike glyphs, Greek capitals with accents
 
 - Small capitals (`smcp`, `c2sc`) in all eight faces: Latin, Greek (monotonic and polytonic), Cyrillic, the other cased

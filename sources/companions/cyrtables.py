@@ -32,7 +32,8 @@ from mono import CELL, Mono, inside
 # Google Fonts' Cyrillic Core, and the letters Macedonian adds
 CORE = ('ЁЂЄІЇЈЉЊЋЎЏАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюяёђєіїјљњћўџ'
         'ҐґҒғҖҗҚқҢңҮүҰұҲҳҶҷҺһӘәӢӣӨөӮӯ')
-LETTERS = ''.join(sorted(set(CORE) | set('ЀЃЅЌЍѐѓѕќѝ')))
+BULGARIAN = 'ѢѣѪѫ'                                 # yat and big yus (2026-12-06): the auxiliary letters of Google Fonts' Bulgarian
+LETTERS = ''.join(sorted(set(CORE) | set('ЀЃЅЌЍѐѓѕќѝ') | set(BULGARIAN)))
 HOMOGLYPHS = dict(zip('АВЕКМНОРСТХІЈЅҮаеорсухіјѕһЁёЇїЀѐ', 'ABEKMHOPCTXIJSYaeopcyxijshËëÏïÈè'))
 ITALIC_HOMOGLYPHS = dict(zip('ипт' 'йӣѝ', 'unm' 'ŭūù'))
 ACCENTED = {'Ѓ': ('Г', 0x301), 'Ќ': ('К', 0x301), 'Ѝ': ('И', 0x300), 'Й': ('И', 0x306), 'Ӣ': ('И', 0x304),

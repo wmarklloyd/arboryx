@@ -24,7 +24,7 @@ PROP_SPACES = {0x2000: 500, 0x2001: 1000, 0x2002: 500, 0x2003: 1000, 0x2004: 333
                0x2007: 560, 0x2008: None, 0x2009: 200, 0x200A: 100, 0x202F: 200, 0x205F: 222}
 VERSION = "2.100"
 REPO_URL = "https://github.com/wmarklloyd/arboryx"
-COPYRIGHT = f"Copyright 2026 Mark Lloyd ({REPO_URL})"
+COPYRIGHT = f"Copyright 2026 The Arboryx Project Authors ({REPO_URL})"
 UNDERLINE = (-150, 70)      # post.underlinePosition / Thickness, shared by every style
 ADV = xnarrow.ADV          # advance of every glyph in Arboryx Mono: 573, the width of Noto Serif Mono (xnarrow.py)
 # Combining marks are drawn 1 unit right of the previous cell's centre, with their anchor there

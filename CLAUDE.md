@@ -578,7 +578,7 @@ FAIL under the same profile. Reuse its practice:
    `This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org`
 2. **Name ID 14 (license URL):** `https://openfontlicense.org`
 3. **Name ID 0 (copyright):** must match `Copyright YYYY The <Family> Project Authors (<repo URL>)`,
-   e.g. `Copyright 2026 Mark Lloyd (https://github.com/wmarklloyd/arboryx)` (owner decision, 2026-12-04: the copyright holder is Mark Lloyd, so the Google Fonts `The <Family> Project Authors` form is no longer used) — identical
+   `Copyright 2026 The Arboryx Project Authors (https://github.com/wmarklloyd/arboryx)` (owner decision, 2026-12-06: the Google Fonts form, which fontspector requires; Mark Lloyd is named in `AUTHORS.txt`; it replaces the 2026-12-04 form that named him in the notice). Set by `sources/companions/polish.py` for all eight faces, and identical to the first line of `OFL.txt` and to `copyright` in METADATA.pb.
    to the first line of `OFL.txt` and to `copyright` in METADATA.pb.
 4. **Smart dropout control** (`googlefonts/smart_dropout`): unhinted fonts need a `prep` table with
    `PUSHW[] 511, SCANCTRL[], PUSHB[] 4, SCANTYPE[]` (bytes `B8 01 FF 85 B0 04 8D`). Set maxp accordingly

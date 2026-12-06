@@ -39,7 +39,7 @@ drawings, italic math symbols sheared.
 ## Cyrillic (installed in `fonts/ttf` and the Windows user fonts 2026-12-05)
 
 `build/cyrillic-2026-12-05/`. Open: review by a Cyrillic reader; the Bashkir forms (unverified); letters
-outside GF_Cyrillic_Core (U+0463, U+046B, U+0498-0499, U+04A0-04A1, U+04AA-04AB); not tried in Windows applications.
+outside GF_Cyrillic_Core (U+0498-0499, U+04A0-04A1, U+04AA-04AB; yat and big yus U+0462/0463/046A/046B were drawn 2026-12-06 and need the reader too); not tried in Windows applications.
 See `PROJECT_BASELINE.md`.
 
 Evaluated against established Cyrillic fonts 2026-12-05 (`build/cyrillic-review/REPORT.md`): not yet at their

@@ -408,6 +408,39 @@ def fill_identity(font):
     return len(lower), len(caps)
 
 
+SPLIT = {0x1F0: ('j', 0x30C), 0x1E96: ('h', 0x331), 0x1E97: ('t', 0x308), 0x1E98: ('w', 0x30A), 0x1E99: ('y', 0x30A)}
+
+
+def add_split(font):
+    """smcp for the letters that are a small letter with a mark and no capital (ǰ ẖ ẗ ẘ ẙ): the small capital of the
+    base letter and the mark, which GPOS attaches (the Mono has no hand-drawn composites of them, as the Arboryx does)."""
+    cmap = font.getBestCmap()
+    lines = []
+    for cp, (letter, mark) in SPLIT.items():
+        base = cmap.get(ord(letter), '') + '.sc'
+        if cp in cmap and mark in cmap and base in font.getGlyphOrder() and cmap[cp] + '.sc' not in font.getGlyphOrder():
+            lines.append(f'  sub {cmap[cp]} by {base} {cmap[mark]};')
+    if not lines:
+        return 0
+    work = TTFont()
+    work.setGlyphOrder(font.getGlyphOrder())
+    fea = '\n'.join(['languagesystem DFLT dflt;', 'feature smcp {', *lines, '} smcp;', ''])
+    addOpenTypeFeaturesFromString(work, fea, tables=['GSUB'])
+    new = work['GSUB'].table.LookupList.Lookup
+    gsub = font['GSUB'].table
+    start = len(gsub.LookupList.Lookup)
+    gsub.LookupList.Lookup.extend(new)
+    gsub.LookupList.LookupCount = len(gsub.LookupList.Lookup)
+    added = list(range(start, start + len(new)))
+    seen = set()
+    for record in gsub.FeatureList.FeatureRecord:
+        if record.FeatureTag == 'smcp' and id(record.Feature) not in seen:
+            seen.add(id(record.Feature))
+            record.Feature.LookupListIndex = list(record.Feature.LookupListIndex) + added
+            record.Feature.LookupCount = len(record.Feature.LookupListIndex)
+    return len(lines)
+
+
 def finish(font, style, mono=False):
     """After hinting and the Cyrillic layout: anchors of the generated small capitals whose capitals only have
     them now, and the identity entries (fill_identity)."""
@@ -415,7 +448,8 @@ def finish(font, style, mono=False):
     cps = set() if mono else covered(font.getBestCmap())
     _, info = scgen.add_glyphs(font, p, STYLES[style], set(cps), mono)      # the glyphs exist: this only measures them
     anchors = scgen.move_anchors(font, p, info)
-    return dict(anchored=anchors, identity=fill_identity(font))
+    split = add_split(font) if mono else 0
+    return dict(anchored=anchors, identity=fill_identity(font), split=split)
 
 
 def install_mono(font, style):

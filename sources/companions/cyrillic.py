@@ -1779,3 +1779,119 @@ def te_srb(p):
 @local('д', 'SRB')
 def de_srb(p):
     return de_g(p)
+
+
+# ================================================================ old Bulgarian letters (2026-12-06)
+# Yat and big yus, the two letters Google Fonts' Bulgarian orthography lists beyond the Cyrillic Core.
+def bar_ends(p, x0, x1, top, th, drop_, tip, base):
+    """A bar x0..x1 whose underside is top - th, with a hanging beak at each end (as the arms of Tshe and Te)."""
+    s = Shape(rect(x0 + 14, top - th, x1 - 14, top))
+    s.add(left_beak(x0, top, th, drop_, tip, base))
+    s.add(arm_beak(x1, top, th, drop_))
+    return s
+
+
+@glyph('Ѣ', None, 'B')
+def Yat(p):
+    """Soft sign with a bar across its stem."""
+    c = C(p)
+    S, th = c.S, c.th
+    x0 = p.v(134, 134, 130, 130)
+    right = x0 + S + p.v(382, 382, 368, 368)
+    s = Shape()
+    stem(p, c, s, x0, tr=c.r - 8, br=0)
+    soft(p, c, s, x0 + S, right, True)
+    top = p.v(590, 584, 590, 584)
+    reach = p.v(124, 112, 120, 108)
+    s.add(bar_ends(p, x0 - reach, x0 + S + reach, top, th - 4, p.v(50, 48, 50, 48), c.th * .54, c.th * .62 + 12))
+    return s, p.v(24, 20, 28, 24), right, p.v(42, 34, 40, 32)
+
+
+@glyph('ѣ', 'n')
+def yat_low(p):
+    """Soft sign with a tall stem and a bar across it."""
+    S = p.S
+    right = S + p.v(266, 262, 256, 252)
+    s = Shape(rect(0, 2, S, 690), head(p, 0, 758))
+    if not p.italic:
+        s.add(foot(p, 0, S, p.reach - 3, 0))
+    soft(p, None, s, S, right, False)
+    t = bar_t(p)
+    top = p.v(548, 544, 548, 544)
+    reach = p.v(96, 84, 92, 80)
+    s.add(bar_ends(p, -reach, S + reach, top, t, p.v(46, 50, 44, 48), t * .60, t * .62 + 10))
+    return s, p.sb_st - p.v(4, 4, 4, 4) + 0, right, p.v(36, 28, 34, 26)
+
+
+def yus(p, cap):
+    """Big yus: a bar with a V under it, the V's point on a middle stem, and two arches from the stem to feet
+    at the baseline. cap: capital proportions; otherwise lowercase at the x-height. In the Mono the letter is
+    drawn for the cell (mono.DIRECT): thinner uprights, as in its m, and a narrower V."""
+    if cap:
+        c = C(p)
+        S, th, top = c.S, c.th, 700
+        r, T, k = c.r - 8, c.T, c.k
+        half = p.v(384, 384, 378, 378)               # the middle stem's axis, from the left edge
+        run = p.v(236, 222, 224, 212)                 # from the middle stem to the leg
+        vy, atop = 392, 350
+        wl, wr = S * .90, c.hr * .95
+        bar_half = p.v(300, 296, 294, 290)
+        beak_drop, tip, base = 98, c.th * .54, c.th * .62 + 12
+        thin = p.v(60, 70, 54, 66)
+        leg_top, ys_up, yi_up = 170, 69, 150
+        width = 520
+    else:
+        S, th, top = p.S, bar_t(p), 520
+        r, T, k = p.reach - 3, p.T, p.k
+        half = p.v(318, 318, 312, 312)
+        run = p.v(196, 186, 186, 176)
+        vy, atop = 284, 252
+        wl, wr = S * .90, p.HC * .95
+        bar_half = p.v(236, 232, 232, 228)
+        beak_drop, tip, base = p.v(64, 68, 62, 66), th * .60, th * .62 + 10
+        thin = p.A
+        leg_top, ys_up, yi_up = 120, 56, 126
+        width = 500
+    leg_w = S
+    if p.mono:
+        g = p.v(.84, .70, .80, .68)
+        S, leg_w = S * g, S * g
+        r *= .4
+        run = (width - 3 * S - 2 * r) / 2
+        bar_half = (.70 * width) / 2
+        wl, wr = wl * g, wr * g
+        th = th * (1 if cap else 1)
+        half = r + leg_w + run + S / 2
+    cx = half
+    s = Shape()
+    # middle stem and its foot
+    s.add(rect(cx - S / 2, 2, cx + S / 2, vy + 24))
+    s.add(foot(p, cx - S / 2, cx + S / 2, r, r, T=T, k=k))
+    # arches: the right one, mirrored for the left
+    x1 = cx + S / 2 + run
+    x2 = x1 + leg_w
+    a = arch(p, cx + S / 2, x1, x2, top=atop, thin=thin, ys=atop - ys_up, yi=atop - yi_up,
+             apex=.42, drop=atop - leg_top, base=leg_top)
+    right = Shape(a, rect(x1, 2, x2, leg_top + 10), foot(p, x1, x2, r, r, T=T, k=k))
+    s.add(right, mirrored(right, 2 * cx))
+    # the bar and the V
+    bx0, bx1 = cx - bar_half, cx + bar_half
+    s.add(bar_ends(p, bx0, bx1, top, th - (4 if cap else 0), beak_drop, tip, base))
+    inset = 30 if not p.mono else 22
+    hl, hr = wl * 1.18, wr * 1.18                     # horizontal widths of the two arms
+    s.add(poly((bx0 + inset, top - 2), (bx0 + inset + hl, top - 2), (min(cx - S / 2 + hl, cx + S / 2), vy), (cx - S / 2, vy)))
+    s.add(poly((bx1 - inset - hr, top - 2), (bx1 - inset, top - 2), (cx + S / 2, vy), (cx + S / 2 - hr, vy)))
+    return s, x2 + r
+
+
+@glyph('Ѫ')
+def Yus(p):
+    c = C(p)
+    s, W = yus(p, True)
+    return s, p.v(34, 30, 30, 26), W, p.v(34, 30, 30, 26)
+
+
+@glyph('ѫ')
+def yus_low(p):
+    s, W = yus(p, False)
+    return s, p.v(30, 26, 26, 22), W, p.v(30, 26, 26, 22)
