@@ -1,0 +1,233 @@
+"""Small capitals for the letters sc.py has no drawing for: Greek, Cyrillic and the rest of the cased letters
+(2026-12-06).
+
+Each one is made from the font's own capital, as an outline operation:
+  - the capital is unsheared (italics), reduced to the small-cap height and a width of SX, and thickened
+    by a stroke of R[style] on each side, which brings stems and bars to about the weights of the hand-drawn
+    Latin small capitals (stems 0.96, bars a little lighter than 0.96 of the capital's);
+  - sidebearings come from the same optical rule as the Latin ones (sc.small): a share of the difference
+    between the depth-limited white of the letter and of the small cap h.
+Accents and marks inside a capital are reduced with it. Base-to-mark anchors are carried from the capital.
+"""
+import math
+import os
+import sys
+import unicodedata as ud
+from types import SimpleNamespace
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import kit  # noqa: E402     (puts skia-pathops on the path)
+import sc  # noqa: E402
+from fontTools.misc.transform import Transform  # noqa: E402
+from fontTools.pens.basePen import decomposeQuadraticSegment  # noqa: E402
+from fontTools.pens.recordingPen import RecordingPen  # noqa: E402
+from fontTools.pens.transformPen import TransformPen  # noqa: E402
+from pathops import LineCap, LineJoin, Path, PathOp, PathPen, op  # noqa: E402
+
+CAP_H = 700.0
+GROW = {'R': 3.5, 'B': 5.0, 'I': 3.5, 'BI': 5.0}       # outline offset per side
+MITER = 4.0
+NEWER_PAIRS = {0x264: 0xA7CB, 0x19B: 0xA7DC, 0xA7CD: 0xA7CC, 0xA7DB: 0xA7DA}     # Unicode 16
+
+
+def targets(font, have):
+    """{lowercase cp: (canonical lowercase cp, capital cp)} for the cased letters that still need a small capital.
+    `have` are the lowercase code points already made by the hand-drawn set."""
+    cmap = font.getBestCmap()
+    out = {}
+    for cp in sorted(cmap):
+        ch = chr(cp)
+        if cp in have or ud.category(ch) != 'Ll':
+            continue
+        up = ch.upper()
+        if len(up) != 1:
+            up = ch.title()
+        if cp in NEWER_PAIRS:                       # case pairs newer than this Python's Unicode data
+            up = chr(NEWER_PAIRS[cp])
+        if len(up) != 1 or up == ch or ord(up) not in cmap:
+            continue
+        low = up.lower()
+        canon = ord(low) if len(low) == 1 and ord(low) in cmap and cp not in NEWER_PAIRS else cp
+        out[cp] = (canon, ord(up))
+    return out
+
+
+def _cubic(p0, q, p2):
+    return (p0[0] + 2 / 3 * (q[0] - p0[0]), p0[1] + 2 / 3 * (q[1] - p0[1]),
+            p2[0] + 2 / 3 * (q[0] - p2[0]), p2[1] + 2 / 3 * (q[1] - p2[1]), p2[0], p2[1])
+
+
+def _extent(c):
+    xs = [v for s in c for v in s[0::2]]
+    ys = [v for s in c for v in s[1::2]]
+    return min(max(xs) - min(xs), max(ys) - min(ys))
+
+
+def contours_of(path):
+    """Cubic contours (kit's format) of a pathops path."""
+    rec = RecordingPen()
+    path.draw(rec)
+    out, cur, pos = [], None, None
+    for verb, pts in rec.value:
+        if verb == 'moveTo':
+            cur, pos = [tuple(pts[0])], tuple(pts[0])
+        elif verb == 'lineTo':
+            cur.append(tuple(pts[0]))
+            pos = tuple(pts[0])
+        elif verb == 'qCurveTo':
+            for off, on in decomposeQuadraticSegment(pts):
+                cur.append(_cubic(pos, off, on))
+                pos = tuple(on)
+        elif verb == 'curveTo':
+            cur.append(tuple(pts[0]) + tuple(pts[1]) + tuple(pts[2]))
+            pos = tuple(pts[2])
+        elif verb == 'closePath':
+            if cur and len(cur) > 2 and _extent(cur) > 2.0:          # specks of the outline operation are dropped
+                out.append(cur)
+            cur = None
+    return out
+
+
+def flatten(contours):
+    segs = []
+    for c in contours:
+        p0 = c[0]
+        for s in list(c[1:]) + [c[0]]:
+            if len(s) == 2:
+                segs.append((p0[0], p0[1], s[0], s[1]))
+                p0 = s
+            else:
+                pts = [p0]
+                for t in np.linspace(0, 1, 9)[1:]:
+                    a = (1 - t) ** 3
+                    b = 3 * (1 - t) ** 2 * t
+                    cc = 3 * (1 - t) * t * t
+                    d = t ** 3
+                    pts.append((a * p0[0] + b * s[0] + cc * s[2] + d * s[4],
+                                a * p0[1] + b * s[1] + cc * s[3] + d * s[5]))
+                for u, v in zip(pts, pts[1:]):
+                    segs.append((u[0], u[1], v[0], v[1]))
+                p0 = (s[4], s[5])
+    return np.array(segs, float)
+
+
+def _draw(font, name, t):
+    path = Path()
+    glyf = font['glyf']
+    glyf[name].draw(TransformPen(PathPen(path), t), glyf)
+    return path
+
+
+def build(font, p, cap_name, style):
+    """-> dict(contours (upright, unshifted), shift, adv, sx) for the small capital of the glyph cap_name."""
+    r = GROW[style]
+    tan = kit.TAN if p.italic else 0.0
+    glyf = font['glyf']
+    cap = glyf[cap_name]
+    adv0, lsb0 = font['hmtx'][cap_name]
+    sy = (sc.SC_H - 2 * r) / CAP_H
+    bounds = _draw(font, cap_name, Transform(1, 0, -tan, 1, tan * kit.SHEAR_Y, 0)).bounds
+    w = bounds[2] - bounds[0]
+    sx = sc.SX - 2 * r / w
+    path = _draw(font, cap_name, Transform(sx, 0, -sx * tan, sy, sx * tan * kit.SHEAR_Y, r))
+    band = Path(path)
+    band.stroke(2 * r, LineCap.BUTT_CAP, LineJoin.MITER_JOIN, MITER)
+    band.convertConicsToQuads()
+    grown = op(path, band, PathOp.UNION, clockwise=True)
+    cs = contours_of(grown)
+    zl, zr, dl, dr = sc.measure(flatten(cs))
+    # sidebearings of the capital, in the upright design, then as for a small capital (sc.small)
+    if p.italic:
+        white = adv0 - w
+        hl0 = hr0 = white / 2
+    else:
+        hl0, hr0 = lsb0, adv0 - (lsb0 + w)
+    hl, hr = hl0 * sc.SX + sc.TRACK, hr0 * sc.SX + sc.TRACK
+    mdl = sc.hand(p, 'h')
+    tl, tr = mdl[1] + mdl[4] + mdl[6], mdl[2] + mdl[3] - mdl[5] + mdl[7]
+    nl = hl + float(np.clip(sc.BLEND * (tl - dl - hl), -sc.LIMIT, sc.LIMIT))
+    nr = hr + float(np.clip(sc.BLEND * (tr - dr - hr), -sc.LIMIT, sc.LIMIT))
+    if abs(dl - dr) < 2.5:
+        d = ((nl - hl) + (nr - hr)) / 2
+        nl, nr = hl + d, hr + d
+    nl, nr = max(nl, min(hl, 14)), max(nr, min(hr, 14))
+    return dict(contours=cs, shift=nl - zl, adv=int(round(nl + (zr - zl) + nr)), sx=sx)
+
+
+def make_glyph(p, info):
+    off = info['shift'] + (sc.ITALIC_OFFSET if p.italic else 0)
+    return kit.ttglyph(kit.finish(p, SimpleNamespace(contours=lambda: info['contours']), off))
+
+
+def add_glyphs(font, p, style, have):
+    """Add the glyphs; returns ({lowercase cp: sc glyph name}, {sc glyph name: (capital glyph name, info)})."""
+    cmap = font.getBestCmap()
+    glyf = font['glyf']
+    plan = targets(font, have)
+    made, info = {}, {}
+    new = []
+
+    def put(name, cap_name):
+        data = build(font, p, cap_name, style)
+        info[name] = (cap_name, data)
+        if name not in glyf.glyphs:
+            g = make_glyph(p, data)
+            glyf[name] = g
+            g.recalcBounds(glyf)
+            font['hmtx'][name] = (data['adv'], getattr(g, 'xMin', 0))
+            new.append(name)
+
+    for cp, (canon, cap) in plan.items():
+        name = cmap[canon] + '.sc'
+        made[cp] = name
+        if canon in have or name in info:       # an alias of a hand-drawn small capital (ſ -> s.sc), or made already
+            continue
+        put(name, cmap[cap])
+    if 0x130 in cmap:                           # İ: the small capital of the Turkish i (see scfont.add_gsub)
+        put(cmap[0x130] + '.sc', cmap[0x130])
+    order = list(dict.fromkeys(font.getGlyphOrder() + new))
+    font.setGlyphOrder(order)
+    glyf.glyphOrder = order
+    font['maxp'].numGlyphs = len(order)
+    if 'GDEF' in font and font['GDEF'].table.GlyphClassDef:
+        for name in new:
+            font['GDEF'].table.GlyphClassDef.classDefs[name] = 1
+    return made, info
+
+
+def move_anchors(font, p, info):
+    """Base-to-mark anchors of the generated small capitals, carried from their capitals. Only for glyphs the
+    mark lookups do not know yet (so it can run again after the Cyrillic layout, which adds anchors later)."""
+    tan = kit.TAN if p.italic else 0.0
+    lookups = []
+    for look in font['GPOS'].table.LookupList.Lookup:
+        t, subs = look.LookupType, look.SubTable
+        if t == 9:
+            t, subs = subs[0].ExtensionLookupType, [x.ExtSubTable for x in subs]
+        if t == 4:
+            lookups += subs
+    import copy
+    added = 0
+    for st in lookups:
+        cover, array = st.BaseCoverage.glyphs, st.BaseArray.BaseRecord
+        for name, (cap, data) in info.items():
+            if cap not in cover or name in cover:
+                continue
+            record = copy.deepcopy(array[cover.index(cap)])
+            for anchor in record.BaseAnchor:
+                if anchor is None:
+                    continue
+                x, y = anchor.XCoordinate, anchor.YCoordinate
+                yy = y - (CAP_H - sc.SC_H) if y > 300 else y
+                xu = data['sx'] * (x - tan * (y - kit.SHEAR_Y)) + data['shift']
+                anchor.XCoordinate = int(round(xu + (yy - kit.SHEAR_Y) * tan + (sc.ITALIC_OFFSET if p.italic else 0)))
+                anchor.YCoordinate = int(round(yy))
+            cover.append(name)
+            array.append(record)
+            added += 1
+        st.BaseCoverage.glyphs = cover
+        st.BaseArray.BaseCount = len(array)
+    return added

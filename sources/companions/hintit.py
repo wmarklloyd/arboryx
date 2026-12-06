@@ -22,6 +22,18 @@ import cyrtables  # noqa: E402
 
 assert os.path.abspath(hint.CONTROL_DIR).startswith(VDIR), 'control files would leave the draft folder'
 STYLES = ('Bold', 'Italic', 'BoldItalic')
+SMALLCAPS = os.environ.get('ARBORYX_SMALLCAPS', '1') == '1'      # small capitals (proportional faces only), see scfont.py
+
+
+def add_smallcaps(path, style):
+    """Give a dehinted face its small capitals before it is hinted: ttfautohint reads the smcp feature
+    and hints them as a style of their own (one height for all of them), which it cannot do for a
+    feature added afterwards."""
+    import scfont
+    font = TTFont(path)
+    print('small capitals', style, scfont.install(font, style, path + '.tmp'), flush=True)
+    font.save(path)
+    os.unlink(path + '.tmp')
 
 
 def dehint(src, out):
@@ -45,21 +57,32 @@ def run(family):
     live = 'ArboryxMono' if mono else 'Arboryx'
     reference = os.path.join(un, f'{live}-Regular.ttf')
     dehint(os.path.join(BASE, f'{live}-Regular.ttf'), reference)
+    if SMALLCAPS and not mono:
+        # the Regular draft (Latin, Cyrillic, small capitals; base outlines of the zone letters) that regular.py,
+        # which runs first, left in VDIR
+        shutil.copyfile(os.path.join(VDIR, f'reference-{live}-Regular.ttf'), reference)
     for style in STYLES:
         base = f'ArboryxNew{"Mono" if mono else ""}-{style}.ttf'
         src = os.path.join(un, base)
         dehint(os.path.join(VDIR, base), src)
+        if SMALLCAPS and not mono:
+            add_smallcaps(src, style)
         hint.make_controls(src, reference)
         tmp = tempfile.NamedTemporaryFile(suffix='.ttf', delete=False).name
         hint.autohint(src, tmp, reference=reference, control_file=hint.control_path(src))
         t = TTFont(tmp)
         cyrtables.layout(t)      # after hinting: ttfautohint assigns styles by GSUB coverage, and a cyrl
         t['head'].flags |= 1 << 3                       # script there moves a few Latin glyphs' hints
+        if SMALLCAPS and not mono:
+            import scfont
+            print('small capitals, finished', style, scfont.finish(t, style), flush=True)
         t.save(os.path.join(done, base))
         t.close()
         os.unlink(tmp)
         print('hinted', base, flush=True)
     for style in ('Regular',):
+        if SMALLCAPS:
+            continue                                   # regular.py ran first and has written this Regular
         shutil.copyfile(os.path.join(BASE, f'{live}-{style}.ttf'),
                         os.path.join(done, f'{live}-{style}.ttf'))
 

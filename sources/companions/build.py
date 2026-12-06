@@ -10,6 +10,8 @@ into fonts/ttf, after saving the replaced files in build/companions/replaced/. I
 only a build the owner has reviewed and approved.
 
 ARBORYX_COMPANION_DIR changes the output folder.
+ARBORYX_SMALLCAPS=0 builds the proportional faces without small capitals (the default has them, since
+2026-12-06: see docs/SMALL_CAPS_PLAN.md).
 """
 import hashlib
 import os
@@ -112,8 +114,12 @@ def main(argv):
         shutil.rmtree(os.path.join(OUT, part), ignore_errors=True)
     os.makedirs(OUT, exist_ok=True)
     step('assemble.py', OUT)
-    step('hintit.py', OUT)
-    step('regular.py', OUT)
+    if os.environ.get('ARBORYX_SMALLCAPS', '1') == '1':
+        step('regular.py', OUT)         # first: its draft is the reference the other faces are hinted against
+        step('hintit.py', OUT)
+    else:
+        step('hintit.py', OUT)
+        step('regular.py', OUT)
     ttf = package()
     changed = compare(ttf)
     if '--install' in argv:

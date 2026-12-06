@@ -18,6 +18,7 @@ glyph stays that of the base. U+0248 and U+A7B2 keep the base drawing.
 import copy
 import math
 import os
+import shutil
 import sys
 import tempfile
 
@@ -50,6 +51,7 @@ from mono import Mono  # noqa: E402
 
 assert os.path.abspath(hint.CONTROL_DIR).startswith(VDIR), 'control files would leave the draft folder'
 HAND = {**LC, **UC, **NUM, **PUNCT, **LATIN}
+SMALLCAPS = os.environ.get('ARBORYX_SMALLCAPS', '1') == '1'      # small capitals in the proportional Regular
 MOVE = 17                       # the proportional J: stem 231 -> 248, same ink edge and right side
 IJ_AT = 317                     # proportional IJ: its J, 46 clear of the I as in the other styles
 IJ_WAS = 227                    # where the J stood in the base IJ
@@ -231,15 +233,48 @@ def build(family):
     cyrillic = cyrtables.draft_regular(draft, mono, plain, os.path.join(BASE, name), HAND,
                                        lambda f, n: tt_contours(f, f['glyf'][n]), assemble)
     src = os.path.join(work, name)
+    small = SMALLCAPS and not mono
+    reference = plain
+    if small:
+        # ttfautohint hints the small capitals as a style of their own only if the smcp feature is there
+        # while it runs, and a new style adds a blue zone: so the Regular is hinted whole. Its reference must
+        # have the same scripts as the face (Latin, Cyrillic, small capitals): with a reference that lacks
+        # Cyrillic the Cyrillic zones are lost. The five redrawn letters keep their base outlines in it, as
+        # they always did, since ttfautohint reads its alignment zones from them.
+        import scfont
+        print('small capitals', scfont.install(draft, 'Regular', src + '.tmp'), flush=True)
+        os.unlink(src + '.tmp')
+        draft.save(src)
+        reference = os.path.join(work, 'reference-' + name)
+        reference_font, unchanged = TTFont(src), TTFont(plain)
+        for ch in 'Arbxy':
+            g = reference_font.getBestCmap()[ord(ch)]
+            reference_font['glyf'][g] = unchanged['glyf'][g]
+            reference_font['hmtx'][g] = unchanged['hmtx'][g]
+        reference_font.save(reference)
+        shutil.copyfile(reference, os.path.join(VDIR, 'reference-' + name))
     draft.save(src)
     hint.make_controls(src, src)
     tmp = tempfile.NamedTemporaryFile(suffix='.ttf', delete=False).name
     # r, x, b and y are among the letters ttfautohint reads its alignment zones from; the zones and the
     # shared programs must stay the base font's, so they are read from the unchanged outlines
-    hint.autohint(src, tmp, reference=plain, control_file=hint.control_path(src))
+    hint.autohint(src, tmp, reference=reference, control_file=hint.control_path(src))
     hinted = TTFont(tmp)
-    for tag in ('fpgm', 'prep', 'cvt '):       # the new glyph programs must fit the base font's own
-        assert hinted.reader[tag] == base.reader[tag], tag
+    if small:
+        # the shared programs and zones are the new ones, so every glyph takes its program from this run
+        # (outlines are the same; only the encoded glyphs and the 13 reachable through GSUB are checked)
+        for tag in ('fpgm', 'prep', 'cvt ', 'gasp'):
+            base[tag] = hinted[tag]
+        for field in ('maxFunctionDefs', 'maxStorage', 'maxTwilightPoints', 'maxZones', 'maxStackElements'):
+            setattr(base['maxp'], field, getattr(hinted['maxp'], field))
+        for g in base.getGlyphOrder():
+            if g in hinted['glyf'].glyphs:
+                glyph = hinted['glyf'][g]
+                glyph.expand(hinted['glyf'])
+                base['glyf'][g] = glyph
+    else:
+        for tag in ('fpgm', 'prep', 'cvt '):       # the new glyph programs must fit the base font's own
+            assert hinted.reader[tag] == base.reader[tag], tag
     for g in names:
         glyph = hinted['glyf'][g]
         glyph.expand(hinted['glyf'])
@@ -256,6 +291,15 @@ def build(family):
         print(cyrtables.kern(base, 'Regular'), flush=True)
         base['OS/2'].recalcAvgCharWidth(base)
     print(f'Cyrillic in {name}: {len(added)} glyphs', flush=True)
+    if small:
+        for g in hinted.getGlyphOrder():
+            if g.endswith('.sc'):                  # carried with their hinting; scfont adds their tables
+                glyph = hinted['glyf'][g]
+                glyph.expand(hinted['glyf'])
+                base['glyf'][g] = glyph
+                base['hmtx'][g] = hinted['hmtx'][g]
+        print('small capitals', scfont.install(base, 'Regular', os.path.join(work, 'sc-scratch.ttf')), flush=True)
+        print('small capitals, finished', scfont.finish(base, 'Regular'), flush=True)
     done = os.path.join(VDIR, 'hinted', name)
     os.makedirs(os.path.dirname(done), exist_ok=True)
     base.save(done)

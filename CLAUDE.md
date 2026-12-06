@@ -142,6 +142,15 @@ narrower. Study files: `build/polytonic-2026-12-05/`.
 The bold base fonts' eta iota subscript was merged into the long leg; `greek.py` hangs the alpha's
 iota below those twelve letters (installed with the owner's approval, 2026-12-05; study files
 `build/eta-iota-2026-12-05/`).
+**Small capitals** (2026-12-06, installed with the owner's approval, Arboryx only, four styles; Mono has none yet): `smcp` and
+`c2sc`, 532 `.sc` glyphs per face. Latin ones are drawn from the capitals by `sc.py` (capital drawing run with raised weights,
+then reduced to 560 high and 0.90 wide; optical spacing against small-cap h); Greek, Cyrillic and the other cased letters are
+made by `scgen.py` from the font's own capital outlines (reduce, offset 3.5 / 5.0, union); `scfont.py` adds glyphs, anchors,
+GSUB (smcp/c2sc ahead of liga, Turkish i), kerning and, after hinting, identity entries for letters without a capital
+(fontspector `missing_small_caps_glyphs`). On by default; `ARBORYX_SMALLCAPS=0` builds without. The feature must exist before
+ttfautohint runs (it assigns styles by GSUB coverage) and the Regular is hinted whole, with a reference Regular that has the
+same scripts; 14 Cyrillic descender letters render one pixel differently from the earlier release. Study files
+`build/smallcaps-2026-12-06/`, plan and results `docs/SMALL_CAPS_PLAN.md`. Not reviewed by a Greek or Cyrillic reader.
 **Cyrillic** (2026-12-05, installed with the owner's approval; `build/cyrillic-2026-12-05/`): GF_Cyrillic_Core
 and Bulgarian, Serbian, Macedonian and Bashkir localized forms in all eight faces. `cyrillic.py` holds the
 drawings, `cyrtables.py` the copies of Latin shapes, accented forms, kerning, anchors and OpenType rules

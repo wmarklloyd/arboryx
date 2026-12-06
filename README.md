@@ -22,8 +22,8 @@ polytonic, Cyrillic (the Google Fonts Core set, with Bulgarian, Serbian, Macedon
 IPA, combining marks with mark positioning, mathematics, arrows, super- and subscripts, fractions,
 currency signs, box drawing and block elements. All outlines are original.
 
-OpenType features: `ccmp`, `locl`, `mark`, `mkmk`, `sups`, `subs`, `sinf`; in Arboryx also `kern`, `liga` and
-`zero` (slashed zero). Arboryx Mono has a slashed zero by default.
+OpenType features: `ccmp`, `locl`, `mark`, `mkmk`, `sups`, `subs`, `sinf`; in Arboryx also `kern`, `liga`, `zero` (slashed zero)
+and small capitals (`smcp`, `c2sc`: Latin, Greek, Cyrillic; Turkish i becomes a dotted small capital). Arboryx Mono has a slashed zero by default.
 
 ## Status
 
