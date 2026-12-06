@@ -12,6 +12,9 @@ for terminals and editors.
 
 The fonts are in [`fonts/ttf/`](fonts/ttf), as static, hinted TrueType files.
 
+**Download:** [Arboryx-fonts.zip](https://github.com/wmarklloyd/arboryx/raw/main/dist/Arboryx-fonts.zip) holds
+all eight faces (Arboryx and Arboryx Mono, four styles each) and the licence.
+
 ## What they cover
 
 About 1,800 code points per face: Latin with Vietnamese and scholarly transliteration, Greek including
