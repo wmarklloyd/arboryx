@@ -61,9 +61,10 @@ def _cubic(p0, q, p2):
 
 
 def _extent(c):
-    xs = [v for s in c for v in s[0::2]]
-    ys = [v for s in c for v in s[1::2]]
-    return min(max(xs) - min(xs), max(ys) - min(ys))
+    """Smaller side of the box of the curve itself (not of its control points)."""
+    e = flatten([c])
+    xs, ys = np.concatenate([e[:, 0], e[:, 2]]), np.concatenate([e[:, 1], e[:, 3]])
+    return min(xs.max() - xs.min(), ys.max() - ys.min())
 
 
 def contours_of(path):
@@ -85,7 +86,7 @@ def contours_of(path):
             cur.append(tuple(pts[0]) + tuple(pts[1]) + tuple(pts[2]))
             pos = tuple(pts[2])
         elif verb == 'closePath':
-            if cur and len(cur) > 2 and _extent(cur) > 2.0:          # specks of the outline operation are dropped
+            if cur and len(cur) > 2 and _extent(cur) > 8.0:          # specks of the outline operation are dropped
                 out.append(cur)
             cur = None
     return out
@@ -121,7 +122,7 @@ def _draw(font, name, t):
     return path
 
 
-def build(font, p, cap_name, style):
+def build(font, p, cap_name, style, mono=False):
     """-> dict(contours (upright, unshifted), shift, adv, sx) for the small capital of the glyph cap_name."""
     r = GROW[style]
     tan = kit.TAN if p.italic else 0.0
@@ -138,6 +139,9 @@ def build(font, p, cap_name, style):
     band.convertConicsToQuads()
     grown = op(path, band, PathOp.UNION, clockwise=True)
     cs = contours_of(grown)
+    if mono:                                    # the cell is fixed: the small capital keeps the capital's centre
+        cx = (bounds[0] + bounds[2]) / 2
+        return dict(contours=cs, shift=(1 - sx) * cx, adv=adv0, sx=sx, offset=0)
     zl, zr, dl, dr = sc.measure(flatten(cs))
     # sidebearings of the capital, in the upright design, then as for a small capital (sc.small)
     if p.italic:
@@ -154,15 +158,17 @@ def build(font, p, cap_name, style):
         d = ((nl - hl) + (nr - hr)) / 2
         nl, nr = hl + d, hr + d
     nl, nr = max(nl, min(hl, 14)), max(nr, min(hr, 14))
-    return dict(contours=cs, shift=nl - zl, adv=int(round(nl + (zr - zl) + nr)), sx=sx)
+    return dict(contours=cs, shift=nl - zl, adv=int(round(nl + (zr - zl) + nr)), sx=sx,
+                offset=sc.ITALIC_OFFSET if p.italic else 0)
 
 
 def make_glyph(p, info):
-    off = info['shift'] + (sc.ITALIC_OFFSET if p.italic else 0)
-    return kit.ttglyph(kit.finish(p, SimpleNamespace(contours=lambda: info['contours']), off))
+    off = info['shift'] + info['offset']
+    cs = kit.finish(p, SimpleNamespace(contours=lambda: info['contours']), off)
+    return kit.ttglyph([c for c in cs if _extent(c) > 8.0])         # no slivers left by the sheared or rounded outline
 
 
-def add_glyphs(font, p, style, have):
+def add_glyphs(font, p, style, have, mono=False):
     """Add the glyphs; returns ({lowercase cp: sc glyph name}, {sc glyph name: (capital glyph name, info)})."""
     cmap = font.getBestCmap()
     glyf = font['glyf']
@@ -171,7 +177,7 @@ def add_glyphs(font, p, style, have):
     new = []
 
     def put(name, cap_name):
-        data = build(font, p, cap_name, style)
+        data = build(font, p, cap_name, style, mono)
         info[name] = (cap_name, data)
         if name not in glyf.glyphs:
             g = make_glyph(p, data)
@@ -223,7 +229,7 @@ def move_anchors(font, p, info):
                 x, y = anchor.XCoordinate, anchor.YCoordinate
                 yy = y - (CAP_H - sc.SC_H) if y > 300 else y
                 xu = data['sx'] * (x - tan * (y - kit.SHEAR_Y)) + data['shift']
-                anchor.XCoordinate = int(round(xu + (yy - kit.SHEAR_Y) * tan + (sc.ITALIC_OFFSET if p.italic else 0)))
+                anchor.XCoordinate = int(round(xu + (yy - kit.SHEAR_Y) * tan + data['offset']))
                 anchor.YCoordinate = int(round(yy))
             cover.append(name)
             array.append(record)

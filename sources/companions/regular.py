@@ -233,7 +233,7 @@ def build(family):
     cyrillic = cyrtables.draft_regular(draft, mono, plain, os.path.join(BASE, name), HAND,
                                        lambda f, n: tt_contours(f, f['glyf'][n]), assemble)
     src = os.path.join(work, name)
-    small = SMALLCAPS and not mono
+    small = SMALLCAPS
     reference = plain
     if small:
         # ttfautohint hints the small capitals as a style of their own only if the smcp feature is there
@@ -242,8 +242,11 @@ def build(family):
         # Cyrillic the Cyrillic zones are lost. The five redrawn letters keep their base outlines in it, as
         # they always did, since ttfautohint reads its alignment zones from them.
         import scfont
-        print('small capitals', scfont.install(draft, 'Regular', src + '.tmp'), flush=True)
-        os.unlink(src + '.tmp')
+        if mono:
+            print('small capitals', scfont.install_mono(draft, 'Regular'), flush=True)
+        else:
+            print('small capitals', scfont.install(draft, 'Regular', src + '.tmp'), flush=True)
+            os.unlink(src + '.tmp')
         draft.save(src)
         reference = os.path.join(work, 'reference-' + name)
         reference_font, unchanged = TTFont(src), TTFont(plain)
@@ -298,8 +301,11 @@ def build(family):
                 glyph.expand(hinted['glyf'])
                 base['glyf'][g] = glyph
                 base['hmtx'][g] = hinted['hmtx'][g]
-        print('small capitals', scfont.install(base, 'Regular', os.path.join(work, 'sc-scratch.ttf')), flush=True)
-        print('small capitals, finished', scfont.finish(base, 'Regular'), flush=True)
+        if mono:
+            print('small capitals', scfont.install_mono(base, 'Regular'), flush=True)
+        else:
+            print('small capitals', scfont.install(base, 'Regular', os.path.join(work, 'sc-scratch.ttf')), flush=True)
+        print('small capitals, finished', scfont.finish(base, 'Regular', mono), flush=True)
     done = os.path.join(VDIR, 'hinted', name)
     os.makedirs(os.path.dirname(done), exist_ok=True)
     base.save(done)

@@ -273,9 +273,9 @@ def add_gsub(font, made):
         caps[dotted] = dotted + '.sc'
         turkish = dict(lower)
         turkish[cmap[ord('i')]] = dotted + '.sc'
-    plan = {'smcp': [multiple(ligatures), single(lower)], 'c2sc': [single(caps)]}
+    plan = {'smcp': [multiple(ligatures), single(lower)] if ligatures else [None, single(lower)], 'c2sc': [single(caps)]}
     if turkish:
-        plan['smcp-tr'] = [None, single(turkish)]        # shares the ligature lookup of smcp
+        plan['smcp-tr'] = [None, single(turkish)]        # shares the ligature lookup of smcp (Mono has none)
     # The new lookups go first in the list, so that smcp and c2sc run before liga (fontspector checks this,
     # and it is what makes ffi in small capitals three small capitals, not the ligature of lowercase letters).
     # Every lookup index in the table moves up by their number.
@@ -289,8 +289,8 @@ def add_gsub(font, made):
             indices.append(len(made_lookups))
             made_lookups.append(look)
         if tag == 'smcp':
-            shared = indices[0]
-        if tag == 'smcp-tr':
+            shared = indices[0] if ligatures else None
+        if tag == 'smcp-tr' and shared is not None:
             indices = [shared] + indices
         record = ot.FeatureRecord()
         record.FeatureTag = tag.split('-')[0]
@@ -408,14 +408,24 @@ def fill_identity(font):
     return len(lower), len(caps)
 
 
-def finish(font, style):
+def finish(font, style, mono=False):
     """After hinting and the Cyrillic layout: anchors of the generated small capitals whose capitals only have
     them now, and the identity entries (fill_identity)."""
-    p = kit.P(STYLES[style])
-    cps = covered(font.getBestCmap())
-    _, info = scgen.add_glyphs(font, p, STYLES[style], set(cps))      # the glyphs exist: this only measures them
+    p = kit.P(STYLES[style], mono=mono)
+    cps = set() if mono else covered(font.getBestCmap())
+    _, info = scgen.add_glyphs(font, p, STYLES[style], set(cps), mono)      # the glyphs exist: this only measures them
     anchors = scgen.move_anchors(font, p, info)
     return dict(anchored=anchors, identity=fill_identity(font))
+
+
+def install_mono(font, style):
+    """Arboryx Mono: every small capital is made from the capital (scgen), keeping the capital's place in the
+    573 cell; no kerning, no ligatures."""
+    p = kit.P(STYLES[style], mono=True)
+    made, info = scgen.add_glyphs(font, p, STYLES[style], set(), mono=True)
+    anchors = scgen.move_anchors(font, p, info)
+    counts = add_gsub(font, made)
+    return dict(generated=len(info), anchored=anchors, smcp_caps_ligs=counts)
 
 
 def install(font, style, scratch):

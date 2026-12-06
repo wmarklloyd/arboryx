@@ -142,8 +142,9 @@ narrower. Study files: `build/polytonic-2026-12-05/`.
 The bold base fonts' eta iota subscript was merged into the long leg; `greek.py` hangs the alpha's
 iota below those twelve letters (installed with the owner's approval, 2026-12-05; study files
 `build/eta-iota-2026-12-05/`).
-**Small capitals** (2026-12-06, installed with the owner's approval, Arboryx only, four styles; Mono has none yet): `smcp` and
-`c2sc`, 532 `.sc` glyphs per face. Latin ones are drawn from the capitals by `sc.py` (capital drawing run with raised weights,
+**Small capitals** (2026-12-06, installed with the owner's approval, all eight faces): `smcp` and
+`c2sc`, 532 `.sc` glyphs per Arboryx face, 524 per Arboryx Mono face (Mono: every one made by `scgen.py` from the
+Mono capital, centred in the 573 cell, no kerning). Latin ones are drawn from the capitals by `sc.py` (capital drawing run with raised weights,
 then reduced to 560 high and 0.90 wide; optical spacing against small-cap h); Greek, Cyrillic and the other cased letters are
 made by `scgen.py` from the font's own capital outlines (reduce, offset 3.5 / 5.0, union); `scfont.py` adds glyphs, anchors,
 GSUB (smcp/c2sc ahead of liga, Turkish i), kerning and, after hinting, identity entries for letters without a capital

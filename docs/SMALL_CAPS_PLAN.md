@@ -161,3 +161,21 @@ Code: `sources/companions/scgen.py` (generator), `scfont.py` (`install`, `finish
   at 11 to 16 px of the generated letters yet. Nothing installed, committed or pushed.
 
 - Installed into fonts/ttf on 2026-12-06 with the owner's approval; the default build now reproduces the installed faces (checked).
+
+## 9. Arboryx Mono small caps (2026-12-06), built and checked, not yet installed
+
+Build: `build/smallcaps-2026-12-06/mono-build4/ttf/` (the default build; the four Arboryx faces in it equal `fonts/ttf`).
+- Every small capital is made by `scgen.py` from the Mono capital (`install_mono` in `scfont.py`): reduced to 560 high and
+  about 0.87 to 0.90 wide, outline offset 3.5 (Regular, Italic) / 5.0 (Bold, Bold Italic), union; it keeps the capital's centre in
+  the 573 cell, so every `.sc` advances exactly 573. 524 `.sc` glyphs per face (a-z included), `smcp` (598 entries) and
+  `c2sc` (1,094 with identity entries), anchors carried from the capitals, no kerning and no ligature lookup in Mono. ß stays
+  as it is (the small sharp S reads as B).
+- Slivers: the outline operation can leave a 4-unit speck (found in Ἢ-type letters in Bold); contours whose smaller side is
+  under 8 units are dropped (`scgen._extent`, measured on the curve, not on control points).
+- Checks: all four Arboryx faces unchanged; FreeType renderings equal to the release except the same 14 Cyrillic descender
+  letters; `hintqa.py pedantic` 0 errors (2,335 glyphs x 66 sizes x 4 modes, four faces); fontspector googlefonts: no new FAIL,
+  `missing_small_caps_glyphs` passes, new WARNs `file_size` (4 faces) and `outline_jaggy_segments` (Regular, 5 to 6 degree kinks
+  in the feet of ṃ-type small caps); defect scan: only the acute crotches of M, N, W, Æ, И, Ж. Accent pieces merged by
+  hinting: Regular 17.7 % of multi-piece glyph/size pairs against 16.2 % for the capitals, Italic 17.0 % against 13.6 %.
+- The narrow Bold and Bold Italic Greek Μ is as clotted as the Mono capital it comes from.
+- Proofs: `build/smallcaps-2026-12-06/proofs-mono/` (Latin text with smcp, Greek/Cyrillic, narrow letters against capitals).
