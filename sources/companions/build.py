@@ -26,6 +26,7 @@ sys.path.insert(0, HERE)
 from fontTools.ttLib import TTFont  # noqa: E402
 
 import polish  # noqa: E402
+import capital_w  # noqa: E402
 from paths import BASE, ROOT  # noqa: E402
 
 OUT = os.path.abspath(os.environ.get('ARBORYX_COMPANION_DIR') or os.path.join(ROOT, 'build', 'companions'))
@@ -60,9 +61,13 @@ def package():
                 if 'ArboryxNew' in text:
                     record.string = text.replace('ArboryxNew', 'Arboryx')
             print(family, style, polish.polish(font, summary=True))
+            if family == 'Arboryx':
+                capital_w.apply(font)
             font.save(os.path.join(ttf, f'{family}-{style}.ttf'))
         font = TTFont(os.path.join(OUT, 'hinted', f'{family}-Regular.ttf'), recalcTimestamp=False)
         print(family, 'Regular', polish.polish(font, summary=True))
+        if family == 'Arboryx':
+            capital_w.apply(font)
         font.save(os.path.join(ttf, f'{family}-Regular.ttf'))
     return ttf
 
