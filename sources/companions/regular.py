@@ -9,6 +9,9 @@ Both Regulars come from the pinned base fonts. Some glyphs are redrawn here:
   proportional  also the slashed zero (feature `zero`), rebuilt from the plain zero with a narrower bar
   both          the Greek letters with stacked accents, put together again from their parts (greek.py)
   both          the Cyrillic, which the base fonts do not have (cyrtables.py, cyrillic.py)
+  both          Q, the Bold's drawing at Regular weight (the traced tail was lumpy)
+  both          small notches and steps where traced parts were joined: circumflex, caron, hook above, horn,
+                ogonek and hook joins, ff/fl, angle brackets, double-struck N and Q (repair.py)
 Each font is hinted with the project settings, which reproduce the base Regular's instructions exactly,
 and only the redrawn and new glyphs (outline and instructions) are carried into a copy of the base font. The
 proportional J is 17 units wider than the base one: its mark anchors and the accent of J circumflex
@@ -38,6 +41,7 @@ from paths import BASE  # noqa: E402
 import hint  # noqa: E402
 import hintit  # noqa: E402
 import amp  # noqa: E402
+import repair  # noqa: E402
 import cyrtables  # noqa: E402
 import greek  # noqa: E402
 import headline  # noqa: E402
@@ -57,6 +61,7 @@ MOVE = 17                       # the proportional J: stem 231 -> 248, same ink 
 IJ_AT = 317                     # proportional IJ: its J, 46 clear of the I as in the other styles
 IJ_WAS = 227                    # where the J stood in the base IJ
 CENTRE, ANGLE = (280.0, 350.0), 62.0          # as in the base slashed zero, whose bar is 75 wide
+Q_AT, Q_ADV = 58, 722                         # the proportional Q: ink edge and advance of the base Q
 WIDTH = 54.0                                  # the Regular's thin of curves
 
 
@@ -129,7 +134,9 @@ def new_shapes(mono):
         j = amp.jay(p, 94, 84, 60, -204)
         j_at = 231 + MOVE
         s, lsb, ref, rsb = amp.ampersand(p)
-        return {'J': (outlines(moved(j, j_at)), 426 + MOVE),
+        q = UC['Q'](p)[0]                           # the Bold's drawing at Regular weight: smooth tail and bowl
+        return {'Q': (outlines(moved(q, Q_AT)), Q_ADV),
+                'J': (outlines(moved(j, j_at)), 426 + MOVE),
                 'IJ': (outlines(moved(j, j_at + IJ_AT)), IJ_AT + 426 + MOVE),
                 'ampersand': (outlines(moved(s, lsb)), int(round(ref + lsb + rsb)))}
     p = kit.P('R', mono=True)
@@ -137,7 +144,9 @@ def new_shapes(mono):
     j = amp.jay(p, 94, 170, 63, -188 - .7 * p.ext)
     small = amp.narrow_jay(kit.P('R'), 73, 88, 33, 174)      # IJ: stem 427..500, ink 253..533
     s, lsb, ref, rsb = Mono(HAND).fit(kit.P('R', mono=True), '&')
-    return {'J': (outlines(moved(j, 353)), 573),
+    q, qlsb, _, _ = Mono(HAND).fit(kit.P('R', mono=True), 'Q')
+    return {'Q': (outlines(moved(q, qlsb)), 573),
+            'J': (outlines(moved(j, 353)), 573),
             'IJ': (outlines(moved(small, 427)), 573),
             'ampersand': (outlines(moved(s, lsb)), 573)}
 
@@ -176,8 +185,8 @@ def redraw(font, mono):
     glyphs = {'J': new['J'],
               'Jcircumflex': new['J'] + [shifted(accent, dx)],
               'IJ': new['IJ'] + [letter_i],
-              'ampersand': new['ampersand']}
-    adv = {'J': shapes['J'][1], 'Jcircumflex': shapes['J'][1], 'IJ': shapes['IJ'][1],
+              'ampersand': new['ampersand'], 'Q': new['Q']}
+    adv = {'Q': shapes['Q'][1], 'J': shapes['J'][1], 'Jcircumflex': shapes['J'][1], 'IJ': shapes['IJ'][1],
            'ampersand': shapes['ampersand'][1]}
     for name, contours in glyphs.items():
         g = assemble(font, contours)
@@ -237,6 +246,11 @@ def build(family):
         advances['zero.slash'] = base['hmtx']['zero.slash'][0]
     cyrillic = cyrtables.draft_regular(draft, mono, plain, os.path.join(BASE, name), HAND,
                                        lambda f, n: tt_contours(f, f['glyf'][n]), assemble)
+    fixed = repair.repair(draft)                 # notches and steps at the joins of traced parts
+    fixed = {n: r for n, r in fixed.items() if r[0]}
+    names += [n for n in fixed if n not in names]
+    advances.update({n: draft['hmtx'][n][0] for n in fixed})
+    print(f'repaired in {name}: {len(fixed)} glyphs, {sum(r[0] for r in fixed.values())} joins', flush=True)
     src = os.path.join(work, name)
     small = SMALLCAPS
     reference = plain
@@ -283,11 +297,12 @@ def build(family):
     else:
         for tag in ('fpgm', 'prep', 'cvt '):       # the new glyph programs must fit the base font's own
             assert hinted.reader[tag] == base.reader[tag], tag
+    keep_lsb = {g: base['hmtx'][g][1] for g in fixed}     # repaired glyphs stay where the base placed them
     for g in names:
         glyph = hinted['glyf'][g]
         glyph.expand(hinted['glyf'])
         base['glyf'][g] = glyph
-        base['hmtx'][g] = (advances[g], glyph.xMin)
+        base['hmtx'][g] = (advances[g], keep_lsb.get(g, glyph.xMin))
     for field in ('maxSizeOfInstructions', 'maxStackElements', 'maxPoints', 'maxContours'):
         setattr(base['maxp'], field, max(getattr(base['maxp'], field), getattr(hinted['maxp'], field)))
     if not mono:

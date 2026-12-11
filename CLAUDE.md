@@ -123,8 +123,13 @@ and the polytonic Greek rebuilt, 2026-12-05).** `python sources/companions/build
 owner-approved build is installed. Everything is derived from the fonts pinned in
 `sources/companions/base/`. The Regulars are the base files patched by `regular.py` (both families): J, J circumflex,
 IJ and the ampersand; A r b y x and every glyph carrying their outlines (`headline.py`; the
-proportional r advances 420 instead of 412, with the kerning after it reset in `headline.R_KERN`); and
-the narrower `zero.slash` of the proportional one. No source redraws their other glyphs. ttfautohint
+proportional r advances 420 instead of 412, with the kerning after it reset in `headline.R_KERN`); 
+the narrower `zero.slash` of the proportional one; Q, the companion drawing at Regular weight (2026-12-11:
+the traced tail was lumpy); and the notches and steps where traced parts were joined (circumflex, caron,
+hook above, horn, ogonek, ff/fl, angle brackets, ℕ ℚ ≮ …), closed by `repair.py` in the glyphs it names
+(`APPROVED`; installed with the owner's approval 2026-12-11, study files `build/repair-2026-12-11/`). The
+new Mono Q moved ttfautohint's capital overshoot zone 713 → 712, so the other Mono faces were re-hinted too.
+38 Mono-only glyphs with steps (D N Ð Δ Ν ξ Æ …) are not yet reviewed or repaired. No source redraws their other glyphs. ttfautohint
 reads its zones from the unchanged base outlines, so fpgm, prep and cvt stay those of the base.
 The r of proportional Bold, Italic and Bold Italic has a shorter arm (`lc.r`), a set right sidebearing
 (`space.R_RIGHT`) and hand-set kerning before the lowercase (`kern.R_KERN`); `kern.R_AIM` keeps the
