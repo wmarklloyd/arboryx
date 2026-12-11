@@ -1,7 +1,6 @@
 # Arboryx
 
-Original serifed typefaces, drawn entirely in code. Elegant enough for academic writing, sturdy enough
-for terminals and editors.
+Arboryx is a serifed typeface family designed to be clear and elegant in documents, code and terminals.
 
 ![Arboryx and Arboryx Mono specimen](specimens/arboryx.png)
 
