@@ -5,7 +5,8 @@ usage: python sources/companions/build.py [--install]
 Draws, kerns, hints and names the six companion fonts into build/companions/ttf/, with the two
 Regulars beside them (the base Regulars with the glyphs redrawn by regular.py), then compares
 all eight with the fonts in fonts/ttf. Nothing outside
-build/companions/ is written unless --install is given. --install copies only the fonts that differ
+build/companions/ is written unless --install is given. Every face must pass the outline checks (humps.py:
+no serif humps on flat edges) or nothing is installed. --install copies only the fonts that differ
 into fonts/ttf, after saving the replaced files in build/companions/replaced/. Install
 only a build the owner has reviewed and approved.
 
@@ -72,6 +73,26 @@ def package():
     return ttf
 
 
+def outline_checks(ttf):
+    """Release gate: no serif humps on flat edges in any face (humps.py; they came from the traced Regulars'
+    smooth-union brackets, 2026-12-11) and the agreed 7 in every face (sevens.py). Returns the number of failures."""
+    import humps
+    import sevens
+    bad = 0
+    for family in FAMILIES:
+        for style in ('Regular',) + STYLES:
+            name = f'{family}-{style}.ttf'
+            found = humps.check(TTFont(os.path.join(ttf, name)))
+            bad += len(found)
+            print(f'{name}: ' + (f'{len(found)} glyphs with humps on flat edges: ' + ' '.join(sorted(found)[:30])
+                                 if found else 'no humps on flat edges'))
+            off = sevens.check(TTFont(os.path.join(ttf, name)), f'{family}-{style}')
+            if off is None or off > sevens.TOLERANCE:
+                bad += 1
+                print(f'{name}: the 7 forms are not the pinned drawing (sevens.py; off by {off})')
+    return bad
+
+
 def differences(a, b):
     """Tables that differ between two fonts, leaving aside the build time and its checksum."""
     fa, fb = TTFont(a), TTFont(b)
@@ -129,8 +150,12 @@ def main(argv):
         step('hintit.py', OUT)
         step('regular.py', OUT)
     ttf = package()
+    bad = outline_checks(ttf)
     changed = compare(ttf)
     if '--install' in argv:
+        if bad:
+            print('not installed: the outline checks above failed')
+            return 1
         install(ttf, changed)
     return 0
 

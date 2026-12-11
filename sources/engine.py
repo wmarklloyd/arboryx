@@ -166,6 +166,45 @@ def SU(a, b, k):
     return np.minimum(a, b) - h * h * k * 0.25
 
 
+def SUF(a, b, k):
+    """Smooth union that keeps flat outer faces flat: the bracket of a serif (b) on a stem (a).
+
+    SU adds up to k/4 of ink wherever the two shapes are both within k, which includes the outside of a face they
+    share: a serif and a stem that both end on the cap line bulge above it by k/4 (5.5 units in the Regular; the
+    humps on B K L M N R U ... of the traced Regulars, found 2026-12-11). Here the serif's outer face is the side
+    (top or bottom) past which the stem does not continue in most of the serif's columns; in each column of the
+    serif (widened by k), nothing is added beyond the hard union's own extreme on that side. The fillet under the
+    serif, on its inner side, stays."""
+    s = SU(a, b, k)
+    hard = np.minimum(a, b)
+    bink = b < 0
+    cols = np.where(bink.any(axis=0))[0]
+    if cols.size == 0:
+        return s
+    rows = np.where(bink.any(axis=1))[0]
+    b_lo, b_hi = rows[0], rows[-1]
+    a_ink = a[:, cols] < 0
+    below = a_ink[:b_lo].any(axis=0).mean()           # share of the serif's columns where the stem goes on down
+    above = a_ink[b_hi + 1:].any(axis=0).mean()
+    c0, c1 = max(cols[0] - int(k), 0), min(cols[-1] + int(k), a.shape[1] - 1)
+    ink = hard[:, c0:c1 + 1] < 0
+    has = ink.any(axis=0)
+    r = np.arange(a.shape[0])[:, None]
+    mask = np.zeros_like(ink)
+    if below < 0.25:                                   # outer face at the bottom (a foot)
+        low = np.where(has, ink.argmax(axis=0), a.shape[0])
+        mask |= r < low[None, :]
+    if above < 0.25:                                   # outer face at the top (a head serif)
+        high = np.where(has, a.shape[0] - 1 - ink[::-1].argmax(axis=0), -1)
+        mask |= r > high[None, :]
+    if not mask.any():
+        return s
+    out = s.copy()
+    band = out[:, c0:c1 + 1]
+    band[mask] = hard[:, c0:c1 + 1][mask]
+    return out
+
+
 def SD(a, b, k):
     """Smooth difference."""
     return -SU(-a, b, k)

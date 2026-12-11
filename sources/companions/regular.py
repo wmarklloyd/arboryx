@@ -10,8 +10,10 @@ Both Regulars come from the pinned base fonts. Some glyphs are redrawn here:
   both          the Greek letters with stacked accents, put together again from their parts (greek.py)
   both          the Cyrillic, which the base fonts do not have (cyrtables.py, cyrillic.py)
   both          Q, the Bold's drawing at Regular weight (the traced tail was lumpy)
+  both          a c B C the same way, with every glyph carrying them (letters.py)
   both          small notches and steps where traced parts were joined: circumflex, caron, hook above, horn,
                 ogonek and hook joins, ff/fl, angle brackets, double-struck N and Q (repair.py)
+  both          serif humps where a serif meets its stem on the cap line, baseline, x-height ... (humps.py)
 Each font is hinted with the project settings, which reproduce the base Regular's instructions exactly,
 and only the redrawn and new glyphs (outline and instructions) are carried into a copy of the base font. The
 proportional J is 17 units wider than the base one: its mark anchors and the accent of J circumflex
@@ -42,9 +44,12 @@ import hint  # noqa: E402
 import hintit  # noqa: E402
 import amp  # noqa: E402
 import repair  # noqa: E402
+import humps  # noqa: E402
 import cyrtables  # noqa: E402
 import greek  # noqa: E402
 import headline  # noqa: E402
+import letters  # noqa: E402
+import sevens  # noqa: E402
 import widths as letterlike  # noqa: E402   (regular.py has a variable named widths)
 from headline import shifted, tt_contours  # noqa: E402
 from lc import LC  # noqa: E402
@@ -233,6 +238,12 @@ def build(family):
     more, widths = headline.redraw(draft, mono, assemble)
     names += more
     advances.update(widths)
+    more, widths, centre = letters.redraw(draft, mono, assemble)    # a c B C (before the Cyrillic copies them)
+    names += more
+    advances.update(widths)
+    pinned = sevens.apply(draft, name[:-4])            # the 7 and its four dependents, as agreed 2026-12-03
+    names += pinned
+    advances.update({n: draft['hmtx'][n][0] for n in pinned})
     stacked, capitals = greek.redraw(draft, mono, kit.P('R', mono=mono))     # after the new Mono A
     names += stacked
     advances.update({n: draft['hmtx'][n][0] for n in stacked})
@@ -246,11 +257,14 @@ def build(family):
         advances['zero.slash'] = base['hmtx']['zero.slash'][0]
     cyrillic = cyrtables.draft_regular(draft, mono, plain, os.path.join(BASE, name), HAND,
                                        lambda f, n: tt_contours(f, f['glyf'][n]), assemble)
+    redrawn = set(names)                         # drawn here: lsb = xMin, as for every new outline
     fixed = repair.repair(draft)                 # notches and steps at the joins of traced parts
     fixed = {n: r for n, r in fixed.items() if r[0]}
     names += [n for n in fixed if n not in names]
     advances.update({n: draft['hmtx'][n][0] for n in fixed})
     print(f'repaired in {name}: {len(fixed)} glyphs, {sum(r[0] for r in fixed.values())} joins', flush=True)
+    flat = humps.flatten(draft)                  # serif humps on the cap line, baseline, x-height ... (humps.py)
+    print(f'flattened in {name}: {len(flat)} glyphs, {sum(map(len, flat.values()))} humps', flush=True)
     src = os.path.join(work, name)
     small = SMALLCAPS
     reference = plain
@@ -258,7 +272,7 @@ def build(family):
         # ttfautohint hints the small capitals as a style of their own only if the smcp feature is there
         # while it runs, and a new style adds a blue zone: so the Regular is hinted whole. Its reference must
         # have the same scripts as the face (Latin, Cyrillic, small capitals): with a reference that lacks
-        # Cyrillic the Cyrillic zones are lost. The five redrawn letters keep their base outlines in it, as
+        # Cyrillic the Cyrillic zones are lost. The redrawn letters (headline.py, letters.py) keep their base outlines in it, as
         # they always did, since ttfautohint reads its alignment zones from them.
         import scfont
         if mono:
@@ -266,10 +280,11 @@ def build(family):
         else:
             print('small capitals', scfont.install(draft, 'Regular', src + '.tmp'), flush=True)
             os.unlink(src + '.tmp')
+        flat.update(humps.flatten(draft))        # small capitals made from the capitals: check them too
         draft.save(src)
         reference = os.path.join(work, 'reference-' + name)
         reference_font, unchanged = TTFont(src), TTFont(plain)
-        for ch in 'Arbxy':
+        for ch in 'Arbxy' + letters.LETTERS:
             g = reference_font.getBestCmap()[ord(ch)]
             reference_font['glyf'][g] = unchanged['glyf'][g]
             reference_font['hmtx'][g] = unchanged['hmtx'][g]
@@ -297,14 +312,22 @@ def build(family):
     else:
         for tag in ('fpgm', 'prep', 'cvt '):       # the new glyph programs must fit the base font's own
             assert hinted.reader[tag] == base.reader[tag], tag
-    keep_lsb = {g: base['hmtx'][g][1] for g in fixed}     # repaired glyphs stay where the base placed them
+    flat = {g: v for g, v in flat.items() if g in base['hmtx'].metrics}
+    names += [g for g in flat if g not in names]
+    advances.update({g: base['hmtx'][g][0] for g in flat if g not in advances})
+    # a repaired or flattened base glyph keeps the base's own gap between lsb and xMin (a few base glyphs have one,
+    # and renderers place the outline by lsb); a redrawn one has none
+    unchanged = TTFont(plain)                    # base['glyf'] already holds the hinted outlines
+    lsb_gap = {g: unchanged['hmtx'][g][1] - unchanged['glyf'][g].xMin for g in list(fixed) + list(flat)
+               if g not in redrawn and g in unchanged['glyf'].glyphs and unchanged['glyf'][g].numberOfContours > 0}
     for g in names:
         glyph = hinted['glyf'][g]
         glyph.expand(hinted['glyf'])
         base['glyf'][g] = glyph
-        base['hmtx'][g] = (advances[g], keep_lsb.get(g, glyph.xMin))
+        base['hmtx'][g] = (advances[g], glyph.xMin + lsb_gap.get(g, 0))
     for field in ('maxSizeOfInstructions', 'maxStackElements', 'maxPoints', 'maxContours'):
         setattr(base['maxp'], field, max(getattr(base['maxp'], field), getattr(hinted['maxp'], field)))
+    letters.move_anchors(base, centre)
     if not mono:
         move_anchors(base)
         headline.kern(base)

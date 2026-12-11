@@ -129,7 +129,24 @@ the traced tail was lumpy); and the notches and steps where traced parts were jo
 hook above, horn, ogonek, ff/fl, angle brackets, ℕ ℚ ≮ …), closed by `repair.py` in the glyphs it names
 (`APPROVED`; installed with the owner's approval 2026-12-11, study files `build/repair-2026-12-11/`). The
 new Mono Q moved ttfautohint's capital overshoot zone 713 → 712, so the other Mono faces were re-hinted too.
-38 Mono-only glyphs with steps (D N Ð Δ Ν ξ Æ …) are not yet reviewed or repaired. No source redraws their other glyphs. ttfautohint
+38 Mono-only glyphs with steps (D N Ð Δ Ν ξ Æ …) are not yet reviewed or repaired. **Serif humps** (2026-12-11): the base
+fonts' serifs were joined to their stems by a smooth union, which also bulged the shared outer face 4–7 units
+past the cap line, baseline, x-height, descender or small-cap height (B K L M N P R U W X Y, Greek, IPA, small
+capitals; ~260 glyphs per Regular, ~110 per other face). `humps.py` flattens them in all eight faces
+(`regular.py`, and `hintit.py` before and after the small capitals) and `build.py` refuses `--install` while any
+face has one. Study files `build/humps-2026-12-11/`. **a c B C** (2026-12-11, installed with the owner's
+approval): `letters.py` replaces the traced a c B C of both Regulars (and every glyph carrying them: accented
+forms, а с В С Β ℂ Ⅽ, Mono small capitals) with the companion drawings at Regular weight, keeping each letter's
+optical sidebearings; b is already the companion drawing (`headline.py`). Study files `build/abc-2026-12-11/`.
+**The 7** (2026-12-11, restored and installed with the owner's approval, as drawn): the owner iterated on its upper-right corner and diagonal for two days (about 40 studies,
+`build/seven-*-2026-12-0[23]/`); the agreed drawing is the last one, the "controlled sweep"
+(`build/seven-controlled-sweep-2026-12-03/`: one sloped sweep, the bar tapering into the diagonal, the outer edge
+unbroken from the top corner to the foot). It lived only as a grafted outline in the Dec 3 drafts, so the Dec 4–5
+rebuilds from the pinned bases brought back the Dec 2 shape (S-bend, step in the diagonal, notch under the bar).
+`sevens.py` + `sevens.json` now pin U+0037 U+2077 U+2087 U+2150 U+215E for all eight faces; `regular.py` and
+`hintit.py` patch them in before hinting, and `build.py` refuses `--install` when a face has a different 7. Never
+redraw it without the owner's word. Open: the Dec 3 weight review found it slightly light in upright Bold
+(`build/seven-controlled-sweep-2026-12-03/outcome.md`, +4–8 units suggested); not applied. No source redraws their other glyphs. ttfautohint
 reads its zones from the unchanged base outlines, so fpgm, prep and cvt stay those of the base.
 The r of proportional Bold, Italic and Bold Italic has a shorter arm (`lc.r`), a set right sidebearing
 (`space.R_RIGHT`) and hand-set kerning before the lowercase (`kern.R_KERN`); `kern.R_AIM` keeps the
@@ -480,6 +497,10 @@ Mirror pairs must move symmetrically.
 - Composites and anchors are computed from the **shifted** base fields (`G.draw`).
 - `resample` multiplies distances by min(sx, sy); `squeeze` uses a horizontal min-filter to restore
   stem weight after compression — counters shrink accordingly.
+- `SU` adds ink wherever both shapes are within k, **including outside a face they share**: a serif and a stem
+  ending on the same line bulge past it by k/4. Serifs are bracketed with `E.SUF` (via `glyphs.bracket`), which
+  adds nothing beyond the hard union on the serif's outer side; use it for any smooth join of two shapes that
+  share an outer edge. `python sources/companions/humps.py FONT…` finds such humps in a built font.
 - `SU` (smooth union) needs reasonably accurate distances near the join; don't apply it after heavy
   anisotropic resampling.
 - The old ASCII-only `build.py` from early versions is gone; `buildx.py` is the only build.

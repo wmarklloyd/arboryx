@@ -19,6 +19,7 @@ from fontTools.ttLib import TTFont  # noqa: E402
 from paths import BASE  # noqa: E402
 import hint  # noqa: E402
 import cyrtables  # noqa: E402
+import sevens  # noqa: E402
 
 assert os.path.abspath(hint.CONTROL_DIR).startswith(VDIR), 'control files would leave the draft folder'
 STYLES = ('Bold', 'Italic', 'BoldItalic')
@@ -38,6 +39,16 @@ def add_smallcaps(path, style, mono=False):
     print('small capitals', style, scfont.install(font, style, path + '.tmp'), flush=True)
     font.save(path)
     os.unlink(path + '.tmp')
+
+
+def flatten(path, label):
+    """Serif humps in the glyphs these faces still take from the traced base fonts (humps.py)."""
+    import humps
+    font = TTFont(path)
+    flat = humps.flatten(font)
+    if flat:
+        font.save(path)
+    print(f'flattened in {label}: {len(flat)} glyphs, {sum(map(len, flat.values()))} humps', flush=True)
 
 
 def dehint(src, out):
@@ -69,8 +80,11 @@ def run(family):
         base = f'ArboryxNew{"Mono" if mono else ""}-{style}.ttf'
         src = os.path.join(un, base)
         dehint(os.path.join(VDIR, base), src)
+        sevens.patch(src, base[:-4].replace('ArboryxNew', 'Arboryx'))      # the agreed 7 (sevens.py)
+        flatten(src, base)                         # before the small capitals, which are made from the capitals
         if SMALLCAPS:
             add_smallcaps(src, style, mono)
+            flatten(src, base)
         hint.make_controls(src, reference)
         tmp = tempfile.NamedTemporaryFile(suffix='.ttf', delete=False).name
         hint.autohint(src, tmp, reference=reference, control_file=hint.control_path(src))

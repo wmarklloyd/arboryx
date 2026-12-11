@@ -73,8 +73,10 @@ def foot(p, x0, x1, y=0, top=False, t=None):
 
 
 def bracket(p, f, *serifs, k=None):
+    """Join serifs to the stems with a bracket of radius k. engine.SUF, not SU: SU also bulges the outer face a
+    serif shares with its stem (the cap line, the baseline) by k/4, which left humps in the traced Regulars."""
     for s in serifs:
-        f = SU(f, s, p.k if k is None else k)
+        f = E.SUF(f, s, p.k if k is None else k)
     return f
 
 

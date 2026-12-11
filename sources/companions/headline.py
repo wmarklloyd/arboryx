@@ -162,7 +162,7 @@ def _moved_by(a, b, tol=1.6):
     return dx
 
 
-def scan(font):
+def scan(font, letters=LETTERS):
     """letter -> (swap, other): the glyphs holding the letter's contours moved sideways, as
     name -> (contour indexes, dx), and the glyphs that decompose to it but hold their own drawing."""
     cmap = font.getBestCmap()
@@ -170,7 +170,7 @@ def scan(font):
     for cp, n in cmap.items():
         rev.setdefault(n, cp)
     found = {}
-    for ch in LETTERS:
+    for ch in letters:
         base = cmap[ord(ch)]
         want = _glyph_contours(font, base)
         swap, other = {}, []
