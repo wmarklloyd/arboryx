@@ -28,6 +28,7 @@ from fontTools.ttLib import TTFont  # noqa: E402
 
 import polish  # noqa: E402
 import capital_w  # noqa: E402
+import rhythm  # noqa: E402
 from paths import BASE, ROOT  # noqa: E402
 
 OUT = os.path.abspath(os.environ.get('ARBORYX_COMPANION_DIR') or os.path.join(ROOT, 'build', 'companions'))
@@ -70,14 +71,18 @@ def package():
         if family == 'Arboryx':
             capital_w.apply(font)
         font.save(os.path.join(ttf, f'{family}-Regular.ttf'))
+    for style in ('Regular',) + STYLES:          # the spacing of the Latin letters, as agreed 2026-12-11
+        rhythm.apply(os.path.join(ttf, f'Arboryx-{style}.ttf'), f'Arboryx-{style}')
     return ttf
 
 
 def outline_checks(ttf):
     """Release gate: no serif humps on flat edges in any face (humps.py; they came from the traced Regulars'
-    smooth-union brackets, 2026-12-11) and the agreed 7 in every face (sevens.py). Returns the number of failures."""
+    smooth-union brackets, 2026-12-11) the agreed 7 and the redrawn 9 in every face (sevens.py, nines.py) and the agreed
+    letter spacing in the proportional faces (rhythm.py). Returns the number of failures."""
     import humps
     import sevens
+    import nines
     bad = 0
     for family in FAMILIES:
         for style in ('Regular',) + STYLES:
@@ -90,6 +95,15 @@ def outline_checks(ttf):
             if off is None or off > sevens.TOLERANCE:
                 bad += 1
                 print(f'{name}: the 7 forms are not the pinned drawing (sevens.py; off by {off})')
+            off = nines.check(TTFont(os.path.join(ttf, name)), f'{family}-{style}')
+            if off is None or off > nines.TOLERANCE:
+                bad += 1
+                print(f'{name}: the 9 forms are not the pinned drawing (nines.py; off by {off})')
+            if family == 'Arboryx':
+                loose = rhythm.check(os.path.join(ttf, name), f'{family}-{style}')
+                bad += len(loose)
+                print(f'{name}: ' + (f'{len(loose)} letters or pairs not spaced as pinned (rhythm.py): '
+                                     + ' '.join(loose[:20]) if loose else 'letter spacing as pinned'))
     return bad
 
 

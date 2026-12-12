@@ -20,6 +20,7 @@ from paths import BASE  # noqa: E402
 import hint  # noqa: E402
 import cyrtables  # noqa: E402
 import sevens  # noqa: E402
+import nines  # noqa: E402
 
 assert os.path.abspath(hint.CONTROL_DIR).startswith(VDIR), 'control files would leave the draft folder'
 STYLES = ('Bold', 'Italic', 'BoldItalic')
@@ -81,6 +82,7 @@ def run(family):
         src = os.path.join(un, base)
         dehint(os.path.join(VDIR, base), src)
         sevens.patch(src, base[:-4].replace('ArboryxNew', 'Arboryx'))      # the agreed 7 (sevens.py)
+        nines.patch(src, base[:-4].replace('ArboryxNew', 'Arboryx'))       # the redrawn 9 (nines.py)
         flatten(src, base)                         # before the small capitals, which are made from the capitals
         if SMALLCAPS:
             add_smallcaps(src, style, mono)

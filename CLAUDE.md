@@ -146,7 +146,26 @@ rebuilds from the pinned bases brought back the Dec 2 shape (S-bend, step in the
 `sevens.py` + `sevens.json` now pin U+0037 U+2077 U+2087 U+2150 U+215E for all eight faces; `regular.py` and
 `hintit.py` patch them in before hinting, and `build.py` refuses `--install` when a face has a different 7. Never
 redraw it without the owner's word. Open: the Dec 3 weight review found it slightly light in upright Bold
-(`build/seven-controlled-sweep-2026-12-03/outcome.md`, +4–8 units suggested); not applied. No source redraws their other glyphs. ttfautohint
+(`build/seven-controlled-sweep-2026-12-03/outcome.md`, +4–8 units suggested); not applied.
+**The 9 and the 6** (2026-12-11, installed with the owner's approval, all eight faces): the old 9 was the 6 turned over, and its bowl
+(65% of the figure) dwarfed its neighbours. `nines.py` draws a new 9 as a figure of its own with the 6's construction
+(ball terminal, same ring weights and hairlines): bowl about 95% as wide and 90% as high as before, chosen by the owner
+from 94/90/86% studies. The 6 is that 9 turned over again (`num.py`), so the pair match. ⁶ ⁹ ₆ ₉ ⅙ ⅚ ⅑ are rebuilt from them.
+`nines.json` pins the nine glyphs per face (U+0036/39, 2076/79, 2086/89, 2151, 2159, 215A); `regular.py` and `hintit.py` patch
+them in before hinting and `build.py` refuses `--install` when a face differs. Do not warp them: redraw in `nines.py`, then
+`python sources/companions/nines.py --derive DIR` and `--extract DIR` (only on the owner's word). One 4-unit kerning pair of
+Bold Italic (before the six) fell out of the automatic kerning because the 6 changed. Study files `build/nine-2026-12-11/`.
+**Letter spacing** (proportional family, 2026-12-11; installed with the owner's approval): the
+automatic kerning (`xkern.py`, towards the mean of the self-pair gaps) had closed AB and pushed ordinary pairs
+apart (Bold bc +32, ab +18, EF +20), and "equal white area" sidebearings left hijklm cramped beside a loose abcd.
+`rhythm.py` + `rhythm.json` pin the sidebearings of a–z A–Z and the kerning of their pairs (not lowercase +
+capital), applied as the last step of `build.package()`; `build.py` refuses `--install` when a face differs from
+them. They override `space.py`, `kern.py` and `headline.R_KERN` for those pairs. Never judge spacing by the area
+measure: calibrated on 24 serif faces it misses by 23 units (lowercase) and 42 (capitals), a proximity measure
+(mean of (gap + c)^-p, p 2, c 80 lowercase; p 4, c 200 capitals) by 16 and 26. Look at whole alphabets and text,
+not single pairs. A first attempt that only trimmed the round letters was rejected. Figures (tabular), small capitals and
+Mono are unchanged. Study files `build/rhythm-2026-12-11/`.
+No source redraws their other glyphs. ttfautohint
 reads its zones from the unchanged base outlines, so fpgm, prep and cvt stay those of the base.
 The r of proportional Bold, Italic and Bold Italic has a shorter arm (`lc.r`), a set right sidebearing
 (`space.R_RIGHT`) and hand-set kerning before the lowercase (`kern.R_KERN`); `kern.R_AIM` keeps the

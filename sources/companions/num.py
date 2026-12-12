@@ -13,6 +13,7 @@ import paths  # noqa: F401  (puts sources/ on the path)
 
 sys.dont_write_bytecode = True
 import xfigures  # noqa: E402
+import nines  # noqa: E402
 
 NUM = {}
 TAB = 560
@@ -76,11 +77,14 @@ def _light():
          (244, 420, 208, 474, 208, 548), (208, 620, 244, 666, 300, 666)],
         [(300, 372), (366, 372, 420, 306, 420, 206), (420, 100, 372, 36, 300, 36),
          (228, 36, 180, 100, 180, 206), (180, 306, 234, 372, 300, 372)]]
-    f['9'] = [turn(c, 300, 350) for c in f['6']]
+    f['9'] = nines.light()                         # the old 9 (the 6 turned over) had a bowl too large for its neighbours
+    f['6'] = [turn(c, 300, 350) for c in f['9']]   # and the 6 is the new 9 turned over again (owner, 2026-12-11)
     return f
 
 
 LIGHT = _light()
+BOLD = {**xfigures.FIG, '9': nines.bold()}
+BOLD['6'] = [turn(c, 300, 350) for c in BOLD['9']]
 
 
 # Width of the bar, drawn upright, in the proportional slashed zero (owner: "a bit narrower"). The
@@ -101,7 +105,7 @@ def slashed(p):
 
 
 def figure(p, ch, slash=False):
-    src = xfigures.FIG if p.bold else LIGHT
+    src = BOLD if p.bold else LIGHT
     outer, *counters = slashed(p) if ch == '0' and (slash or p.mono) else src[ch]
     s = Shape(outer)
     for c in counters:

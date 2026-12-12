@@ -50,6 +50,7 @@ import greek  # noqa: E402
 import headline  # noqa: E402
 import letters  # noqa: E402
 import sevens  # noqa: E402
+import nines  # noqa: E402
 import widths as letterlike  # noqa: E402   (regular.py has a variable named widths)
 from headline import shifted, tt_contours  # noqa: E402
 from lc import LC  # noqa: E402
@@ -242,6 +243,9 @@ def build(family):
     names += more
     advances.update(widths)
     pinned = sevens.apply(draft, name[:-4])            # the 7 and its four dependents, as agreed 2026-12-03
+    names += pinned
+    advances.update({n: draft['hmtx'][n][0] for n in pinned})
+    pinned = nines.apply(draft, name[:-4])             # the redrawn 9, its small forms and 1/9 (owner, 2026-12-11)
     names += pinned
     advances.update({n: draft['hmtx'][n][0] for n in pinned})
     stacked, capitals = greek.redraw(draft, mono, kit.P('R', mono=mono))     # after the new Mono A
