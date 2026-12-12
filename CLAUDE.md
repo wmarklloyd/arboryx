@@ -154,7 +154,9 @@ from 94/90/86% studies. The 6 is that 9 turned over again (`num.py`), so the pai
 `nines.json` pins the nine glyphs per face (U+0036/39, 2076/79, 2086/89, 2151, 2159, 215A); `regular.py` and `hintit.py` patch
 them in before hinting and `build.py` refuses `--install` when a face differs. Do not warp them: redraw in `nines.py`, then
 `python sources/companions/nines.py --derive DIR` and `--extract DIR` (only on the owner's word). One 4-unit kerning pair of
-Bold Italic (before the six) fell out of the automatic kerning because the 6 changed. Study files `build/nine-2026-12-11/`.
+Bold Italic (before the six) fell out of the automatic kerning because the 6 changed. The Regulars' 9 and 6 have a 58 hairline
+(`nines.THIN_REGULAR`, matching the Regulars' 0 3 8 at 54-61); the drawn 48 looked faint at 12-18 px. Bold and the italics keep their
+own figure weights (Bold 64-66, italics 45-48). Study files `build/nine-2026-12-11/`.
 **Letter spacing** (proportional family, 2026-12-11; installed with the owner's approval): the
 automatic kerning (`xkern.py`, towards the mean of the self-pair gaps) had closed AB and pushed ordinary pairs
 apart (Bold bc +32, ab +18, EF +20), and "equal white area" sidebearings left hijklm cramped beside a loose abcd.

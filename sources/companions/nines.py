@@ -34,6 +34,7 @@ SMALLS = {'9': (0x39, 0x2079, 0x2089, 0x2151), '6': (0x36, 0x2076, 0x2086, 0x215
 CODEPOINTS = SMALLS['9'] + SMALLS['6']
 FACES = ['%s-%s' % (f, s) for f in ('Arboryx', 'ArboryxMono') for s in ('Regular', 'Bold', 'Italic', 'BoldItalic')]
 TOLERANCE = 3
+THIN_REGULAR = 58          # hairline of the Regular 9 and 6 (0, 3, 8 of the Regulars: 54-61; the italics' 45-48)
 CELL = 573
 
 
@@ -274,9 +275,9 @@ def extract(folder):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) == 3 and sys.argv[1] == '--derive':
+    if len(sys.argv) in (3, 4) and sys.argv[1] == '--derive':
         os.makedirs(sys.argv[2], exist_ok=True)
-        live = os.path.join(HERE, '..', '..', 'fonts', 'ttf')
+        live = sys.argv[3] if len(sys.argv) == 4 else os.path.join(HERE, '..', '..', 'fonts', 'ttf')
         for face in FACES:
             derive(face, os.path.join(live, face + '.ttf'), os.path.join(sys.argv[2], face + '.ttf'))
             print('derived', face, flush=True)

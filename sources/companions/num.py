@@ -83,6 +83,10 @@ def _light():
 
 
 LIGHT = _light()
+# The Regulars' other figures are the base fonts' drawings, whose hairlines are 54-61 thick; the italics' own figures
+# are 45-48. The 9 (and its turned 6) takes the Regulars' weight there, or it looks faint at 12-18 px (owner, 2026-12-11).
+REGULAR = {**LIGHT, '9': nines.light(thin=nines.THIN_REGULAR)}
+REGULAR['6'] = [turn(c, 300, 350) for c in REGULAR['9']]
 BOLD = {**xfigures.FIG, '9': nines.bold()}
 BOLD['6'] = [turn(c, 300, 350) for c in BOLD['9']]
 
@@ -105,7 +109,7 @@ def slashed(p):
 
 
 def figure(p, ch, slash=False):
-    src = BOLD if p.bold else LIGHT
+    src = BOLD if p.bold else LIGHT if p.italic else REGULAR
     outer, *counters = slashed(p) if ch == '0' and (slash or p.mono) else src[ch]
     s = Shape(outer)
     for c in counters:
