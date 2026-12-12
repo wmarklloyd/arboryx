@@ -157,6 +157,13 @@ them in before hinting and `build.py` refuses `--install` when a face differs. D
 Bold Italic (before the six) fell out of the automatic kerning because the 6 changed. The Regulars' 9 and 6 have a 58 hairline
 (`nines.THIN_REGULAR`, matching the Regulars' 0 3 8 at 54-61); the drawn 48 looked faint at 12-18 px. Bold and the italics keep their
 own figure weights (Bold 64-66, italics 45-48). Study files `build/nine-2026-12-11/`.
+**The 0 of the Regulars** (2026-12-11, installed with the owner's approval): same shape within 4 units, redrawn with points at its
+extremes (`zero.json`, `regular.plain_zero`); the traced one had none, ran to -15 / 715, and ttfautohint left its bottom nearly
+invisible at 11-24 px. `0` is in the list of characters that keep their base outline in the hinting reference, so no other glyph moved.
+**The figures are settled** (owner, 2026-12-11): 1 2 3 4 5 8 stay as they are in `specimens/arboryx.png`. A redraw of the whole set was
+rejected; it is kept, unused, in
+`build/set-aside-figure-redraw-2026-12-11/`. Change only the character the owner names and show it beside the readme picture.
+After an install, refresh `dist/Arboryx-fonts.zip` and run `python sources/readme_specimen.py`.
 **Letter spacing** (proportional family, 2026-12-11; installed with the owner's approval): the
 automatic kerning (`xkern.py`, towards the mean of the self-pair gaps) had closed AB and pushed ordinary pairs
 apart (Bold bc +32, ab +18, EF +20), and "equal white area" sidebearings left hijklm cramped beside a loose abcd.

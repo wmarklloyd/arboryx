@@ -21,6 +21,7 @@ follow, and in IJ the J stands clear of the I. Writes OUTDIR/hinted/<family>-Reg
 glyph stays that of the base. U+0248 and U+A7B2 keep the base drawing.
 """
 import copy
+import json
 import math
 import os
 import shutil
@@ -68,6 +69,7 @@ IJ_AT = 317                     # proportional IJ: its J, 46 clear of the I as i
 IJ_WAS = 227                    # where the J stood in the base IJ
 CENTRE, ANGLE = (280.0, 350.0), 62.0          # as in the base slashed zero, whose bar is 75 wide
 Q_AT, Q_ADV = 58, 722                         # the proportional Q: ink edge and advance of the base Q
+ZERO_MONO = 7                                 # the 0 sits this much further right in the Mono cell
 WIDTH = 54.0                                  # the Regular's thin of curves
 
 
@@ -91,18 +93,34 @@ def filled(contour):
     return path
 
 
-def band(width):
+def plain_zero(font, dx=0):
+    """The base 0, the same shape to within 4 units, with points at its top, bottom and sides and its ends on the
+    figures' -12 / 712 (zero.json). The traced 0 ran from -15 to 715 and had no point at the ends, so ttfautohint
+    found no edge there and its bottom was all but invisible from 11 to 24 px (2026-12-11)."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'zero.json'), encoding='utf-8') as f:
+        e = json.load(f)
+    g = Glyph()
+    g.numberOfContours = len(e['ends'])
+    g.coordinates = GlyphCoordinates([(x + dx, y) for x, y in e['points']])
+    g.flags, g.endPtsOfContours = bytearray(e['flags']), e['ends']
+    g.program = ttProgram.Program()
+    g.program.fromBytecode(b'')
+    g.recalcBounds(font['glyf'])
+    return g
+
+
+def band(width, dx=0):
     a = math.radians(ANGLE)
     ux, uy, nx, ny = math.cos(a), math.sin(a), -math.sin(a), math.cos(a)
-    cx, cy = CENTRE
+    cx, cy = CENTRE[0] + dx, CENTRE[1]
     pts = [(cx + s * 600 * ux + t * width / 2 * nx, cy + s * 600 * uy + t * width / 2 * ny)
            for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
     return [('moveTo', (pts[0],))] + [('lineTo', (p,)) for p in pts[1:]] + [('closePath', ())]
 
 
-def slashed_zero(font):
+def slashed_zero(font, width=WIDTH, dx=0):
     outer, counter = contours(font, 'zero')
-    holes = pathops.op(filled(counter), filled(band(WIDTH)), pathops.PathOp.DIFFERENCE)
+    holes = pathops.op(filled(counter), filled(band(width, dx)), pathops.PathOp.DIFFERENCE)
     shape = pathops.op(filled(outer), holes, pathops.PathOp.DIFFERENCE)
 
     def draw(reverse):
@@ -255,6 +273,11 @@ def build(family):
         fitted, widths_of = letterlike.redraw(draft, kit.P('R'))
         names += fitted
         advances.update(widths_of)
+    draft['glyf']['zero'] = plain_zero(draft, ZERO_MONO if mono else 0)
+    if mono:                                     # the Mono 0 is the slashed one
+        draft['glyf']['zero'] = slashed_zero(draft, 75.0, ZERO_MONO)
+    names.append('zero')
+    advances['zero'] = base['hmtx']['zero'][0]
     if not mono:
         draft['glyf']['zero.slash'] = slashed_zero(draft)
         names.append('zero.slash')
@@ -288,7 +311,7 @@ def build(family):
         draft.save(src)
         reference = os.path.join(work, 'reference-' + name)
         reference_font, unchanged = TTFont(src), TTFont(plain)
-        for ch in 'Arbxy' + letters.LETTERS:
+        for ch in '0Arbxy' + letters.LETTERS:
             g = reference_font.getBestCmap()[ord(ch)]
             reference_font['glyf'][g] = unchanged['glyf'][g]
             reference_font['hmtx'][g] = unchanged['hmtx'][g]

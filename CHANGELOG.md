@@ -3,6 +3,17 @@
 Dates are the days the work was done. The family was named Arbor, Jaspera and Jaspara before Arboryx; older entries use
 the name of the day. Every release is installed from a build the owner has reviewed; the sources are in `sources/`.
 
+## 2026-12-11: figures, letter spacing, cleaner outlines
+
+- The 9 has a smaller upper bowl and the 6 is the same drawing turned over; superscripts, subscripts and fractions with a 6 or 9
+  follow. The agreed 7 (one unbroken sweep from bar to foot) is back and pinned, so a rebuild cannot lose it.
+- The Regular 0 keeps its shape (within 4 units) and has points at its top and bottom, so hinting holds them: the bottom used to
+  be nearly invisible from 11 to 24 px.
+- Arboryx: letter spacing of a-z and A-Z reset, with the kerning of their pairs.
+- Regulars: Q, a, c, B and C redrawn; notches and steps at joins closed. Serifs no longer bulge past the baseline, x-height and
+  cap line (all faces).
+- The download zip and the readme picture are made from these fonts (`sources/readme_specimen.py`).
+
 ## 2026-12-06 (later): Google Fonts preparation
 
 - Copyright notice in the Google Fonts form, "Copyright 2026 The Arboryx Project Authors (URL)" (`OFL.txt`, name ID 0, METADATA
