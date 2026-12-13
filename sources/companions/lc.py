@@ -34,6 +34,11 @@ def feet(p, s, *stems, y=0, rl=None, rr=None):
     return s
 
 
+def italic_baseline_foot(p, x0=0):
+    """Small, asymmetric baseline serif for proportional italic lowercase stems."""
+    return foot(p, x0, x0 + p.S, p.reach * .60, p.reach * .70)
+
+
 # ---------------------------------------------------------------- arches
 def _n(p, left):
     S, cn = p.S, p.cn
@@ -138,7 +143,10 @@ def dotlessi(p):
         s = Shape(_tail(p, 440), flag(p, 0, p.S, 532, reach=p.v(62, 56, 52, 50)))
         return s, p.sb_st, p.S, p.sb_st - p.v(2, 2, 2, 2)
     s = Shape(rect(0, 0, p.S, 440), flag(p, 0, p.S, 532, reach=p.v(62, 56, 52, 50)))
-    feet(p, s, 0, rl=p.reach - 3, rr=p.reach - 3)
+    if p.italic and not p.mono:
+        s.add(italic_baseline_foot(p))
+    else:
+        feet(p, s, 0, rl=p.reach - 3, rr=p.reach - 3)
     return s, p.sb_st, p.S, p.sb_st - p.v(2, 2, 2, 2)
 
 
@@ -187,7 +195,11 @@ def l(p):
         s = Shape(_tail(p, 690), head(p, 0, 758))
         return s, p.sb_st, p.S, p.sb_st - p.v(4, 4, 2, 2)
     s = Shape(*ascender(p))
-    feet(p, s, 0, rl=p.reach - 3, rr=p.reach - 3)
+    if p.italic:
+        # The capital F's baseline serif is a useful model for a restrained italic foot.
+        s.add(italic_baseline_foot(p))
+    else:
+        feet(p, s, 0, rl=p.reach - 3, rr=p.reach - 3)
     return s, p.sb_st, p.S, p.sb_st - p.v(4, 4, 2, 2)
 
 

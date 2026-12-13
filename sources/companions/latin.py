@@ -7,7 +7,7 @@ from amp import narrow_ij
 from kit import (K, P, Shape, bowl, drop, flag, foot, ln, meet, move, on, oval, poly, rect, tf, turn)
 import lc as L
 import uc as U
-from lc import LC, ascender, feet, head
+from lc import LC, ascender, feet, head, italic_baseline_foot
 from num import NUM
 from punct import tab
 from uc import UC, C, beak_down, beak_up, mid_spur, stem
@@ -498,13 +498,19 @@ def ligature(p, kind):
             _f_foot(p, s, x)
         elif ch == 'i':
             s.add(rect(x, 0, x + S, 520))
-            feet(p, s, x, rl=p.reach - 8, rr=p.reach - 3)
+            if p.italic and not p.mono:
+                s.add(italic_baseline_foot(p, x))
+            else:
+                feet(p, s, x, rl=p.reach - 8, rr=p.reach - 3)
             if p.italic:
                 s.add(rect(x, 0, x + S, 520))
             ref = x + S
         else:
             s.add(rect(x, 0, x + S, 704), poly((x, 722), (x + S, 758), (x + S, 700), (x, 700)))
-            feet(p, s, x, rl=p.reach - 8, rr=p.reach - 3)
+            if p.italic and not p.mono:
+                s.add(italic_baseline_foot(p, x))
+            else:
+                feet(p, s, x, rl=p.reach - 8, rr=p.reach - 3)
             ref = x + S
         if nxt:
             x += step
