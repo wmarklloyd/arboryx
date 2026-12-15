@@ -115,6 +115,13 @@ monoserif/
 
 ## 4. Setup and commands
 
+**Clean outlines, version 3.000** (2026-12-14; built into `build/release-3.0/ttf`; installed in `fonts/ttf` with the owner's approval): every face is redrawn
+by `fit.py` before hinting: few on-curve points, no part of an outline moves more than 3 units, so serif brackets and
+curves stay (never refit with a method that can flatten them: the owner rejected that). Box drawing and the pinned
+6 7 9 forms are left alone. `dq.py` makes the approved double-struck Q (U+211A); `smallr.py` rebuilds U+0280/0281/0299,
+the circled R P A and clears slivers in the bold beta and kappa; `rhythm.settle` keeps the agreed letter pairs exact;
+`polish.py` sets the version. `check_outline.py` is a copy of the professional-ttf checker.
+
 **The released fonts (v51, then J, ampersand, the Regular A r b y x and the proportional r redrawn
 and the polytonic Greek rebuilt, 2026-12-05).** `python sources/companions/build.py` (or
 `make companions`) draws, kerns, hints and names the six Bold, Italic and Bold Italic faces into

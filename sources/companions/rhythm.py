@@ -162,6 +162,53 @@ def apply(path, face):
     font.save(path)
     print(f'rhythm of {face}: {len(move)} glyphs spaced, {len(data["kern"])} kerned pairs, '
           f'{raised} accented pairs kept clear', flush=True)
+    settle(path, face)
+
+
+def settle(path, face):
+    """Give the plain-letter pairs exactly their agreed values: a clearance exception worked out from the
+    outlines can differ by a unit or two when points are redrawn. The difference goes into the glyph-pair
+    lookup, so no other pair moves."""
+    import uharfbuzz as hb
+    data, font = pinned(face), TTFont(path, recalcTimestamp=False)
+    cmap, gid, kern = font.getBestCmap(), font.getGlyphID, {**data['kern'], **data['kept']}
+    shaper = hb.Font(hb.Face(hb.Blob(open(path, 'rb').read())))
+    table, count = extra_kern(font), 0
+    for a in LOWER + UPPER:
+        for b in LOWER + UPPER:
+            if not kerned_here(a, b):
+                continue
+            buf = hb.Buffer()
+            buf.add_str(a + b)
+            buf.guess_segment_properties()
+            hb.shape(shaper, buf, {'kern': True, 'liga': False})
+            left, right = cmap[ord(a)], cmap[ord(b)]
+            off = kern.get(a + b, 0) - (buf.glyph_positions[0].x_advance - font['hmtx'][left][0])
+            if off:
+                add_extra(table, gid, left, right, off)
+                count += 1
+    if count:
+        font.save(path)
+    print(f'rhythm of {face}: {count} pairs set to the agreed value', flush=True)
+
+
+def add_extra(table, gid, a, b, value):
+    """Add `value` to the pair a, b of the glyph-pair lookup."""
+    cover = table.Coverage.glyphs
+    if a not in cover:
+        at = sum(gid(g) < gid(a) for g in cover)
+        cover.insert(at, a)
+        table.PairSet.insert(at, ot.PairSet())
+        table.PairSet[at].PairValueRecord = []
+    records = table.PairSet[cover.index(a)].PairValueRecord
+    record = next((r for r in records if r.SecondGlyph == b), None)
+    if record is None:
+        record = ot.PairValueRecord()
+        record.SecondGlyph, record.Value1 = b, ot.ValueRecord()
+        record.Value1.XAdvance = 0
+        records.append(record)
+        records.sort(key=lambda r: gid(r.SecondGlyph))
+    record.Value1.XAdvance += value
 
 
 def edges(font, names):

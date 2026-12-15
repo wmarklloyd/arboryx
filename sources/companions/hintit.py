@@ -64,6 +64,15 @@ def dehint(src, out):
     assert not hint.is_hinted(out), out
 
 
+def redraw(path, label):
+    """Clean points for every outline of the unhinted face, shapes kept (fit.py)."""
+    import fit
+    font = TTFont(path)
+    fit.redraw(font, label)
+    font.save(path)
+    font.close()
+
+
 def run(family):
     un, done = os.path.join(VDIR, 'unhinted'), os.path.join(VDIR, 'hinted')
     os.makedirs(un, exist_ok=True)
@@ -87,6 +96,15 @@ def run(family):
         if SMALLCAPS:
             add_smallcaps(src, style, mono)
             flatten(src, base)
+        import dq
+        dq.patch(src)                              # the approved double-struck Q
+        if SMALLCAPS:
+            import smallr
+            font = TTFont(src)
+            smallr.apply(font)                     # IPA small capital R and B from the small capitals
+            font.save(src)
+            font.close()
+        redraw(src, base)
         hint.make_controls(src, reference)
         tmp = tempfile.NamedTemporaryFile(suffix='.ttf', delete=False).name
         hint.autohint(src, tmp, reference=reference, control_file=hint.control_path(src))

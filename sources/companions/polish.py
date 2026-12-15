@@ -98,7 +98,20 @@ def set_overlap_flags(font, names):
             g.flags[0] |= OVERLAP_SIMPLE
 
 
+VERSION = '3.000'
+
+
+def set_version(font):
+    name = font['name']
+    old = name.getDebugName(5).split()[-1]
+    for record in name.names:
+        if record.nameID in (3, 5):
+            record.string = record.toUnicode().replace(old, VERSION)
+    font['head'].fontRevision = float(VERSION)
+
+
 def polish(font, summary=False):
+    set_version(font)
     report = dict(copyright=copyright_notice(font), separators=separators(font), soft_marks=soft_dots(font))
     names = overlapping(font)
     set_overlap_flags(font, names)

@@ -47,9 +47,14 @@ import amp  # noqa: E402
 import repair  # noqa: E402
 import humps  # noqa: E402
 import cyrtables  # noqa: E402
+import smallr  # noqa: E402   (IPA small capital R and B from the font's small capitals)
+import dq  # noqa: E402   (the approved double-struck Q, 2026-12-14)
+import fit  # noqa: E402   (clean points for every outline, shapes kept)
 import greek  # noqa: E402
 import headline  # noqa: E402
 import letters  # noqa: E402
+import handr  # noqa: E402   (the approved R, 2026-12-13)
+import handn  # noqa: E402   (the hand-drawn N, 2026-12-14)
 import sevens  # noqa: E402
 import nines  # noqa: E402
 import widths as letterlike  # noqa: E402   (regular.py has a variable named widths)
@@ -260,6 +265,14 @@ def build(family):
     more, widths, centre = letters.redraw(draft, mono, assemble)    # a c B C (before the Cyrillic copies them)
     names += more
     advances.update(widths)
+    more, widths, shifts = handr.redraw(draft, mono, assemble)      # the approved R and the glyphs that carry it
+    names += more
+    advances.update(widths)
+    centre.update(shifts)
+    more, widths, shifts = handn.redraw(draft, mono, assemble)      # the hand-drawn N and the glyphs that carry it
+    names += more
+    advances.update(widths)
+    centre.update(shifts)
     pinned = sevens.apply(draft, name[:-4])            # the 7 and its four dependents, as agreed 2026-12-03
     names += pinned
     advances.update({n: draft['hmtx'][n][0] for n in pinned})
@@ -290,6 +303,8 @@ def build(family):
     names += [n for n in fixed if n not in names]
     advances.update({n: draft['hmtx'][n][0] for n in fixed})
     print(f'repaired in {name}: {len(fixed)} glyphs, {sum(r[0] for r in fixed.values())} joins', flush=True)
+    names += [n for n in dq.apply(draft) if n not in names]
+    advances['uni211A'] = draft['hmtx']['uni211A'][0]
     flat = humps.flatten(draft)                  # serif humps on the cap line, baseline, x-height ... (humps.py)
     print(f'flattened in {name}: {len(flat)} glyphs, {sum(map(len, flat.values()))} humps', flush=True)
     src = os.path.join(work, name)
@@ -317,6 +332,11 @@ def build(family):
             reference_font['hmtx'][g] = unchanged['hmtx'][g]
         reference_font.save(reference)
         shutil.copyfile(reference, os.path.join(VDIR, 'reference-' + name))
+    if small:
+        for g in smallr.apply(draft):
+            names += [g] if g not in names else []
+            advances[g] = draft['hmtx'][g][0]
+    refitted = fit.redraw(draft, name)
     draft.save(src)
     hint.make_controls(src, src)
     tmp = tempfile.NamedTemporaryFile(suffix='.ttf', delete=False).name
@@ -341,11 +361,14 @@ def build(family):
             assert hinted.reader[tag] == base.reader[tag], tag
     flat = {g: v for g, v in flat.items() if g in base['hmtx'].metrics}
     names += [g for g in flat if g not in names]
+    refitted = [g for g in refitted if g in base['hmtx'].metrics]
+    names += [g for g in refitted if g not in names]
+    advances.update({g: base['hmtx'][g][0] for g in refitted if g not in advances})
     advances.update({g: base['hmtx'][g][0] for g in flat if g not in advances})
     # a repaired or flattened base glyph keeps the base's own gap between lsb and xMin (a few base glyphs have one,
     # and renderers place the outline by lsb); a redrawn one has none
     unchanged = TTFont(plain)                    # base['glyf'] already holds the hinted outlines
-    lsb_gap = {g: unchanged['hmtx'][g][1] - unchanged['glyf'][g].xMin for g in list(fixed) + list(flat)
+    lsb_gap = {g: unchanged['hmtx'][g][1] - unchanged['glyf'][g].xMin for g in list(fixed) + list(flat) + refitted
                if g not in redrawn and g in unchanged['glyf'].glyphs and unchanged['glyf'][g].numberOfContours > 0}
     for g in names:
         glyph = hinted['glyf'][g]
