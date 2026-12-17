@@ -58,6 +58,13 @@ PPEMS = range(8, 37)
 INTERPRETERS = (40, 35)
 GAP_MIN = 0.75
 CLOSED = 0.5
+TEXT_PPEM = 24                   # up to here an accent needs a whole clear pixel row above its letter: grey
+TEXT_CLOSED = 1.0                # rendering blurs a half-pixel gap shut (2026-12-15). Above, 0.5 as before (a
+                                 # lift at every large size made ttfautohint's ä too long for FreeType v35).
+
+
+def closed_at(ppem):
+    return TEXT_CLOSED if ppem <= TEXT_PPEM else CLOSED
 SOFT_DOTTED = set('ijɨʝɉįịḭ')
 
 
@@ -197,7 +204,7 @@ def measure(path, cands, room=False):
                 u, _ = _gap(face, name, side, acc, starts, ends, p, False)
                 h, ext = _gap(face, name, side, acc, starts, ends, p, True)
                 limit = math.ceil((os2.usWinAscent if side == 'top' else os2.usWinDescent) * p / upm)
-                if u >= GAP_MIN and h < CLOSED and not (room and math.ceil(ext - 1e-6) + 1 > limit):
+                if u >= GAP_MIN and h < closed_at(p) and not (room and math.ceil(ext - 1e-6) + 1 > limit):
                     res[(name, side)][p] = (round(u, 2), round(h, 2))
     return res
 
@@ -258,7 +265,7 @@ def odotmacron_control(font, hinted_path, excluded_sizes=()):
                 gaps.append((min(hi) - max(lo), max(hi)))
             limit = math.ceil(ascent * ppem / upm)
             # This two-mark stack can preserve a half-pixel source gap by moving only the upper bar.
-            if (gaps[0][0] >= 0.5 and gaps[1][0] < CLOSED and
+            if (gaps[0][0] >= 0.5 and gaps[1][0] < closed_at(ppem) and
                     math.ceil(gaps[1][1] - 1e-6) + 1 <= limit):
                 sizes.add(ppem)
     if not sizes:

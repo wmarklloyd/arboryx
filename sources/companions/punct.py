@@ -489,28 +489,289 @@ def ampersand(p, ch):
     return amp.ampersand(p)
 
 
+def _ell(cx, cy, ax, ay, a):
+    r = math.radians(a)
+    return (cx + ax * math.cos(r), cy + ay * math.sin(r))
+
+
+def _ell_dir(ax, ay, a):
+    """Unit tangent of an ellipse at angle a, anticlockwise."""
+    r = math.radians(a)
+    d = (-ax * math.sin(r), ay * math.cos(r))
+    n = math.hypot(*d)
+    return (d[0] / n, d[1] / n)
+
+
+def _pen_width(d, thick, thin, angle=10.0):
+    """Width of a broad-nib stroke moving in direction d (degrees): thin along the nib, thick across it."""
+    return thin + (thick - thin) * abs(math.sin(math.radians(d - angle))) ** 1.5
+
+
+def _hermite(pts, closed, step=7, corners=()):
+    """Cubic contour through every step-th point of a dense outline, with tangents from the dense points;
+    indices in `corners` are kept as sharp points joined by lines."""
+    n = len(pts)
+    keep = sorted(set(list(range(0, n, step)) + list(corners) + ([] if closed else [n - 1])))
+
+    def tan(i):
+        a, b = pts[(i - 1) % n if closed else max(i - 1, 0)], pts[(i + 1) % n if closed else min(i + 1, n - 1)]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        h = math.hypot(dx, dy) or 1
+        return dx / h, dy / h
+    out = [tuple(pts[keep[0]])]
+    seq = keep[1:] + ([keep[0] + n] if closed else [])
+    prev = keep[0]
+    for k in seq:
+        a, b = pts[prev % n], pts[k % n]
+        if prev % n in corners or k % n in corners and k - prev <= 2:
+            out.append(tuple(b))
+        elif k - prev == 1 or (prev % n in corners) or (k % n in corners):
+            # a corner at either end: the tangent there is the neighbouring dense chord
+            t0 = tan(prev % n) if prev % n not in corners else ((pts[(prev + 1) % n][0] - a[0]), (pts[(prev + 1) % n][1] - a[1]))
+            t1 = tan(k % n) if k % n not in corners else ((b[0] - pts[(k - 1) % n][0]), (b[1] - pts[(k - 1) % n][1]))
+            h0, h1 = math.hypot(*t0) or 1, math.hypot(*t1) or 1
+            L = math.hypot(b[0] - a[0], b[1] - a[1]) / 3
+            out.append((a[0] + t0[0] / h0 * L, a[1] + t0[1] / h0 * L, b[0] - t1[0] / h1 * L, b[1] - t1[1] / h1 * L, b[0], b[1]))
+        else:
+            t0, t1 = tan(prev % n), tan(k % n)
+            L = math.hypot(b[0] - a[0], b[1] - a[1]) / 3
+            out.append((a[0] + t0[0] * L, a[1] + t0[1] * L, b[0] - t1[0] * L, b[1] - t1[1] * L, b[0], b[1]))
+        prev = k
+    return out
+
+
+def _pen_stroke(centre, thick, thin, factor=lambda u: 1.0, tip=None, angle=10.0, inside=lambda u: .5):
+    """Outline of a pen stroke along a dense path [(x, y), ...]: the nib width for the local direction, times
+    factor(u) (u = 0..1 along the stroke), laid inside(u) to the left of the path and the rest to the right
+    (.5: centred; 1: the path is the stroke's right-hand edge). tip: end in a round cap."""
+    n = len(centre)
+    left, right = [], []
+    for i, (x, y) in enumerate(centre):
+        a, b = centre[max(i - 1, 0)], centre[min(i + 1, n - 1)]
+        d = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+        u = i / (n - 1)
+        w = _pen_width(d, thick, thin, angle) * factor(u)
+        k = inside(u)
+        nx, ny = -math.sin(math.radians(d)), math.cos(math.radians(d))
+        left.append((x + nx * w * k, y + ny * w * k))
+        right.append((x - nx * w * (1 - k), y - ny * w * (1 - k)))
+    cap = []
+    if tip:
+        mx, my = (left[-1][0] + right[-1][0]) / 2, (left[-1][1] + right[-1][1]) / 2
+        a = centre[-2]
+        d = math.atan2(centre[-1][1] - a[1], centre[-1][0] - a[0])
+        hw = math.hypot(left[-1][0] - mx, left[-1][1] - my)
+        for k in range(1, 8):
+            t = d + math.pi / 2 - math.pi * k / 8
+            cap.append((mx + hw * math.cos(t), my + hw * math.sin(t)))
+    pts = left + cap + right[::-1]
+    return pts, (0, len(pts) - 1)
+
+
+def _dense(segments, per=60):
+    """Points along a chain of cubic segments [(p0, c1, c2, p3), ...]."""
+    out = []
+    for k, (p0, c1, c2, p3) in enumerate(segments):
+        for i in range(0 if k == 0 else 1, per + 1):
+            t = i / per
+            mt = 1 - t
+            out.append((mt ** 3 * p0[0] + 3 * mt * mt * t * c1[0] + 3 * mt * t * t * c2[0] + t ** 3 * p3[0],
+                        mt ** 3 * p0[1] + 3 * mt * mt * t * c1[1] + 3 * mt * t * t * c2[1] + t ** 3 * p3[1]))
+    return out
+
+
+def _ell_arcs(cx, cy, a, b, t0, t1, rot=0.0):
+    """Cubic segments along the ellipse (cx, cy, a, b) from parametric angle t0 to t1 (degrees, either way),
+    rotated by rot degrees about its centre."""
+    n = max(1, int(math.ceil(abs(t1 - t0) / 90 - 1e-9)))
+    cr, sr = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+    R = lambda x, y: (cx + x * cr - y * sr, cy + x * sr + y * cr)
+    out = []
+    for k in range(n):
+        u0 = math.radians(t0 + (t1 - t0) * k / n)
+        u1 = math.radians(t0 + (t1 - t0) * (k + 1) / n)
+        h = 4 / 3 * math.tan((u1 - u0) / 4)
+        p0 = (a * math.cos(u0), b * math.sin(u0))
+        p3 = (a * math.cos(u1), b * math.sin(u1))
+        c1 = (p0[0] - h * a * math.sin(u0), p0[1] + h * b * math.cos(u0))
+        c2 = (p3[0] + h * a * math.sin(u1), p3[1] - h * b * math.cos(u1))
+        out.append(R(*c1) + R(*c2) + R(*p3))
+    return out
+
+
+def _ell_pt(cx, cy, a, b, t, rot=0.0):
+    x, y = a * math.cos(math.radians(t)), b * math.sin(math.radians(t))
+    cr, sr = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+    return (cx + x * cr - y * sr, cy + x * sr + y * cr)
+
+
+def _bez(p0, c1, c2, p3, t):
+    mt = 1 - t
+    return (mt ** 3 * p0[0] + 3 * mt * mt * t * c1[0] + 3 * mt * t * t * c2[0] + t ** 3 * p3[0],
+            mt ** 3 * p0[1] + 3 * mt * mt * t * c1[1] + 3 * mt * t * t * c2[1] + t ** 3 * p3[1])
+
+
+def _fit_dense(pts, corners=(), tol=.6):
+    """A closed cubic contour through a dense closed outline: knots at the corners and wherever a Hermite
+    cubic (tangents from the dense points) would stray more than tol units."""
+    n = len(pts)
+    corners = sorted(set(c % n for c in corners)) or [0]
+
+    def tan(i, side):
+        if i in corners:
+            q = pts[(i + 1) % n] if side > 0 else pts[(i - 1) % n]
+            d = (q[0] - pts[i][0], q[1] - pts[i][1]) if side > 0 else (pts[i][0] - q[0], pts[i][1] - q[1])
+        else:
+            a, b = pts[(i - 2) % n], pts[(i + 2) % n]
+            d = (b[0] - a[0], b[1] - a[1])
+        h = math.hypot(*d) or 1
+        return d[0] / h, d[1] / h
+
+    def seg(i, j):
+        a, b = pts[i % n], pts[j % n]
+        t0, t1 = tan(i % n, 1), tan(j % n, -1)
+        arc = sum(math.hypot(pts[(k + 1) % n][0] - pts[k % n][0], pts[(k + 1) % n][1] - pts[k % n][1]) for k in range(i, j))
+        L = arc / 3
+        return a, (a[0] + t0[0] * L, a[1] + t0[1] * L), (b[0] - t1[0] * L, b[1] - t1[1] * L), b
+
+    def err(i, j, c):
+        curve = [_bez(*c, k / 40) for k in range(41)]
+        worst = 0.0
+        for k in range(i + 1, j):
+            q = pts[k % n]
+            worst = max(worst, min(math.hypot(q[0] - u[0], q[1] - u[1]) for u in curve))
+        return worst
+
+    out = []
+
+    def run(i, j):
+        if j - i <= 1:
+            out.append(pts[j % n])
+            return
+        c = seg(i, j)
+        if j - i <= 3 or err(i, j, c) <= tol:
+            out.append(c[1] + c[2] + c[3])
+            return
+        m = (i + j) // 2
+        run(i, m)
+        run(m, j)
+    ks = corners + [corners[0] + n]
+    start = pts[ks[0]]
+    for a, b in zip(ks, ks[1:]):
+        step = max(1, (b - a) // max(1, (b - a) // 60))
+        knots = list(range(a, b, step)) + [b]
+        for u, v in zip(knots, knots[1:]):
+            run(u, v)
+    return [tuple(start)] + out[:-1] + [out[-1]]
+
+
 @glyph('@')
 def at(p, ch):
-    t = p.v(52, 74, 48, 70)                 # ring
-    st = p.v(58, 90, 54, 86)                # stem of the a
-    bs = p.v(56, 82, 52, 78)                # bowl side
-    bt = p.v(46, 58, 42, 54)                # bowl top and bottom
-    x0, x1 = 418, 418 + st
-    ring = [(x0, 452), (x1, 452), (x1, 190),
-            (x1, 164, x1 + 14, 150, x1 + 36, 150),
-            (x1 + 84, 150, 612, 210, 612, 304),
-            (612, 470, 502, 634 - t, 346, 634 - t),
-            (186, 634 - t, 36 + t, 466, 36 + t, 304),
-            (36 + t, 140, 186, -26 + t, 350, -26 + t),
-            (434, -26 + t, 502, 40, 548, 80),
-            (590, 44),
-            (524, -4, 444, -26, 350, -26),
-            (162, -26, 36, 118, 36, 304),
-            (36, 492, 164, 634, 346, 634),
-            (530, 634, 662, 492, 662, 304),
-            (662, 176, 588, 150 - t - 6, 506, 150 - t - 6),
-            (448, 150 - t - 6, x0, 124, x0, 176)]
-    s = Shape(ring)
-    s.add(oval(178, 148, x0 + 30, 454, tx=312, bx=312, k=.57))
-    s.cut(oval(178 + bs, 148 + bt, x0 + 1, 454 - bt, tx=324, bx=324, k=.6))
-    return s, p.v(36, 29, 34, 28), 662, p.v(31, 26, 30, 25)
+    """The serif @ as the classic ones are built (owner's sheet and the faces on it, studied large; proportions
+    measured, nothing traced; 2026-12-16). The a's stem and the ring are ONE stroke: the stem runs down, rounds a
+    heel at its foot like the bottom of a u, runs right as a hairline and rises, swelling, into the ring's right
+    side; the ring goes on over the top, heavy down the left, light along the bottom, and ends in a tail cut square
+    at the lower right, below the heel. The bowl is a separate leaning oval: it meets the stem at the top, and its
+    bottom curls up into the stem in a hairline, leaving a small notch above the heel. Fractions are of the ring's
+    box: the heel's lowest point at .27 of the height and .70 of the width, the hairline .04 of the height, the
+    ring .10 of the width at the left, .055 at the right, .05 of the height at top and bottom."""
+    W, H, bot = p.v(650.0, 680.0, 650.0, 680.0), 650.0, -30.0
+    F = lambda fx, fy: (fx * W, bot + fy * H)
+    Ns = p.v(62, 92, 58, 88)                  # the a's stem
+    Tb = p.v(66, 94, 62, 90)                  # the bowl at its left
+    tb = p.v(28, 36, 26, 34)                  # the bowl's hairlines and the heel's hairline
+    Tl, Tr, Tt = p.v(64, 98, 60, 94), p.v(36, 58, 34, 56), p.v(30, 42, 28, 40)    # ring: left, right, top/bottom
+    if p.mono:                                # condensed into the cell: lighter, so the counters stay open
+        Ns, Tb, Tl = Ns * .88, Tb * .88, Tl * .86
+    cx, cy, A, B = W / 2, bot + H / 2, W / 2, H / 2
+    L = math.radians(16)
+    lean = math.tan(L)
+    down, up = (-math.sin(L), -math.cos(L)), (math.sin(L), math.cos(L))
+    ym = cy
+    x50 = p.v(.700, .705, .700, .705) * W     # the stem's right edge at half height
+    sr = lambda y: x50 + (y - ym) * lean
+    sl = lambda y: sr(y) - Ns
+    unit = lambda v: (v[0] / math.hypot(*v), v[1] / math.hypot(*v))
+
+    def ring_w(th):
+        c = math.cos(math.radians(th))
+        return Tt + ((Tl if c < 0 else Tr) - Tt) * c * c
+
+    def ell(th):
+        t = math.radians(th)
+        return (cx + A * math.cos(t), cy + B * math.sin(t))
+
+    def ell_d(th):                            # anticlockwise tangent
+        t = math.radians(th)
+        return unit((-A * math.sin(t), B * math.cos(t)))
+
+    def ell_in(th):                           # the ring's inside: the outside moved in by the ring's weight
+        t = math.radians(th)
+        n = unit((B * math.cos(t), A * math.sin(t)))
+        q, w = ell(th), ring_w(th)
+        return (q[0] - n[0] * w, q[1] - n[1] * w)
+    top = bot + .755 * H                      # the a's top: stem and bowl
+    # ---- stem + ring as one contour of a few cubics, with points only at extremes and at the corners:
+    # outside: down the stem, the heel, one long sweep up the right side, over the top, down the left, along the
+    # bottom to the tail; inside: back from the tail, up the left, over the top, down the right side into the U
+    # under which the hairline runs, and up the stem. The right side is one curve from its widest point (above the
+    # middle) down to the heel, as on the sheet; the ring is heaviest at the left and thins evenly to top and bottom.
+    def arc(p0, d0, p3, d3, k):               # a cubic leaving p0 along d0 and arriving at p3 along d3
+        return (p0[0] + d0[0] * k[0], p0[1] + d0[1] * k[0], p3[0] - d3[0] * k[1], p3[1] - d3[1] * k[1], p3[0], p3[1])
+    Tbot = Tt * .92
+    hair = p.v(25, 34, 24, 32)                # the hairline under the U
+    yS1 = bot + .43 * H
+    S1 = (sl(yS1), yS1)
+    Bo = F(p.v(.700, .705, .700, .705), .267)
+    R0, T0, L0, B0 = F(1.0, .60), F(.50, 1.0), F(0.0, .47), F(.47, 0.0)
+    ta = math.radians(36)
+    Te = F(.855, .118)
+    dte = (math.cos(ta), math.sin(ta))
+    Ri, Ti0, Li, Bi = (R0[0] - Tr, R0[1]), (T0[0], T0[1] - Tt), (L0[0] + Tl, L0[1]), (B0[0], B0[1] + Tbot)
+    Bu = (F(.735, 0)[0], Bo[1] + hair)
+    yS2 = bot + .40 * H
+    S2 = (sr(yS2), yS2)
+    wt = Tbot * 1.04
+    Ti = (Te[0] - dte[1] * wt, Te[1] + dte[0] * wt)
+    E, N, Wd, S_ = (1, 0), (0, 1), (-1, 0), (0, -1)
+
+    def q(p0, p3, kx, ky):                    # handle lengths for a quarter: kx of the run, ky of the rise
+        return (abs(p3[0] - p0[0]) * kx, abs(p3[1] - p0[1]) * ky)
+    heel = meet(S1, down, Bo, E, q=.56)
+    Q1 = arc(Bo, E, R0, N, (abs(R0[0] - Bo[0]) * .56, abs(R0[1] - Bo[1]) * .56))
+    Q2 = arc(R0, N, T0, Wd, (abs(T0[1] - R0[1]) * .60, abs(T0[0] - R0[0]) * .60))
+    Q3 = arc(T0, Wd, L0, S_, (abs(T0[0] - L0[0]) * .57, abs(T0[1] - L0[1]) * .57))
+    Q4 = arc(L0, S_, B0, E, (abs(L0[1] - B0[1]) * .57, abs(B0[0] - L0[0]) * .57))
+    Q5 = meet(B0, E, Te, dte, q=.56)
+    I5 = meet(Ti, (-dte[0], -dte[1]), Bi, Wd, q=.56)
+    I4 = arc(Bi, Wd, Li, N, (abs(Bi[0] - Li[0]) * .57, abs(Li[1] - Bi[1]) * .57))
+    I3 = arc(Li, N, Ti0, E, (abs(Ti0[1] - Li[1]) * .57, abs(Ti0[0] - Li[0]) * .57))
+    I2 = arc(Ti0, E, Ri, S_, (abs(Ri[0] - Ti0[0]) * .60, abs(Ti0[1] - Ri[1]) * .60))
+    I1 = arc(Ri, S_, Bu, Wd, (abs(Ri[1] - Bu[1]) * .56, abs(Ri[0] - Bu[0]) * .56))
+    cup = meet(Bu, Wd, S2, up, q=.58)
+    stroke = Shape([(sl(top), top), S1, heel, Q1, Q2, Q3, Q4, Q5, Ti, I5, I4, I3, I2, I1, cup, (sr(top), top)])
+    # ---- the bowl, drawn upright with its four extremes placed (a sheared oval turns into a lemon): the top
+    # arcs over into the stem as a hairline that joins it below the stem's top (the a's spur); the bottom, heaviest
+    # just left of centre, rounds up into the stem like the counter inside it, leaving a small notch above the heel. The
+    # counter is a round oval whose top leans against the stem and whose right side the stem itself closes.
+    Ctx = sl(bot + .71 * H) - .095 * W
+    To = (Ctx - .02 * W, F(0, .752)[1])
+    Lx, Bb = F(.265, .43), F(.41, .267)
+    E1 = (sl(bot + .60 * H) + .5 * Ns, F(0, .60)[1])
+    E2 = (sl(bot + .44 * H) + .45 * Ns, F(0, .44)[1])
+    d60 = (-math.cos(math.radians(60)), -math.sin(math.radians(60)))
+    hq = lambda a, b, k1, k2: (abs(b[0] - a[0]) * k1, abs(b[1] - a[1]) * k2)
+    bowl = [To, arc(To, E, E1, S_, hq(To, E1, .56, .56)), E2, meet(E2, d60, Bb, Wd, q=.60),
+            arc(Bb, Wd, Lx, N, hq(Bb, Lx, .56, .56)), arc(Lx, N, To, E, hq(To, Lx, .56, .56)[::-1])]
+    Ct = (Ctx, To[1] - tb)
+    Rc = (sl(bot + .56 * H) + 8, F(0, .56)[1])
+    Cb = (F(.44, 0)[0], Bb[1] + 1.25 * tb)
+    Cl = (Lx[0] + Tb, F(0, .43)[1])
+    cnt = [Ct, arc(Ct, E, Rc, S_, hq(Ct, Rc, .56, .56)), arc(Rc, S_, Cb, Wd, (abs(Rc[1] - Cb[1]) * .50, abs(Rc[0] - Cb[0]) * .56)),
+           arc(Cb, Wd, Cl, N, hq(Cb, Cl, .56, .56)), arc(Cl, N, Ct, E, hq(Ct, Cl, .56, .56)[::-1])]
+    s = Shape(bowl)
+    s.cut(cnt)
+    s.add(*stroke.contours())
+    x0, _, x1, _ = s.p.bounds
+    s = s.mapped(lambda x, y: x - x0, lambda x, y: y)
+    return s, p.v(40, 34, 38, 32), x1 - x0, p.v(36, 30, 34, 28)

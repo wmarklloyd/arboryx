@@ -16,6 +16,10 @@ hints heights only, so the hinting stays valid. Accented letters, Greek and Cyri
 move with the letters they are made of; mark anchors and ligature carets move along. Figures, punctuation,
 small capitals, other Greek and Cyrillic, lowercase + capital kerning and Arboryx Mono are not touched.
 check() is the release gate.
+
+2026-12-15: the Regular's capitals B-Z except R were redrawn by hand (handuc.py); their 'set' and the kerning of their
+capital and capital + lowercase pairs were refitted so that each pair keeps the optical gap it had (capkern.py, which
+also holds their other pairs).
 """
 import json
 import os
@@ -234,6 +238,10 @@ def edges(font, names):
                 trace([cur, args[0]])
                 cur = args[0]
             elif op == 'qCurveTo':
+                if args[-1] is None:                   # a closed contour of off-curve points only (TrueType allows it)
+                    first, last = args[0], args[-2]
+                    cur = start = ((first[0] + last[0]) / 2, (first[1] + last[1]) / 2)
+                    args = tuple(args[:-1]) + (start,)
                 for i in range(len(args) - 1):
                     c, nxt = args[i], args[i + 1]
                     end = nxt if i == len(args) - 2 else ((c[0] + nxt[0]) / 2, (c[1] + nxt[1]) / 2)

@@ -58,18 +58,80 @@ def glyph(mono=False):
     return pen.glyph()
 
 
-def replace_letter(font, ch, g, mono, assemble):
+def _with_part(font, assemble, old, old_letter, new):
+    """The new letter joined to what an old glyph adds to the old letter where both are one contour (the horn
+    of u-horn and its accented forms). Marks (contours wholly above or below the old letter) are kept as they
+    are; the rest is the old glyph minus the old letter, united with the new letter. Where the old letter rose
+    higher than the new one (the old u's stem reached 532, the new one 520) the difference leaves a sliver
+    beside the new stem: everything below 533 and left of the new letter's right edge is cut away. Specks
+    under 40 units square are dropped."""
+    import pathops
+    from fontTools.pens.areaPen import AreaPen
+    from fontTools.pens.recordingPen import RecordingPen
+    from fontTools.pens.reverseContourPen import ReverseContourPen
+    ys = [y for pts, _ in old_letter for _, y in pts]
+    lo, hi = min(ys), max(ys)
+    marks = [c for c in old if max(y for _, y in c[0]) < lo or min(y for _, y in c[0]) > hi]
+    body = [c for c in old if c not in marks]
+    part = pathops.op(letters._path(font, assemble, body), letters._path(font, assemble, old_letter),
+                      pathops.PathOp.DIFFERENCE)
+    edge = max(x for pts, _ in new for x, y in pts if 440 < y <= hi)
+    keep = pathops.Path()
+    pen = keep.getPen()
+    for x0, y0, x1, y1 in ((-2000, hi + 1, 3000, 3000), (edge - 2, -2000, 3000, 3000)):
+        pen.moveTo((x0, y0))
+        pen.lineTo((x0, y1))
+        pen.lineTo((x1, y1))
+        pen.lineTo((x1, y0))
+        pen.closePath()
+    keep = pathops.simplify(keep)
+    part = pathops.op(part, keep, pathops.PathOp.INTERSECTION)
+    part = pathops.op(part, letters._path(font, assemble, new), pathops.PathOp.UNION)
+    rec = RecordingPen()
+    part.draw(rec)
+    pen = TTGlyphPen(None)
+    rev = ReverseContourPen(pen)                              # pathops winds counter-clockwise
+    contour = []
+    for op, args in rec.value:
+        contour.append((op, args))
+        if op in ('closePath', 'endPath'):
+            area = AreaPen()
+            for o, a in contour:
+                getattr(area, o)(*a)
+            if abs(area.value) >= 40:
+                for o, a in contour:
+                    getattr(rev, o)(*a)
+            contour = []
+    g = pen.glyph()
+    g.coordinates.toInt()
+    return tt_contours(font, g) + marks
+
+
+PENDING = []                # (letter, glyph) joined forms not yet redrawn: they keep the old letter
+
+
+def _decomposed(cp):
+    """The full canonical decomposition of a code point (empty for unencoded glyphs)."""
+    import unicodedata
+    return unicodedata.normalize('NFD', chr(cp)) if cp else ''
+
+
+def replace_letter(font, ch, g, mono, assemble, skip=()):
     """Put the drawn glyph g in place of letter ch (and of every glyph carrying its outline) in a dehinted base
     Regular or Mono. Returns (names, advances, centre shift) in the form letters.redraw returns them."""
     cmap = font.getBestCmap()
     base = cmap[ord(ch)]
     found = headline.scan(font, ch)
-    before = {n: headline._glyph_contours(font, n) for n in [base] + list(found[ch][0]) + found[ch][1]}
+    before = {n: headline._glyph_contours(font, n) for n in [base] + list(found[ch][0]) + found[ch][1]
+              if n not in skip}
     g.recalcBounds(font['glyf'])
     dx, width, shift = letters._placement(font, ch, g, mono)
     new = [shifted(c, dx) for c in tt_contours(font, g)]
     was = font['hmtx'][base][0]
     swap, other = found[ch]
+    swap = {n: v for n, v in swap.items() if n not in skip}   # skip: glyphs the caller replaces itself
+    other = [n for n in other if n not in skip]
+    rev = {name: cp for cp, name in cmap.items()}
     glyphs, adv, centre = {base: new}, {base: width}, {base: shift}
     for n, (used, sdx) in swap.items():                       # the glyph keeps its marks, moved as the letter was
         rest = [c for i, c in enumerate(before[n]) if i not in used]
@@ -78,7 +140,14 @@ def replace_letter(font, ch, g, mono, assemble):
         centre[n] = shift
     top = max(y for pts, _ in new for _, y in pts) + 6
     for n in other:                                           # a cedilla or caron joined to the new letter
-        glyphs[n] = letters._with_tail(font, assemble, before[n], new, top)
+        if '\u031b' in _decomposed(rev.get(n)):              # the horn of u, o: left for the derived set
+            PENDING.append((ch, n))                           # (_with_part joins it, but not yet cleanly)
+            continue
+        elif any(y < -24 for pts, _ in before[n] for _, y in pts):
+            glyphs[n] = letters._with_tail(font, assemble, before[n], new, top)
+        else:                                                 # a bar or hook joined to the letter (h-bar ...):
+            PENDING.append((ch, n))                           # left as it was, to be drawn with the derived set
+            continue
         adv[n] = width if font['hmtx'][n][0] == was else font['hmtx'][n][0]
         centre[n] = shift
     for name, contours in glyphs.items():

@@ -98,7 +98,7 @@ def set_overlap_flags(font, names):
             g.flags[0] |= OVERLAP_SIMPLE
 
 
-VERSION = '3.000'
+VERSION = '3.100'
 
 
 def set_version(font):

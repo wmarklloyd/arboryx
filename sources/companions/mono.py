@@ -19,7 +19,7 @@ CELL = 573
 STEMMED = set('iıIt')
 EXTENDED = set('jȷfrJ')              # hooks and arms reach further instead of being stretched
 HOOKED = set('ŊŋĲĳƬƮ')                 # condensed, with a ball drawn wide so that it comes out round
-DIRECT = set('lM…ĲѪѫ')                  # drawn for the cell by their own Mono branch
+DIRECT = set('lMR…ĲѪѫ')                 # drawn for the cell by their own Mono branch (R: handkit._R, 2026-12-16)
 DENSITY = {'w': .80, 'W': .76, 'N': 1.0, 'æ': .80, 'œ': .80, 'Æ': .80, 'Œ': .80, '@': .84, '%': .84,
            '©': .84, '®': .84, '™': .84, '‰': .80, '…': .80}
 # Cyrillic with three or four uprights, or two bowls: relieved like w and W
@@ -39,7 +39,7 @@ SOFT = 12.0
 #   a d h m n u had less white on the left of their stems than on the right, i the reverse.
 ITALIC_NUDGE = {**dict.fromkeys('0123456789!?%#$&', -16), '_': 64, '‗': 64,
                 **dict.fromkeys(chr(34) + chr(39) + '“”‘’`', -30), '^': -26, '*': -24,
-                '.': 18, ',': 20, '‚': 20, '„': 20,
+                '.': 18, ',': 20, '‚': 20, '„': 20, '@': -8,
                 'a': -14, 'd': -14, 'h': -12, 'm': -12, 'n': -12, 'u': -10, 'i': 8, 'ı': 8,
                 **dict.fromkeys('нң', -12), **dict.fromkeys('цшщџчҷ', -10)}
 

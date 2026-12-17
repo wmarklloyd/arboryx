@@ -3,7 +3,7 @@
 usage: python sources/companions/regular.py OUTDIR          (build.py runs this, after hintit.py)
 
 Both Regulars come from the pinned base fonts. Some glyphs are redrawn here:
-  both          J, J circumflex, IJ and the ampersand (amp.py)
+  both          J, J circumflex, IJ and the ampersand (amp.py; J and J circumflex then redrawn by handuc.py)
   both          A, r, b, y, x and every glyph carrying their outlines (headline.py; the proportional
                 r is 8 units wider, and the kerning after it is reset)
   proportional  also the slashed zero (feature `zero`), rebuilt from the plain zero with a narrower bar
@@ -11,6 +11,9 @@ Both Regulars come from the pinned base fonts. Some glyphs are redrawn here:
   both          the Cyrillic, which the base fonts do not have (cyrtables.py, cyrillic.py)
   both          Q, the Bold's drawing at Regular weight (the traced tail was lumpy)
   both          a c B C the same way, with every glyph carrying them (letters.py)
+  both          the R and N drawn by hand (handr.py, handn.py), the lowercase a-z on the original n's serif
+                (handlc.py), and the capitals C D E F G H I L M N O Q T U W on the curved capital serif (handuc.py,
+                approved 2026-12-15; its N replaces handn's), each with every glyph carrying it
   both          small notches and steps where traced parts were joined: circumflex, caron, hook above, horn,
                 ogonek and hook joins, ff/fl, angle brackets, double-struck N and Q (repair.py)
   both          serif humps where a serif meets its stem on the cap line, baseline, x-height ... (humps.py)
@@ -55,6 +58,8 @@ import headline  # noqa: E402
 import letters  # noqa: E402
 import handr  # noqa: E402   (the approved R, 2026-12-13)
 import handn  # noqa: E402   (the hand-drawn N, 2026-12-14)
+import handlc  # noqa: E402   (the hand-drawn lowercase a-z, classic n serif, approved 2026-12-15)
+import handuc  # noqa: E402   (hand-drawn capitals with the curved serif, approved 2026-12-15)
 import sevens  # noqa: E402
 import nines  # noqa: E402
 import widths as letterlike  # noqa: E402   (regular.py has a variable named widths)
@@ -164,7 +169,9 @@ def new_shapes(mono):
         j_at = 231 + MOVE
         s, lsb, ref, rsb = amp.ampersand(p)
         q = UC['Q'](p)[0]                           # the Bold's drawing at Regular weight: smooth tail and bowl
+        a, alsb, aref, arsb = PUNCT['@'](p)         # the serif @ (2026-12-16): its own sidebearings
         return {'Q': (outlines(moved(q, Q_AT)), Q_ADV),
+                'at': (outlines(moved(a, alsb)), int(round(alsb + aref + arsb))),
                 'J': (outlines(moved(j, j_at)), 426 + MOVE),
                 'IJ': (outlines(moved(j, j_at + IJ_AT)), IJ_AT + 426 + MOVE),
                 'ampersand': (outlines(moved(s, lsb)), int(round(ref + lsb + rsb)))}
@@ -174,7 +181,9 @@ def new_shapes(mono):
     small = amp.narrow_jay(kit.P('R'), 73, 88, 33, 174)      # IJ: stem 427..500, ink 253..533
     s, lsb, ref, rsb = Mono(HAND).fit(kit.P('R', mono=True), '&')
     q, qlsb, _, _ = Mono(HAND).fit(kit.P('R', mono=True), 'Q')
+    a, alsb, _, _ = Mono(HAND).fit(kit.P('R', mono=True), '@')
     return {'Q': (outlines(moved(q, qlsb)), 573),
+            'at': (outlines(moved(a, alsb)), 573),
             'J': (outlines(moved(j, 353)), 573),
             'IJ': (outlines(moved(small, 427)), 573),
             'ampersand': (outlines(moved(s, lsb)), 573)}
@@ -214,9 +223,9 @@ def redraw(font, mono):
     glyphs = {'J': new['J'],
               'Jcircumflex': new['J'] + [shifted(accent, dx)],
               'IJ': new['IJ'] + [letter_i],
-              'ampersand': new['ampersand'], 'Q': new['Q']}
+              'ampersand': new['ampersand'], 'Q': new['Q'], 'at': new['at']}
     adv = {'Q': shapes['Q'][1], 'J': shapes['J'][1], 'Jcircumflex': shapes['J'][1], 'IJ': shapes['IJ'][1],
-           'ampersand': shapes['ampersand'][1]}
+           'ampersand': shapes['ampersand'][1], 'at': shapes['at'][1]}
     for name, contours in glyphs.items():
         g = assemble(font, contours)
         font['glyf'][name] = g
@@ -248,15 +257,13 @@ def move_anchors(font):
     assert seen == 3, seen
 
 
-def build(family):
+def draft_glyphs(family, plain, lowercase=True):
+    """The redrawn glyphs of a dehinted base Regular, up to the Cyrillic copies. With lowercase=False the hand-drawn
+    lowercase (handlc.py) and capitals (handuc.py) are left out: ttfautohint's reference reads its zones from those
+    outlines (see build)."""
     mono = family == 'ArboryxMono'
     name = f'{family}-Regular.ttf'
     base = TTFont(os.path.join(BASE, name), recalcTimestamp=False)
-    work = os.path.join(VDIR, 'regular')
-    os.makedirs(work, exist_ok=True)
-    os.makedirs(hint.CONTROL_DIR, exist_ok=True)
-    plain = os.path.join(work, 'dehinted-' + name)
-    hintit.dehint(os.path.join(BASE, name), plain)
     draft = TTFont(plain)
     names, advances = redraw(draft, mono)
     more, widths = headline.redraw(draft, mono, assemble)
@@ -273,6 +280,24 @@ def build(family):
     names += more
     advances.update(widths)
     centre.update(shifts)
+    if lowercase:
+        more, widths, shifts = handlc.redraw(draft, mono, assemble)  # the hand-drawn lowercase (replaces a c b r x y above)
+        names += [n for n in more if n not in names]
+        advances.update(widths)
+        centre.update(shifts)
+        more, widths, shifts = handuc.redraw(draft, mono, assemble)  # the hand-drawn capitals (replace C above, and N)
+        names += [n for n in more if n not in names]
+        advances.update(widths)
+        centre.update(shifts)
+        import derived                                              # letters derived from them (2026-12-16)
+        more, widths, shifts = derived.redraw(draft, mono, assemble)
+        names += [n for n in more if n not in names]
+        advances.update(widths)
+        centre.update(shifts)
+        more, widths, shifts = derived.horns(draft, mono, assemble)     # Ơ ơ Ư ư on the new letters
+        names += [n for n in more if n not in names]
+        advances.update(widths)
+        centre.update(shifts)
     pinned = sevens.apply(draft, name[:-4])            # the 7 and its four dependents, as agreed 2026-12-03
     names += pinned
     advances.update({n: draft['hmtx'][n][0] for n in pinned})
@@ -297,6 +322,19 @@ def build(family):
         advances['zero.slash'] = base['hmtx']['zero.slash'][0]
     cyrillic = cyrtables.draft_regular(draft, mono, plain, os.path.join(BASE, name), HAND,
                                        lambda f, n: tt_contours(f, f['glyf'][n]), assemble)
+    return draft, names, advances, centre, capitals, cyrillic
+
+
+def build(family):
+    mono = family == 'ArboryxMono'
+    name = f'{family}-Regular.ttf'
+    base = TTFont(os.path.join(BASE, name), recalcTimestamp=False)
+    work = os.path.join(VDIR, 'regular')
+    os.makedirs(work, exist_ok=True)
+    os.makedirs(hint.CONTROL_DIR, exist_ok=True)
+    plain = os.path.join(work, 'dehinted-' + name)
+    hintit.dehint(os.path.join(BASE, name), plain)
+    draft, names, advances, centre, capitals, cyrillic = draft_glyphs(family, plain)
     redrawn = set(names)                         # drawn here: lsb = xMin, as for every new outline
     fixed = repair.repair(draft)                 # notches and steps at the joins of traced parts
     fixed = {n: r for n, r in fixed.items() if r[0]}
@@ -330,13 +368,37 @@ def build(family):
             g = reference_font.getBestCmap()[ord(ch)]
             reference_font['glyf'][g] = unchanged['glyf'][g]
             reference_font['hmtx'][g] = unchanged['hmtx'][g]
+        # the hand-drawn lowercase and capitals and every glyph that carries them (accented, Cyrillic copies) keep
+        # the outlines they had before them, so the zones of all eight faces stay those of the release (2026-12-15)
+        before = draft_glyphs(family, plain, lowercase=False)[0]
+        repair.repair(before)                    # the same steps as the draft above, in the same order
+        dq.apply(before)
+        humps.flatten(before)
+        # the small capitals too: the Mono ones, and the Greek and Cyrillic ones of both, are made from the capitals'
+        # outlines, and theirs set the small-cap and baseline zones of every face (2026-12-15)
+        if mono:
+            scfont.install_mono(before, 'Regular')
+        else:
+            scfont.install(before, 'Regular', src + '.before.tmp')
+            os.unlink(src + '.before.tmp')
+        humps.flatten(before)
+        moved = [g for g in before.getGlyphOrder() if g in draft['glyf'].glyphs
+                 and before['glyf'][g].getCoordinates(before['glyf'])[0]
+                 != draft['glyf'][g].getCoordinates(draft['glyf'])[0]]
+        keep = set(reference_font.getBestCmap()[ord(ch)] for ch in '0Arbxy' + letters.LETTERS)
+        for g in moved:
+            if g not in keep:
+                reference_font['glyf'][g] = before['glyf'][g]
+                reference_font['hmtx'][g] = before['hmtx'][g]
+        print(f'reference for {name}: {len(moved)} glyphs with their outlines before the hand-drawn letters',
+              flush=True)
         reference_font.save(reference)
         shutil.copyfile(reference, os.path.join(VDIR, 'reference-' + name))
     if small:
         for g in smallr.apply(draft):
             names += [g] if g not in names else []
             advances[g] = draft['hmtx'][g][0]
-    refitted = fit.redraw(draft, name)
+    refitted = fit.redraw(draft, name, [draft.getBestCmap()[ord(ch)] for ch in [*handlc.DRAWN, *handuc.APPROVED]])   # drawn clean
     draft.save(src)
     hint.make_controls(src, src)
     tmp = tempfile.NamedTemporaryFile(suffix='.ttf', delete=False).name

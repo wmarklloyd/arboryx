@@ -167,6 +167,32 @@ own figure weights (Bold 64-66, italics 45-48). Study files `build/nine-2026-12-
 **The 0 of the Regulars** (2026-12-11, installed with the owner's approval): same shape within 4 units, redrawn with points at its
 extremes (`zero.json`, `regular.plain_zero`); the traced one had none, ran to -15 / 715, and ttfautohint left its bottom nearly
 invisible at 11-24 px. `0` is in the list of characters that keep their base outline in the hinting reference, so no other glyph moved.
+**The lowercase a–z of both Regulars** (2026-12-15, installed with the owner's approval): drawn by hand in
+`handlc.py` on one serif, the classic flag and bracketed feet of the original n (`serif.py`: `flag`, `foot`), and one
+ball terminal, the a's (`serif.ball`); approved letter by letter in batches (study files `build/terminals/`). `regular.build`
+patches them in after headline/letters/R/N (`handlc.redraw`; i and j also put their new stem into ı ȷ and the letters
+accented on them). `fit.py` leaves the 26 as drawn (`keep`), and the hinting reference keeps the outlines from before them,
+so the other six faces and every hinting zone are unchanged. Left as they were, for the derived set: ơ ư and their tone
+forms, ł, Mono ĥ ȟ ḧ (`handr.PENDING`). Scratch build and proofs: `build/lowercase-2026-12-15/` (replaced fonts in its
+`replaced/`). `ARBORYX_FIT_WORKERS` lowers the fitting step's worker count when memory is short. The Bold and italic
+lowercase are not redrawn.
+**The capitals B–Z except R of both Regulars** (2026-12-15, installed with the owner's approval): drawn by hand in
+`handuc.py` with the lowercase flag's curve under every serif slab (`tl tr bl br`), beaks on C G S E F L T Z, inward-curving
+serifs on V X Y K; the J is now drawn here too (curved top serif, same ball and hook as `amp.jay`), so `amp.jay` survives only
+for IJ. `APPROVED` lists what goes into a build; A and R keep their earlier drawings. The hinting reference keeps the earlier
+capitals *and the small capitals made from them* (Mono, Greek, Cyrillic), so the other six faces and every zone stay as
+released. Open: IJ's narrow J, the horn letters Ơ Ư. Scratch build and proofs: `build/capitals-2026-12-15/`.
+**Spacing and accent hinting after the capitals** (2026-12-16, installed with the owner's approval, all eight faces): the
+proportional Regular's capital sidebearings and their pairs in `rhythm.json` were refitted so each pair keeps the optical gap
+it had in the 2026-12-11 release (proximity measure; changes capped at 60 units, so Cy Cv stay ~25-30 looser: the new C's
+tail is shorter); the lowercase + capital and punctuation pairs are `capkern.py` + `capkern.json`, applied after
+`rhythm.apply`. `hint.py`: up to 24 px (`TEXT_PPEM`) an accent gets a 1 px lift unless it has a whole clear pixel row
+(`TEXT_CLOSED` 1.0; above 24 px 0.5 as before: lifts at every size made Bold Italic ä too long for FreeType v35). Only
+hinting changed in the other seven faces. Open: ~40 capitals derived from the old drawings (Ø Đ Ħ Ł Ŧ Ɓ Ƒ Ʉ Ⱳ …).
+Study files `build/pro-pass-2026-12-15/` (kerncheck.py, capfit.py, accentgap.py; build in `build2/`).
+**Version 3.100** (2026-12-16, installed with the owner's approval from `build/harmonize-2026-12-16/draft7/ttf`, all eight faces; not yet committed or pushed. Bold, Italic and Bold Italic harmonized with the Regulars' hand drawings: `handkit.py` capitals incl. the R (`_R`), the serif @ (`punct.at`), centred © ®; record in `docs/WEIGHTS_HARMONIZATION.md`; replaced fonts and zip in `draft7/replaced/`): the hand-drawn
+lowercase and capitals of both Regulars, the spacing and accent hinting above, and the e's lower tail made the c's
+(same curve and cut terminal, `handlc._e`; approved 2026-12-16). `polish.VERSION` sets it.
 **The figures are settled** (owner, 2026-12-11): 1 2 3 4 5 8 stay as they are in `specimens/arboryx.png`. A redraw of the whole set was
 rejected; it is kept, unused, in
 `build/set-aside-figure-redraw-2026-12-11/`. Change only the character the owner names and show it beside the readme picture.
@@ -743,3 +769,6 @@ FAIL under the same profile. Reuse its practice:
 - **2026-12-05** — family renamed **Arboryx Mono** / **Arboryx** (owner decision); repository renamed
   `arboryx`. Only the name tables, file names, build constants and references changed: every other
   font table is identical to the Jaspara release. Old files: `build/rename-arboryx-2026-12-05/`.
+- **v3.000** (2026-12-14) — every outline refitted with few points (`fit.py`); hand-drawn N and R.
+- **v3.100** (2026-12-16, installed) — Bold, Italic and Bold Italic harmonized (curved serifs, hand capitals, new R); serif @; Regulars' lowercase and capitals (except A, R) drawn by hand with curved serifs; capital
+  spacing refitted (`capkern.py`); accents kept a clear pixel row up to 24 px; e's tail matches the c.

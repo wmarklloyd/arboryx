@@ -200,7 +200,7 @@ def AE(p, ch):
     s.add(rect(xl(200) + hr * .6, 200, x + 2, 200 + th - 4))
     U._end(p, c, s, ln((0, 0), (x - hr * .2, 700 - th + 1)), ln((hr, 0), (x + hr * .8, 700 - th + 1)),
            30, 32, top=False)
-    s.add(foot(p, x, x + S, 44, 0, T=c.T, k=c.k))
+    s.add(foot(p, x, x + S, 44, 0, T=c.T, k=c.k, curve=True))
     return s, p.v(24, 20, 8, 8), bot, p.v(48, 38, 44, 36)
 
 
@@ -311,7 +311,7 @@ def Germandbls(p, ch):
             (S + 50, 704 - t, S, 592, S, 490),
             (S, 0)]
     s = Shape(body)
-    s.add(foot(p, 0, S, c.r, 0, T=c.T, k=c.k))
+    s.add(foot(p, 0, S, c.r, 0, T=c.T, k=c.k, curve=True))
     return s, c.sb, right, p.v(38, 30, 36, 28)
 
 
@@ -360,8 +360,8 @@ def Eng(p, ch):
     s = Shape(rect(0, 2, t, 700), rect(W - t, -10, W, 700))
     s.add(poly((0, 700), (d, 700), (W, 30), (W, -10), (W - t - 6, -10), (t - 8, 700 - (d - t) * .9)))
     from kit import cap_serif
-    s.add(cap_serif(p, 0, t, 52, 0, T=c.T, k=c.k), cap_serif(p, W - t, W, 52, 52, T=c.T, k=c.k),
-          foot(p, 0, t, 52, 52, T=c.T, k=c.k))
+    s.add(cap_serif(p, 0, t, 52, 0, T=c.T, k=c.k, curve=True), cap_serif(p, W - t, W, 52, 52, T=c.T, k=c.k, curve=True),
+          foot(p, 0, t, 52, 52, T=c.T, k=c.k, curve=True))
     bx, by = W - t - p.v(112, 104, 108, 102), -196 + br
     cr = on(bx, by, br, -20, sx)
     hook = [(W, 20), (W, -40), (W, -130, W - t - 4, -196, bx + rx * .9, -196),
@@ -632,7 +632,12 @@ def _ring_mark(p, letter):
     s.cut(oval(t, 30 + t, 536 - t, 634 - t, k=K))
     g, _, w, _ = get(heavier(p, 1.45), letter)
     k = .50
-    s.add(scaled(g, k, k, 268 - w * k / 2, 332 - 350 * k))
+    # centred on its ink, then moved left by part of its width where the letter is open on the right (the C's open
+    # side made it look pushed right: owner, 2026-12-16)
+    g = g if isinstance(g, Shape) else Shape(g)
+    x0, _, x1, _ = g.p.bounds
+    optical = {'C': .075, 'R': .02}.get(letter, 0) * (x1 - x0) * k
+    s.add(scaled(g, k, k, 268 - (x0 + x1) * k / 2 - optical, 332 - 350 * k))
     return s, 30, 536, 30
 
 

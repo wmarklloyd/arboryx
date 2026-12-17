@@ -440,17 +440,17 @@ def read(glyph):
     return cons
 
 
-def fit_font(font, label=''):
+def fit_font(font, label='', keep=()):
     """Redraw the simple glyphs of an open, unhinted TTFont in place. Returns {name: largest move}."""
     glyf, hmtx = font['glyf'], font['hmtx']
-    skip = skipped(font)
+    skip = skipped(font, keep)
     moved, todo = {}, {}
     for name in font.getGlyphOrder():
         g = glyf[name]
         if name not in skip and not g.isComposite() and g.numberOfContours > 0:
             todo[name] = read(g)
     keys = sorted({tuple(c) for cons in todo.values() for c in cons})   # many contours recur
-    with multiprocessing.Pool(min(os.cpu_count() or 4, 14)) as pool:
+    with multiprocessing.Pool(int(os.environ.get('ARBORYX_FIT_WORKERS') or min(os.cpu_count() or 4, 14))) as pool:   # fewer when memory is short
         cache = dict(zip(keys, pool.map(best_contour, [list(k) for k in keys], chunksize=6)))
     for name, cons in todo.items():
         g = glyf[name]
@@ -481,10 +481,11 @@ def fit_font(font, label=''):
     return moved
 
 
-def redraw(font, label):
-    """fit_font, then flatten any hump the moved points made. Returns the names of the changed glyphs."""
+def redraw(font, label, keep=()):
+    """fit_font, then flatten any hump the moved points made. Returns the names of the changed glyphs.
+    keep: glyphs drawn by hand with clean points already (handlc.py), left exactly as drawn."""
     import humps
-    moved = fit_font(font, label)
+    moved = fit_font(font, label, keep)
     humps.flatten(font, list(moved))
     return list(moved)
 

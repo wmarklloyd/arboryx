@@ -321,10 +321,11 @@ def e(p):
     outer = [(w, y0), (w, y0 + 4),
              (w, 424, w * .815, 532, w * .495, 532),
              (w * .185, 532, 0, 406, 0, 254),
-             (0, 98, w * .21, -12, w * .50, -12),
-             (w * .745, -12, w * .895, 48, w * .965, p.v(146, 150, 146, 150)),
-             (w * .795, p.v(178, 190, 178, 190)),
-             (w * .745, 90, w * .655, ib, w * .53, ib),
+             (0, 98, w * .21, -12, w * .555, -12),
+             # the c's lower terminal and cut (handlc._e, owner 2026-12-16)
+             (w * .75, -12, w * .895, 24, w, p.v(70, 82, 70, 82)),
+             (w - p.v(40, 52, 40, 50), p.v(110, 128, 108, 126)),
+             (w - p.v(86, 104, 84, 100), ib + 22, w * .66, ib, w * .53, ib),
              (w * .365, ib, O, 134, O, y0)]
     eye = [(O, y1),
            (O + 2, y1 + (it - y1) * .66, w * .335, it, w * .485, it),
@@ -564,14 +565,39 @@ def v(p):
 
 @glyph('w')
 def w(p):
+    """The hand-drawn Regular w (handlc._w, 2026-12-16) at every weight: the middle strokes cross below the x-height
+    (apex at 490, no serif), a heavy first and third stroke, light second and fourth; the counters' feet as drawn.
+    Measures are the hand drawing's (span 660 from the outer edge of the left arm at the x-height), scaled to the
+    face's width and weights; the top serifs are v's (_tops)."""
     hl, hr = _hw(p)
-    hl, hr = hl - p.v(4, 14, 4, 14), hr - p.v(2, 8, 2, 8)
-    W1 = p.v(392, 448, 380, 428)
-    off = W1 - hr                       # one apex in the middle, no ledge
-    flat = p.v(30, 46, 30, 44)
-    s = Shape(_vee(W1, hl, hr, flat), move(_vee(W1, hl, hr, flat), off))
-    _tops(p, s, [_varms(W1, hl, hr, flat)[0], _varms(W1, hl, hr, flat, dx=off)[1]])
-    return s, p.v(46, 36, 48, 36), off + W1, p.v(44, 34, 28, 22)
+    a, b = hl / 100, hr / 62                         # weight against the Regular
+    k = p.v(392, 448, 380, 428) / 392                # width against the Regular
+    S = 660 * k
+    fl = 24 * p.v(30, 46, 30, 44) / 30
+    tL, tM, tm, tr = 89 * a, 96 * a, 76 * b, 66 * b
+    vL, vR = .2515 * S, .712 * S
+    o1 = ln((0, 520), (vL, -10))                     # outer edge of the first stroke
+    i1 = lambda y: o1(y) + tL
+    m1r = lambda y: vL + fl + .414 * k * (y + 10)    # second stroke (light), right edge
+    m1l = lambda y: m1r(y) - tm
+    m2l = lambda y: vR - .45 * k * (y + 10)          # third stroke (heavy), left edge
+    m2r = lambda y: m2l(y) + tM
+    o4 = ln((S, 520), (vR + fl, -10))                # outer edge of the fourth stroke (light)
+    i4 = lambda y: o4(y) - tr
+
+    def meet(f, g, lo=-10, hi=520):
+        for _ in range(60):
+            m = (lo + hi) / 2
+            if (f(m) - g(m)) * (f(lo) - g(lo)) > 0: lo = m
+            else: hi = m
+        return (f(lo), lo)
+    apex = 490
+    c1, c2 = meet(i1, m1l), meet(m2r, i4)
+    crotch = meet(m2l, m1r)
+    s = Shape([(o1(520), 520), (i1(520), 520), c1, (m1l(apex), apex), (m2r(apex), apex), c2,
+               (i4(520), 520), (o4(520), 520), (vR + fl, -10), (vR, -10), crotch, (vL + fl, -10), (vL, -10)])
+    _tops(p, s, [(o1, i1), (i4, o4)])
+    return s, p.v(46, 36, 48, 36), S, p.v(44, 34, 28, 22)
 
 
 @glyph('y')
@@ -662,3 +688,25 @@ def k(p):
         _end(p, s, ln(top[0], (W - hl, 0)), ln(top[1], (W, 0)), 30, 22, y=0, up=True)
         feet(p, s, 0, rl=p.reach - 3, rr=p.reach - 8)
     return s, p.sb_st, W, p.v(30, 24, 24, 18)
+
+
+def _barred(p, ch, y, over):
+    """A letter crossed by a bar of the e's bar weight at height y, reaching `over` past its ink on each side."""
+    s, lsb, ref, rsb = LC[ch](p)
+    s = Shape(s) if not isinstance(s, Shape) else s
+    x0, _, x1, _ = s.p.bounds
+    t = p.v(58, 84, 56, 80)
+    s.add(rect(x0 - over, y - t / 2, x1 + over, y + t / 2))
+    return s.mapped(lambda x, yy: x + over, lambda x, yy: yy), lsb, ref + 2 * over, rsb
+
+
+@glyph('ɨ')
+def i_bar(p):
+    """ɨ (2026-12-16): the i crossed at the middle of the x-height."""
+    return _barred(p, 'i', 300, p.v(46, 50, 44, 48))
+
+
+@glyph('ʉ')
+def u_bar(p):
+    """ʉ (2026-12-16): the u crossed a little below the middle, past both stems."""
+    return _barred(p, 'u', 250, p.v(40, 44, 38, 42))

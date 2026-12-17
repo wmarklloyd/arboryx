@@ -373,8 +373,42 @@ def ttglyph(contours):
 
 
 # ------------------------------------------------------------------ shared parts
-def foot(p, x0, x1, rl, rr, y=0, T=None, k=None):
-    """Bottom serif under a stem x0..x1 with reaches rl / rr (0 = flush side), bracketed."""
+# The capital serif of the hand-drawn Regulars (handuc.py, owner 2026-12-15: "curved under the slabs"): no flat; one
+# curve leaves the stem upright DROP above the tip and arrives level at a tip TIPH thick (the lowercase flag's curve),
+# its handles 20 and 33 units for a 54-unit reach, scaled with the reach; past REACH the tip runs on level.
+REACH = 59
+
+
+def serif_tip(T):
+    """(tip thickness, drop) of the curved serif for a slab thickness T (Regular 44: 40, 45)."""
+    return T - 4, 45 + (T - 44) * .5
+
+
+def curved_foot(p, x0, x1, rl, rr, y=0, T=None):
+    rl, rr = rl * p.rx, rr * p.rx
+    T = p.T if T is None else T
+    th, drop = serif_tip(T)
+    top = y + th + drop + 6
+    c = [(x0 - rl, y), (x1 + rr, y)]
+    if rr:
+        e = min(rr, REACH)
+        f = e / 54
+        c += [(x1 + rr, y + th)] + ([(x1 + e, y + th)] if rr > e + .5 else [])
+        c += [(x1 + 33 * f, y + th, x1, y + th + drop - 20 * f, x1, y + th + drop)]
+    c += [(x1, top), (x0, top)]
+    if rl:
+        e = min(rl, REACH)
+        f = e / 54
+        c += [(x0, y + th + drop), (x0, y + th + drop - 20 * f, x0 - 33 * f, y + th, x0 - e, y + th)]
+        c += [(x0 - rl, y + th)] if rl > e + .5 else []
+    return c
+
+
+def foot(p, x0, x1, rl, rr, y=0, T=None, k=None, curve=False):
+    """Bottom serif under a stem x0..x1 with reaches rl / rr (0 = flush side), bracketed. curve: the capitals' curved
+    serif (curved_foot)."""
+    if curve:
+        return curved_foot(p, x0, x1, rl, rr, y, T)
     rl, rr = rl * p.rx, rr * p.rx
     T = p.T if T is None else T
     k = p.k if k is None else k
@@ -388,9 +422,9 @@ def foot(p, x0, x1, rl, rr, y=0, T=None, k=None):
     return c
 
 
-def cap_serif(p, x0, x1, rl, rr, y=700, T=None, k=None):
+def cap_serif(p, x0, x1, rl, rr, y=700, T=None, k=None, curve=False):
     """Top serif above a stem (the mirror of foot)."""
-    return flipy(foot(p, x0, x1, rl, rr, 0, T, k), y / 2)
+    return flipy(foot(p, x0, x1, rl, rr, 0, T, k, curve), y / 2)
 
 
 def flag(p, x0, x1, top, reach=None, th=None, rise=None):
@@ -480,7 +514,74 @@ def ln(p0, p1):
     return lambda y: p0[0] + (p1[0] - p0[0]) * (y - p0[1]) / (p1[1] - p0[1])
 
 
-def dserif(xl, xr, rl, rr, y=0, up=True, T=44, k=14):
+EDROP, ETURN = 78, 24          # the acute side of a slanted stroke's serif (handuc._dturn)
+
+
+def curved_dserif(xl, xr, rl, rr, y=0, up=True, T=44):
+    """The capitals' curved serif on a slanted stroke (handuc._dcurve, _dturn): where the edge leans away from the
+    tip, one curve along the edge into the level tip; where it leans over the tip, the curve turns upright first
+    (an extreme of its own) and then out to the tip. A reach of 0 leaves that side flush."""
+    s = 1 if up else -1
+    th, drop = serif_tip(T)
+    ty = y + s * th
+    ed = EDROP + (th - 40) * .5
+
+    def side(edge, d, reach):
+        """Path from the join on the edge out to the tip (list of points / cubics), and the join."""
+        lean = (edge(ty + s * 50) - edge(ty)) * d       # > 0: the edge runs under the tip (acute)
+        if lean <= 2:
+            e = min(reach, REACH)
+            f = e / 54
+            jy = y + s * (th + drop)
+            j = (edge(jy), jy)
+            ex = edge(ty)
+            out = [(edge(jy - s * 20 * f), jy - s * 20 * f, ex + d * 33 * f, ty, ex + d * e, ty)]
+            if reach > e + .5:
+                out += [(ex + d * reach, ty)]
+            return j, out
+        jy, ey = ty + s * ed, ty + s * ETURN
+        j = (edge(jy), jy)
+        ex = j[0] + .5 * (edge(ey) - j[0])
+        tip = (ex + d * reach, ty)
+        h = .45 * (ey - jy)
+        return j, [(edge(jy + h), jy + h, ex, ey - h, ex, ey),
+                   (ex, ey - s * .55 * abs(ty - ey), tip[0] - d * .55 * abs(tip[0] - ex), ty, tip[0], ty)]
+
+    def reverse(j, out):
+        pts = [j] + [q[-2:] for q in out]
+        res = []
+        for i in range(len(out) - 1, -1, -1):
+            q = out[i]
+            res.append((q[2], q[3], q[0], q[1], *pts[i]) if len(q) == 6 else pts[i])
+        return res
+
+    yin = y + s * (th + max(drop, ed) + 10)
+    if rr:
+        jr, outr = side(xr, 1, rr)
+        endr = outr[-1][-2]
+    else:
+        jr, outr, endr = None, None, xr(y)
+    if rl:
+        jl, outl = side(xl, -1, rl)
+        endl = outl[-1][-2]
+    else:
+        jl, outl, endl = None, None, xl(y)
+    c = [(endl, y), (endr, y)]
+    if rr:
+        c += [(endr, ty)] + reverse(jr, outr)     # up to the tip, then back along the curve to the join
+    c += [(xr(yin), yin), (xl(yin), yin)]
+    if rl:
+        c += [jl] + outl
+    return c
+
+
+def dserif(xl, xr, rl, rr, y=0, up=True, T=44, k=14, curve=False):
+    if curve:
+        return curved_dserif(xl, xr, rl, rr, y, up, T)
+    return _dserif(xl, xr, rl, rr, y, up, T, k)
+
+
+def _dserif(xl, xr, rl, rr, y=0, up=True, T=44, k=14):
     """Serif closing a diagonal stroke. xl, xr give the stroke's two edges at any height, y is the
     face of the serif, up=True for a foot. The brackets run tangentially into the slanted edges, so
     no ledge can form between serif and stroke. A reach of 0 leaves that side flush."""

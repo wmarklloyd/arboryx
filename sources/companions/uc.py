@@ -40,9 +40,9 @@ def stem(p, c, s, x0, w=None, top=True, bot=True, tl=None, tr=None, bl=None, br=
     s.add(rect(x0, 2, x0 + w, 698))
     r = c.r
     if top:
-        s.add(cap_serif(p, x0, x0 + w, r if tl is None else tl, r if tr is None else tr, T=c.T, k=c.k))
+        s.add(cap_serif(p, x0, x0 + w, r if tl is None else tl, r if tr is None else tr, T=c.T, k=c.k, curve=True))
     if bot:
-        s.add(foot(p, x0, x0 + w, r if bl is None else bl, r if br is None else br, T=c.T, k=c.k))
+        s.add(foot(p, x0, x0 + w, r if bl is None else bl, r if br is None else br, T=c.T, k=c.k, curve=True))
     return s
 
 
@@ -155,7 +155,7 @@ def t_head(p, c, W):
 
 
 def t_foot(p, c, x0):
-    return foot(p, x0, x0 + c.S, p.v(70, 58, 66, 56), p.v(70, 58, 66, 56), T=c.T, k=c.k)
+    return foot(p, x0, x0 + c.S, p.v(70, 58, 66, 56), p.v(70, 58, 66, 56), T=c.T, k=c.k, curve=True)
 
 
 @glyph('T')
@@ -390,8 +390,8 @@ def U_(p):
     S, t = c.S, c.thin
     W = S + t + p.v(420, 394, 404, 378)
     s = Shape()
-    s.add(cap_serif(p, 0, S, c.r - 6, c.r - 10, T=c.T, k=c.k))
-    s.add(cap_serif(p, W - t, W, c.r - 12, c.r - 10, T=c.T, k=c.k))
+    s.add(cap_serif(p, 0, S, c.r - 6, c.r - 10, T=c.T, k=c.k, curve=True))
+    s.add(cap_serif(p, W - t, W, c.r - 12, c.r - 10, T=c.T, k=c.k, curve=True))
     body = [(0, 698), (S, 698), (S, 244),
             (S, 128, S + (W - t - S) * .22, -12 + c.th, S + (W - t - S) * .58, -12 + c.th),
             (W - t - 62, -12 + c.th, W - t, 128, W - t, 270),
@@ -411,10 +411,10 @@ def _vee(W, hl, hr, flat, mx=None, bot=-12):
     return poly((0, 700), (hl, 700), (cx, cy), (W - hr, 700), (W, 700), (mx + flat / 2, bot), (mx - flat / 2, bot))
 
 
-def _end(p, c, s, xl, xr, left, right, top=True):
-    """Serif on a diagonal end, at the cap height or the baseline."""
+def _end(p, c, s, xl, xr, left, right, top=True, curve=True):
+    """Serif on a diagonal end, at the cap height or the baseline: the capitals' curved serif (kit.curved_dserif)."""
     left, right = left * p.rx, right * p.rx
-    s.add(dserif(xl, xr, left, right, y=700 if top else 0, up=not top, T=c.T, k=p.v(16, 22, 15, 20)))
+    s.add(dserif(xl, xr, left, right, y=700 if top else 0, up=not top, T=c.T, k=p.v(16, 22, 15, 20), curve=curve))
 
 
 def _arms(W, hl, hr, flat, mx=None, bot=-12):
@@ -475,8 +475,8 @@ def A_(p):
     bt = c.th - p.v(0, 8, 0, 8)
     s.add(poly((il(by) - 6, by), (ir(by) + 6, by), (ir(by + bt - 4) + 6, by + bt - 4),
                (il(by + bt - 4) - 6, by + bt - 4)))
-    _end(p, c, s, ol, il, 32, 38, top=False)
-    _end(p, c, s, ir, orr, 34, 34, top=False)
+    _end(p, c, s, ol, il, 32, 38, top=False, curve=False)     # the Regular A's flat feet (headline.A, pinned)
+    _end(p, c, s, ir, orr, 34, 34, top=False, curve=False)
     return s, p.v(30, 26, 8, 8), W, p.v(30, 26, 28, 26)
 
 
@@ -510,7 +510,7 @@ def Y_(p):
     s = Shape(left, right, rect(mx - S / 2, 2, mx + S / 2, jy + 4))
     _end(p, c, s, ln((0, 700), (mx - S / 2 + 4, jy - 46)), ln((hl, 700), (mx + S * .34, jy + 44)), 30, 30)
     _end(p, c, s, ln((W - hr, 700), (mx + S / 2 - hr * 1.35, jy - 6)), ln((W, 700), (mx + S / 2, jy - 6)), 32, 32)
-    s.add(foot(p, mx - S / 2, mx + S / 2, c.r + 8, c.r + 8, T=c.T, k=c.k))
+    s.add(foot(p, mx - S / 2, mx + S / 2, c.r + 8, c.r + 8, T=c.T, k=c.k, curve=True))
     return s, p.v(30, 26, 40, 36), W, p.v(30, 26, 8, 8)
 
 
@@ -560,10 +560,10 @@ def M_(p):
     s.add(poly((0, 700), (dt, 700), (bx, by), (mx + flat / 2, -12), (mx - flat / 2, -12)))
     s.add(poly((mx - flat / 2, -12), (mx + flat / 2, -12), (W - tr + 20, 640), (W - tr + 20, 700),
                (W - tr - 22, 700), (mx - flat / 2 - thin * .42, 78)))
-    s.add(cap_serif(p, 0, tl, 46, 0, T=c.T, k=c.k))
-    s.add(cap_serif(p, W - tr, W, 0, 46, T=c.T, k=c.k))
-    s.add(foot(p, 0, tl, 42, 42, T=c.T, k=c.k))
-    s.add(foot(p, W - tr, W, p.v(40, 34, 38, 32), 46, T=c.T, k=c.k))
+    s.add(cap_serif(p, 0, tl, 46, 0, T=c.T, k=c.k, curve=True))
+    s.add(cap_serif(p, W - tr, W, 0, 46, T=c.T, k=c.k, curve=True))
+    s.add(foot(p, 0, tl, 42, 42, T=c.T, k=c.k, curve=True))
+    s.add(foot(p, W - tr, W, p.v(40, 34, 38, 32), 46, T=c.T, k=c.k, curve=True))
     return s, p.v(70, 60, 64, 56), W, p.v(62, 58, 56, 52)
 
 
@@ -576,9 +576,9 @@ def N_(p):
     t, d = t * p.hx, d * p.hx
     s = Shape(rect(0, 2, t, 700), rect(W - t, -10, W, 700))
     s.add(poly((0, 700), (d, 700), (W, 30), (W, -10), (W - t - 6, -10), (t - 8, 700 - (d - t) * .9)))
-    s.add(cap_serif(p, 0, t, 52, 0, T=c.T, k=c.k))
-    s.add(cap_serif(p, W - t, W, 52, 52, T=c.T, k=c.k))
-    s.add(foot(p, 0, t, 52, 52, T=c.T, k=c.k))
+    s.add(cap_serif(p, 0, t, 52, 0, T=c.T, k=c.k, curve=True))
+    s.add(cap_serif(p, W - t, W, 52, 52, T=c.T, k=c.k, curve=True))
+    s.add(foot(p, 0, t, 52, 52, T=c.T, k=c.k, curve=True))
     return s, p.v(66, 60, 62, 56), W, p.v(64, 60, 56, 52)
 
 
@@ -608,3 +608,8 @@ def J_(p):
     s = jay(p, c.S, c.r + e * .3, c.r + e * .3, bx, k=c.k, T=c.T)
     left = bx - p.v(52, 66, 49, 62) * p.bsx
     return s, -left - 8, c.S, p.v(94, 80, 88, 76) + e * .3
+
+
+# The hand-drawn capitals of the Regulars at every weight (handkit.py, 2026-12-16)
+import handkit  # noqa: E402
+handkit.install(UC)

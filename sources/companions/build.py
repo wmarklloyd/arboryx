@@ -29,6 +29,7 @@ from fontTools.ttLib import TTFont  # noqa: E402
 import polish  # noqa: E402
 import capital_w  # noqa: E402
 import rhythm  # noqa: E402
+import capkern  # noqa: E402
 from paths import BASE, ROOT  # noqa: E402
 
 OUT = os.path.abspath(os.environ.get('ARBORYX_COMPANION_DIR') or os.path.join(ROOT, 'build', 'companions'))
@@ -73,6 +74,7 @@ def package():
         font.save(os.path.join(ttf, f'{family}-Regular.ttf'))
     for style in ('Regular',) + STYLES:          # the spacing of the Latin letters, as agreed 2026-12-11
         rhythm.apply(os.path.join(ttf, f'Arboryx-{style}.ttf'), f'Arboryx-{style}')
+        capkern.apply(os.path.join(ttf, f'Arboryx-{style}.ttf'), f'Arboryx-{style}')   # the drawn capitals
     return ttf
 
 

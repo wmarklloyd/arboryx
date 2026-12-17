@@ -1,4 +1,4 @@
-﻿"""Narrow the proportional capital W and its marked forms after hinting.
+"""Narrow the proportional capital W and its marked forms after hinting.
 
 Applied once to freshly built fonts. Preserve point order and existing instructions;
 shift mark anchors with the narrowed body. Mono is intentionally excluded.
@@ -17,12 +17,17 @@ def apply(font):
     for name in NAMES:
         glyph = glyf[name]
         coords = list(glyph.coordinates)
-        starts = [i for i in range(len(coords) - len(original) + 1)
-                  if coords[i:i + len(original)] == original]
-        assert len(starts) == 1, (name, starts)
-        start = starts[0]
+        # the W's own contours: those within its height (the mark sits above the cap line or below the
+        # baseline). Not an exact copy of the W's points: the accented forms are refitted (fit.py) on their own.
+        body, s = set(), 0
+        for e in glyph.endPtsOfContours:
+            ys = [y for _, y in coords[s:e + 1]]
+            if min(ys) >= -30 and max(ys) <= 730:
+                body.update(range(s, e + 1))
+            s = e + 1
+        assert body and len(body) >= .7 * len(original), (name, len(body), len(original))
         for i, (x, y) in enumerate(coords):
-            if start <= i < start + len(original):
+            if i in body:
                 x = round(center + (x - center) * .97)
             glyph.coordinates[i] = (x + shift, y)
         glyph.recalcBounds(glyf)

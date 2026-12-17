@@ -153,9 +153,12 @@ def centre_tail(p, s, m, cap):
 
 
 # ---------------------------------------------------------------- shared constructions
-def aserif(xl, xr, left, right, y, up, T, k):
+def aserif(xl, xr, left, right, y, up, T, k, curve=False):
     """The serif of a diagonal end, as kit.dserif, but the side where the stroke leans away from its
-    serif (an open angle) is a plain corner: the tiny bracket of dserif shows there as a knob."""
+    serif (an open angle) is a plain corner: the tiny bracket of dserif shows there as a knob.
+    curve: the capitals' curved serif (kit.curved_dserif), which has no bracket knob."""
+    if curve:
+        return dserif(xl, xr, left, right, y=y, up=up, T=T, k=k, curve=True)
     s = 1 if up else -1
     yt, yk = y + s * T, y + s * (T + k)
     c = dserif(xl, xr, left, right, y=y, up=up, T=T, k=k)
@@ -419,7 +422,7 @@ def che(p, c, s):
     x1 = S + p.v(310, 286, 300, 278)
     th = c.th - p.v(2, 4, 2, 4)
     low = 270
-    s.add(cap_serif(p, 0, a, c.r - 8, c.r - 14, T=c.T, k=c.k))
+    s.add(cap_serif(p, 0, a, c.r - 8, c.r - 14, T=c.T, k=c.k, curve=True))
     s.add([(0, 698), (a, 698), (a, 478),
            (a, low + th + 54, a + 58, low + th, a + 160, low + th),
            (a + 228, low + th, x1 - 44, low + th + 18, x1 + 4, low + th + 40),
@@ -495,7 +498,7 @@ def yat_leg(p, c, s, x0, cn, hooked, clear=0):
     if hooked:
         s.add(hung_hook(p, x1, x2, 200, -12, x0 + S + p.v(126, 114, 120, 108) + clear, p.v(48, 62, 46, 58)))
     else:
-        s.add(foot(p, x1, x2, c.r - 8, c.r - 4, T=c.T, k=c.k))
+        s.add(foot(p, x1, x2, c.r - 8, c.r - 4, T=c.T, k=c.k, curve=True))
     return x2
 
 
@@ -505,7 +508,7 @@ def tshe_top(p, c, s, x0, short=0):
     S, th = c.S, c.th
     e = x0 + S + p.v(222, 192, 212, 184)
     s.add(rect(x0, 2, x0 + S, 699))
-    s.add(foot(p, x0, x0 + S, c.r - 2, c.r - 8 - short, T=c.T, k=c.k))
+    s.add(foot(p, x0, x0 + S, c.r - 2, c.r - 8 - short, T=c.T, k=c.k, curve=True))
     s.add(rect(28, 700 - th, e - 18, 700))
     left = min(10, x0 - c.th * 1.16 - 20)                    # the beak's bracket ends clear of the stem
     s.add(cap_left_beak(c, left, th, p.v(528, 520, 532, 524)))
@@ -556,7 +559,7 @@ def Lje(p):
     stem(p, c, s, x1, tl=0, tr=c.r - 18, br=0)
     s.add(rect(xl + w - 4, 700 - (th - 6), x1 + 2, 700))
     s.add(curved_leg(p, 700, xl, w, 372, p.ball, p.ball + 2))
-    s.add(cap_serif(p, xl, xl + w, 42, 0, T=c.T, k=c.k))
+    s.add(cap_serif(p, xl, xl + w, 42, 0, T=c.T, k=c.k, curve=True))
     soft_el(p, c, s, x1, right)
     return s, 22, right, p.v(42, 34, 40, 32)
 
@@ -728,14 +731,14 @@ def De(p):
     xr = W - 48 - S                             # left edge of the right stem
     lt, w = p.v(176, 166, 170, 160), p.v(68, 96, 64, 92)    # the thin leg: outer edge at the top, width
     s = Shape(rect(xr, 2, xr + S, 698))
-    s.add(cap_serif(p, xr, xr + S, 0, c.r - 8, T=c.T, k=c.k))
+    s.add(cap_serif(p, xr, xr + S, 0, c.r - 8, T=c.T, k=c.k, curve=True))
     s.add(rect(lt + w - 4, 700 - (c.th - 6), xr + 2, 700))
     b = p.v(112, 132, 108, 128)
     s.add([(lt, 700), (lt + w, 700), (lt + w, 430),
            (lt + w, 246, lt + 32, 118, lt - 24, shelf - 4),
            (lt - b, shelf - 4),
            (lt - 46, 150, lt, 288, lt, 482)])
-    s.add(cap_serif(p, lt, lt + w, 44, 0, T=c.T, k=c.k))
+    s.add(cap_serif(p, lt, lt + w, 44, 0, T=c.T, k=c.k, curve=True))
     s.add(rect(2, 0, W - 2, shelf))
     tabs(s, W, shelf, -150, c.th * .53, c.th * .62 + 11)
     return s, 26, W, 26
@@ -774,7 +777,7 @@ def El(p):
     stem(p, c, s, x1, tl=0)
     s.add(rect(xl + w - 4, 700 - (th - 6), x1 + 2, 700))
     s.add(curved_leg(p, 700, xl, w, 372, p.ball, p.ball + 2))
-    s.add(cap_serif(p, xl, xl + w, 42, 0, T=c.T, k=c.k))
+    s.add(cap_serif(p, xl, xl + w, 42, 0, T=c.T, k=c.k, curve=True))
     return s, 22, x1 + S, c.sb
 
 
@@ -795,7 +798,7 @@ def El_bgr(p):
     il = lambda y: ol(y) + thin
     ir = ln((W - foot_w, 0), (mx + flat / 2 - top_w, 706))
     for a, b, l, r in ((ol, il, 32, 38), (ir, orr, 34, 34)):
-        s.add(dserif(a, b, l * p.rx, r * p.rx, y=0, up=True, T=c.T, k=p.v(16, 22, 15, 20)))
+        s.add(dserif(a, b, l * p.rx, r * p.rx, y=0, up=True, T=c.T, k=p.v(16, 22, 15, 20), curve=True))
     return s, p.v(30, 26, 10, 10), W, p.v(30, 26, 28, 26)
 
 
@@ -861,7 +864,7 @@ def Ucyr(p):
            (ax_top - hr, top)])
     for xl, xr, l, r in ((ln((0, 700), (mx - flat / 2, 120)), lambda y: left_edge(y) + hl, 30, 30),
                          (lambda y: right_edge(y) - hr, right_edge, 32, 32)):
-        s.add(dserif(xl, xr, l * p.rx, r * p.rx, y=700, up=False, T=c.T, k=p.v(16, 22, 15, 20)))
+        s.add(dserif(xl, xr, l * p.rx, r * p.rx, y=700, up=False, T=c.T, k=p.v(16, 22, 15, 20), curve=True))
     return s, p.v(30, 26, 38, 34), W, p.v(30, 26, 8, 8)
 
 
@@ -917,7 +920,7 @@ def Ya(p):
         cy = max(yb + 26, min(low + 5, yb + c.th - 14))
     s.add(poly((top_l, yb + 6), (edge(cy), cy), (foot_r - 8, 0), (foot_r - 8 - hl, 0)))
     s.add(aserif(ln((top_l, yb + 6), (foot_r - 8 - hl, 0)), ln((top_l + hl, yb + 26), (foot_r - 8, 0)),
-                 22 * p.rx, 24 * p.rx, y=0, up=True, T=c.T, k=p.v(16, 22, 15, 20)))
+                 22 * p.rx, 24 * p.rx, y=0, up=True, T=c.T, k=p.v(16, 22, 15, 20), curve=True))
     return mirrored(s, foot_r), p.v(34, 28, 28, 22), foot_r, c.sb
 
 
