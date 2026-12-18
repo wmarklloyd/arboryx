@@ -270,6 +270,22 @@ def _C(p):
     return _shape(ops, -x0), c.sbr, x(606) - x0, p.v(26, 20, 18, 16)
 
 
+def _Schwa(p):
+    """Ə (2026-12-17): handuc._Schwa at the face's weights; its width follows the O's, its turned terminal the C's."""
+    from uc import C
+    c = C(p)
+    ko, kc = _ratio(p, 606, 640, 586, 620), _ratio(p, 556, 590, 538, 572)
+    x0 = 44
+    x = lambda v: x0 + (v - x0) * kc
+    t = c.tt / 57
+    bt = 57 * t
+    eo, ei = (x(606), 158), (x(606) - (606 - 568) * t, 158 + 20 * t)
+    with weight(p, c):
+        ops = H._Schwa(x0, x0 + 575 * ko, 98 * c.O / 100, 102 * c.O / 100, (350.5 - bt / 2, 350.5 + bt / 2),
+                       x(358), x(366), eo, ei, ib=-12 + 56 * t)
+    return _shape(ops, -x0), c.sbr, 575 * ko, c.sbr
+
+
 def _G(p):
     from uc import C
     c = C(p)
@@ -292,12 +308,12 @@ def _S(p):
     gr = 94 * (p.v(94, 136, 90, 130) * p.hx / 94) - 94          # the right (lower) one's
     from uc import C
     t = C(p).tt / 57
-    tw = 30 * _ratio(p, 48, 58, 44, 54)
+    tw = 48 * _ratio(p, 48, 58, 44, 54)                          # the vertical cuts (2026-12-17), as heavy as the face
     dy = (gl + gr) / 2                                           # the spine thickened as much as the bowls
-    ops = H._S(left=43, top=X(268), notch=(X(425), 669), beak=(X(458), X(474), 570), i_top=(X(270), 712 - 62 * t),
+    ops = H._S(left=43, top=X(268), corner=(X(478), 676), face_bot=540, tipw=tw, i_top=(X(270), 712 - 62 * t),
                i_left=(X(131) + gl, 530), spine=((X(131) + gl, 400 + dy), (X(494), 345 + dy)), right=(X(494), 180),
-               bot=X(266), notch2=(X(92), 34), beak2=(X(56), X(40), 130), i_bot=(X(262), -12 + 63 * t),
-               i_right=(X(400) - gr, 182), spine2=((X(400) - gr, 330 - dy), (43, 360 - dy)), tipw=tw)
+               bot=X(266), corner2=(X(38), 20), face_top2=160, i_bot=(X(262), -12 + 63 * t),
+               i_right=(X(400) - gr, 182), spine2=((X(400) - gr, 330 - dy), (43, 360 - dy)))
     return _shape(ops, -40 * k + 40 - 3), p.v(46, 38, 40, 34), X(494) - 40, p.v(46, 38, 36, 30)
 
 
@@ -479,6 +495,31 @@ def _J(p):
     return _shape(ops, -a), a - (ball[0] - rr) + 8, c.S, p.v(94, 80, 88, 76)
 
 
+def narrow_IJ(p, side=22):
+    """The IJ of the 573 cell (2026-12-17, the open item "IJ's narrow J"): the hand I and J both narrow. The I with
+    a lighter stem and shorter serifs; the J with the same stem, the hand J's curved top serif reaching left, and its
+    ball and hook (handuc._J) brought in to the room left between the I's foot serif and the J's stem. Returns the
+    shape in the cell's coordinates, with the ink from `side` to 573 - `side`."""
+    from uc import C
+    c = C(p)
+    S = c.S * p.v(.80, .74, .80, .74)
+    e = reach(c) * p.v(.75, .66, .75, .66)
+    r = 52 * p.ball / 51 * .86
+    gap = p.v(24, 20, 24, 20)
+    ai = side + e                                         # the I's stem
+    cx = ai + S + e + gap + r                             # the ball clears the I's foot serif
+    a = 573 - side - e - S                                # the J's stem, its right serif at the cell's side
+    span = a - cx
+    t = c.tt / 57
+    with weight(p, c):
+        H.S, H.REACH = S, min(H.REACH, e)
+        i = H._I(ai, e)
+        j = H._J(a, 2.1 * e, e, 200, a - .46 * span, (cx, 107), r, (a - .55 * span, -12 + 58 * t), 200)
+    s = _shape(i, 0)
+    s.add(_shape(j, 0))
+    return s, side, a + S, side + e
+
+
 def _Gamma(p):
     """Γ: the F's stem, serifs and top arm with its beak, no middle bar."""
     from uc import C
@@ -642,9 +683,9 @@ def _Psi(p):
     W = b2 - a1
     with weight(p, c):
         stem = _shape(H._I(117, reach(c)), -117)
-    stem = stem.mapped(lambda x, y: x + (W - c.S) / 2, lambda x, y: y)
+    sx = (w1 + W - w2 - c.S) / 2     # centred between the arms (the left arm is the heavier), so the counters match
+    stem = stem.mapped(lambda x, y: x + sx, lambda x, y: y)
     if p.mono:                       # condensed into the cell: the head serif would run into the arms' serifs
-        sx = (W - c.S) / 2
         stem.keep(kit.rect(-200, -50, W + 200, 560))
         stem.add(kit.rect(sx, 540, sx + c.S, 700))
     cup.add(*stem.contours())
@@ -673,7 +714,7 @@ def _Ubar(p):
 
 CAPS = {'Ɨ': _Ibar, 'Ʉ': _Ubar, 'Λ': _Lambda, 'Δ': _Delta, 'Σ': _Sigma, 'Ω': _Omega, 'Ψ': _Psi, 'Γ': _Gamma, 'Π': _Pi, 'Θ': _Theta, 'Ξ': _Xi, 'M': _M, 'N': _N, 'W': _W, 'K': _K, 'H': _H, 'I': _I, 'L': _L, 'E': _E, 'F': _F, 'T': _T, 'Z': _Z,
         'O': _O, 'Q': _Q, 'C': _C, 'G': _G, 'S': _S, 'U': _U, 'D': _D, 'P': _P, 'R': _R, 'B': _B, 'V': _V, 'X': _X,
-        'Y': _Y, 'J': _J}
+        'Y': _Y, 'J': _J, 'Ə': _Schwa}
 
 
 def install(uc_table):

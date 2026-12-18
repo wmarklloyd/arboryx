@@ -440,10 +440,35 @@ def read(glyph):
     return cons
 
 
+def _overlapping(g, glyf):
+    """True when the glyph's contours overlap or cross themselves."""
+    import pathops
+    p = pathops.Path()
+    g.draw(p.getPen(), glyf)
+    q = pathops.simplify(p)
+    return abs(abs(q.area) - abs(p.area)) > .5 or len(list(q.contours)) != len(list(p.contours))
+
+
+def _remade(font):
+    """Glyph names of the letters kin.py makes again from the redrawn ones."""
+    import kin
+    cmap = font.getBestCmap()
+    return {cmap[ord(c)] for c in kin.SPEC if ord(c) in cmap}
+
+
+def _hard(cons, font):
+    """Hard faults of contours [(x, y, on)] by the outline check (check_outline.py)."""
+    import check_outline
+    zones = font.__dict__.setdefault('_zones', check_outline.zones_of(font))
+    bad = check_outline.check([[(x, y, int(on)) for x, y, on in c] for c in cons], font['head'].unitsPerEm, zones)
+    return sum(v for k, v in bad.items() if k in check_outline.HARD)
+
+
 def fit_font(font, label='', keep=()):
     """Redraw the simple glyphs of an open, unhinted TTFont in place. Returns {name: largest move}."""
     glyf, hmtx = font['glyf'], font['hmtx']
     skip = skipped(font, keep)
+    strict = _remade(font)
     moved, todo = {}, {}
     for name in font.getGlyphOrder():
         g = glyf[name]
@@ -463,8 +488,13 @@ def fit_font(font, label='', keep=()):
             new.append(nc)
         if not changed:
             continue
+        if name in strict:                         # a remade letter: lines that bend by a unit or two made one
+            import kin
+            new = [[(x, y, bool(f)) for (x, y), f in kin._clamped(kin._straightened([((x, y), int(on)) for x, y, on in c]))]
+                   for c in new]
         flat = [p for c in new for p in c]
-        gap = hmtx[name][1] - g.xMin               # a few base glyphs place the outline by a different lsb
+        old_state = (g.coordinates, g.flags, g.endPtsOfContours)
+        clean_before = not _overlapping(g, glyf)
         g.coordinates = GlyphCoordinates([(x, y) for x, y, _ in flat])
         g.flags = array('B', [1 if on else 0 for _, _, on in flat])
         ends, total = [], 0
@@ -472,6 +502,13 @@ def fit_font(font, label='', keep=()):
             total += len(c)
             ends.append(total - 1)
         g.endPtsOfContours = ends
+        if clean_before and _overlapping(g, glyf):   # the moved points made the outline cross itself: keep the old one
+            g.coordinates, g.flags, g.endPtsOfContours = old_state
+            continue
+        if name in strict and _hard(new, font) > _hard(cons, font):   # a remade letter (kin.py): no new hard fault
+            g.coordinates, g.flags, g.endPtsOfContours = old_state
+            continue
+        gap = hmtx[name][1] - g.xMin               # a few base glyphs place the outline by a different lsb
         g.program = ttProgram.Program()
         g.program.fromBytecode(b'')
         g.recalcBounds(glyf)
@@ -485,9 +522,11 @@ def redraw(font, label, keep=()):
     """fit_font, then flatten any hump the moved points made. Returns the names of the changed glyphs.
     keep: glyphs drawn by hand with clean points already (handlc.py), left exactly as drawn."""
     import humps
+    import repair
     moved = fit_font(font, label, keep)
-    humps.flatten(font, list(moved))
-    return list(moved)
+    stepped = repair.clean_font(font, set(skipped(font, keep)), label)    # steps and combs at the joins of parts
+    humps.flatten(font, list(moved) + stepped)
+    return list(dict.fromkeys(list(moved) + stepped))
 
 
 if __name__ == '__main__':

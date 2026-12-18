@@ -350,3 +350,458 @@ def repair(font, names=None):
             #                         lsb that differs from xMin, and renderers place the glyph by it)
         report[name] = (done, notes)
     return report
+
+
+# --- every glyph of a finished face (2026-12-17) -------------------------------------------------------------------
+# The 2026-12-11 pass above covered only the Regulars' traced glyphs the owner reviewed. Built glyphs made from parts
+# in every face (polytonic Greek from its letters and marks, small capitals offset from the capitals, ꟈ ₦ ₱ № …) have
+# the same steps, and the Mono Bold small capitals M and N carried a comb: dozens of 1-unit zigzags where the outline
+# offset met the acute crotch. clean_font closes both in every simple glyph that has one.
+
+COMB_SHORT, COMB_RUN = 7.0, 4
+HAIR_ROOT, HAIR_OFF = 20.0, 4.0     # a hair is short, and the outline comes back to within HAIR_OFF of it
+HAIRS = []                          # (x, y) of each hair cut, for the proofs
+AREA_ALL = 600.0       # the hook joins of Ƈ Ɠ Ɖ Ↄ ∂ Ɑ … are 8-10 unit steps: closing one moves more than AREA (all looked at,
+#                        build/steps-2026-12-17/l12.png); only those twelve glyphs differ from AREA
+
+
+def _decomb(nodes, pieces):
+    """A comb: COMB_RUN or more consecutive short lines whose turns alternate. Its inner nodes go; one line is left."""
+    n = len(nodes)
+    if n < COMB_RUN + 3:
+        return nodes, pieces, 0
+    line = [pieces[k] is None and math.dist(nodes[k][:2], nodes[(k + 1) % n][:2]) < COMB_SHORT for k in range(n)]
+    turn = [_turn(nodes, pieces, k)[0] for k in range(n)]
+    drop = set()
+    k = 0
+    while k < n:
+        j = k
+        while j < n and line[j] and (j == k or turn[j] * turn[j - 1] < 0):
+            j += 1
+        if j - k >= COMB_RUN:                    # lines k .. j-1: nodes k+1 .. j-1 are inside the comb
+            drop.update(range(k + 1, j))
+            k = j
+        else:
+            k += 1
+    if not drop:
+        return nodes, pieces, 0
+    keep = [k for k in range(n) if k not in drop]
+    return [nodes[k] for k in keep], [pieces[k] for k in keep], len(drop)
+
+
+def _q(p0, c, p1, t):
+    return tuple((1 - t) ** 2 * p0[i] + 2 * t * (1 - t) * c[i] + t * t * p1[i] for i in (0, 1))
+
+
+def _back_over(B, c, E, A, u):
+    """Parameter where the piece B -(c)- E passes back over A along u (dot(P - A, u) = 0), or None."""
+    f = lambda t: ((_q(B, c, E, t) if c is not None else (B[0] + (E[0] - B[0]) * t, B[1] + (E[1] - B[1]) * t))[0] - A[0]) * u[0] + \
+        ((_q(B, c, E, t) if c is not None else (B[0] + (E[0] - B[0]) * t, B[1] + (E[1] - B[1]) * t))[1] - A[1]) * u[1]
+    if f(0) <= 0 or f(1) > 0:
+        return None
+    lo, hi = 0.0, 1.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if f(m) > 0 else (lo, m)
+    return hi
+
+
+def _despur(nodes, pieces):
+    """Hairs (2026-12-17): where two parts with a shared edge were joined, the outline can run out along a line and
+    come straight back (the feet of Ⅱ Ѫ ѫ, the bracket of a squeezed serif, the flag of ⅑ ⅙ ⅚ ⅞). The hair is cut
+    where the outline passes back over its root; a piece shorter than 2 units is dropped. -> nodes, pieces, cut."""
+    nodes, pieces = [list(q) for q in nodes], list(pieces)
+    cut = 0
+    for _ in range(64):
+        n = len(nodes)
+        if n < 4:
+            break
+        hit = None
+        for k in range(n):
+            j = (k + 1) % n
+            if math.dist(nodes[k][:2], nodes[j][:2]) < 2.0 and (pieces[k] is None or
+                                                               math.dist(nodes[k][:2], pieces[k]) < 2.5):
+                hit = ('short', k, j)
+                break
+            B = nodes[k][:2]
+            A = pieces[k - 1] if pieces[k - 1] is not None else nodes[k - 1][:2]
+            C = pieces[k] if pieces[k] is not None else nodes[j][:2]
+            u, v = (B[0] - A[0], B[1] - A[1]), (C[0] - B[0], C[1] - B[1])
+            lu, lv = math.hypot(*u), math.hypot(*v)
+            if lu and lv and (u[0] * v[0] + u[1] * v[1]) / (lu * lv) < -.996:
+                hit = ('hair', k, j)
+                break
+            if pieces[k - 1] is None and pieces[k] is None and lu and lv and min(lu, lv) <= 8 and \
+                    (u[0] * v[0] + u[1] * v[1]) / (lu * lv) < -.966:     # a short line back at 165° or more
+                hit = ('hair', k, j)
+                break
+        if hit is None:
+            break
+        kind, k, j = hit
+        if kind == 'short':                          # node k takes the piece after the short one
+            HAIRS.append(tuple(nodes[j][:2]))
+            pieces[k] = pieces[j]
+            del nodes[j], pieces[j]
+            cut += 1
+            continue
+        B = nodes[k][:2]
+        if pieces[k - 1] is None and pieces[k] is None:          # two lines head-on: the tip goes
+            if min(math.dist(nodes[k - 1][:2], B), math.dist(B, nodes[j][:2])) > HAIR_ROOT:
+                break
+            HAIRS.append(tuple(B))
+            del nodes[k], pieces[k]
+            cut += 1
+            continue
+        if pieces[k - 1] is None:                    # line A -> B, then the curve comes back over A
+            A = nodes[k - 1][:2]
+            un = ((B[0] - A[0]) / math.dist(A, B), (B[1] - A[1]) / math.dist(A, B))
+            c, E = pieces[k], nodes[j][:2]
+            t = _back_over(B, c, E, A, un)
+            if t is None or math.dist(A, B) > HAIR_ROOT:
+                break
+            P = _q(B, c, E, t)
+            if abs((P[0] - A[0]) * un[1] - (P[1] - A[1]) * un[0]) > HAIR_OFF:
+                break
+            HAIRS.append(tuple(B))
+            nodes[k] = [P[0], P[1], True]
+            pieces[k] = (c[0] + (E[0] - c[0]) * t, c[1] + (E[1] - c[1]) * t)
+        elif pieces[k] is None:                      # the curve comes in, the line B -> D goes back over it
+            D, c, Ap = nodes[j][:2], pieces[k - 1], nodes[k - 1][:2]
+            un = ((B[0] - D[0]) / math.dist(B, D), (B[1] - D[1]) / math.dist(B, D))
+            t = _back_over(B, c, Ap, D, un)
+            if t is None or math.dist(B, D) > HAIR_ROOT:
+                break
+            P = _q(B, c, Ap, t)
+            if abs((P[0] - D[0]) * un[1] - (P[1] - D[1]) * un[0]) > HAIR_OFF:
+                break
+            HAIRS.append(tuple(B))
+            nodes[k] = [P[0], P[1], True]
+            pieces[k - 1] = (c[0] + (Ap[0] - c[0]) * t, c[1] + (Ap[1] - c[1]) * t)
+        else:
+            break                                    # two curves meeting head-on: a pointed terminal, left as drawn
+        cut += 1
+    return nodes, pieces, cut
+
+
+def _split_extremes(nodes, pieces):
+    """Each quadratic piece that runs past its ends in x or y is split at that extreme (exact: same curve), so a
+    merged corner never leaves a curve's extreme without a point."""
+    out_n, out_p = [], []
+    n = len(nodes)
+    for k in range(n):
+        out_n.append(nodes[k])
+        c = pieces[k]
+        if c is None:
+            out_p.append(None)
+            continue
+        p0, p1 = nodes[k][:2], nodes[(k + 1) % n][:2]
+        ts = []
+        for a in (0, 1):
+            den = p0[a] - 2 * c[a] + p1[a]
+            if abs(den) > 1e-9:
+                t = (p0[a] - c[a]) / den
+                v = (1 - t) ** 2 * p0[a] + 2 * t * (1 - t) * c[a] + t * t * p1[a]
+                if .03 < t < .97 and (v - max(p0[a], p1[a]) > .5 or min(p0[a], p1[a]) - v > .5):
+                    ts.append(t)
+        if not ts:
+            out_p.append(c)
+            continue
+        t = min(ts, key=lambda t: abs(t - .5))      # one split per piece is enough for a quadratic in practice
+        q = tuple((1 - t) ** 2 * p0[a] + 2 * t * (1 - t) * c[a] + t * t * p1[a] for a in (0, 1))
+        c1 = tuple(p0[a] + (c[a] - p0[a]) * t for a in (0, 1))
+        c2 = tuple(c[a] + (p1[a] - c[a]) * t for a in (0, 1))
+        out_p.append(c1)
+        out_n.append([q[0], q[1], True])
+        out_p.append(c2)
+    return out_n, out_p
+
+
+def flagged(glyph, glyf):
+    for pts, fl in _contours(glyph, glyf):
+        if not any(fl):
+            continue
+        nodes, pieces = _nodes(pts, fl)
+        if steps(nodes, pieces) or _decomb(nodes, pieces)[2] or _despur([list(q) for q in nodes], list(pieces))[2] \
+                or len(nodes) < 3 or abs(_area(_serialise(nodes, pieces))) < 8:
+            return True
+    return False
+
+
+def _crossing(glyph, glyf):
+    import check_outline as chk
+    c, ends, fl = glyph.getCoordinates(glyf)
+    cons, s = [], 0
+    for e in ends:
+        cons.append([(c[i][0], c[i][1], fl[i] & 1) for i in range(s, e + 1)])
+        s = e + 1
+    return chk.check(cons).get('outline crosses itself', 0)
+
+
+def unite(glyph, glyf):
+    """An outline that crosses itself (a mark laid over a serif, three I's whose serifs overlap) made one by a union;
+    None when the union fails or leaves a crossing. pathops writes PostScript direction (outer contours
+    counter-clockwise): the result is reversed to TrueType's, then tidied (doubled points, slivers, tiny pieces)."""
+    import pathops
+    from fontTools.pens.ttGlyphPen import TTGlyphPen
+    from fontTools.pens.reverseContourPen import ReverseContourPen
+    path = pathops.Path()
+    glyph.draw(pathops.PathPen(path), glyf)
+    try:
+        path.simplify(fix_winding=True, keep_starting_points=True)
+    except pathops.PathOpsError:
+        return None
+    pen = TTGlyphPen(None)
+    path.draw(ReverseContourPen(pen))
+    g = pen.glyph()
+    g.recalcBounds(glyf)
+    if _crossing(g, glyf):
+        return None
+    tidied = polish_glyph(g, glyf, limit=5.0, need_better=False)
+    return tidied if tidied is not None else g
+
+
+# ---------------------------------------------------------------- last polish: tiny pieces, spikes, extremes
+def _tidy_soft(pts):
+    """Drop doubled points, lines shorter than 1.9 units, controls on their ends and points in the middle of a line."""
+    changed = True
+    while changed and len(pts) > 3:
+        changed = False
+        n = len(pts)
+        for i in range(n):
+            a, b, c = pts[i - 1], pts[i], pts[(i + 1) % n]
+            if not b[2]:
+                if b[:2] == a[:2] or b[:2] == c[:2]:
+                    del pts[i]; changed = True; break
+                continue
+            if a[2] and math.dist(a[:2], b[:2]) < 1.9:
+                del pts[i]; changed = True; break
+            if a[2] and c[2]:
+                d = (c[0] - a[0], c[1] - a[1]); L = math.hypot(*d)
+                u = (b[0] - a[0], b[1] - a[1]); v = (c[0] - b[0], c[1] - b[1])
+                if L and abs(d[0] * u[1] - d[1] * u[0]) / L <= 0.6 and u[0] * v[0] + u[1] * v[1] > 0:
+                    del pts[i]; changed = True; break
+    return pts
+
+
+def _drop_tiny(c):
+    """A curve between two nodes less than 4.5 apart becomes a line; a piece shorter than 1.9 loses its end node."""
+    changed = True
+    while changed and len(c) > 4:
+        changed = False
+        ons = [i for i, p in enumerate(c) if p[2]]
+        for k, i in enumerate(ons):
+            j = ons[(k + 1) % len(ons)]
+            if math.dist(c[i][:2], c[j][:2]) < 4.5 and (j - i) % len(c) > 1:
+                ctrl = {(i + m) % len(c) for m in range(1, (j - i) % len(c))}
+                c = [p for n, p in enumerate(c) if n not in ctrl]
+                changed = True
+                break
+            if math.dist(c[i][:2], c[j][:2]) < 1.9:
+                gone = {(i + m) % len(c) for m in range(1, (j - i) % len(c))} | {j}
+                c = [p for n, p in enumerate(c) if n not in gone]
+                changed = True
+                break
+    return c
+
+
+def _drop_spikes(c):
+    """A node where the outline turns back by more than 165 degrees over a short way (a hair) is dropped."""
+    import check_outline as chk
+    for _ in range(4):
+        hit = None
+        S = chk.segs(c)
+        for s, t in zip(S, S[1:] + S[:1]):
+            u = s[1] if s[1] and s[1] != s[2] else s[0]
+            v = t[1] if t[1] and t[1] != t[0] else t[2]
+            a1 = math.atan2(s[2][1] - u[1], s[2][0] - u[0])
+            a2 = math.atan2(v[1] - t[0][1], v[0] - t[0][0])
+            d = abs((math.degrees(a2 - a1) + 180) % 360 - 180)
+            if d > 165 and min(math.dist(s[0], s[2]), math.dist(t[0], t[2])) < 30:
+                hit = s[2]
+                break
+        if hit is None:
+            return c
+        k = next((i for i, p in enumerate(c) if p[2] and tuple(p[:2]) == tuple(hit)), None)
+        if k is None:
+            return c
+        c = c[:k] + c[k + 1:]
+    return c
+
+
+def _point_extremes(c):
+    """A quadratic piece with an interior extreme more than a unit past its ends is split there (implied ends made
+    explicit)."""
+    for _ in range(8):
+        n, done = len(c), False
+        for i in range(n):
+            q = c[i]
+            if q[2]:
+                continue
+            p0, p1 = c[i - 1], c[(i + 1) % n]
+            a = p0[:2] if p0[2] else ((p0[0] + q[0]) / 2, (p0[1] + q[1]) / 2)
+            b = p1[:2] if p1[2] else ((p1[0] + q[0]) / 2, (p1[1] + q[1]) / 2)
+            for k in (0, 1):
+                den = a[k] - 2 * q[k] + b[k]
+                if not den:
+                    continue
+                t = (a[k] - q[k]) / den
+                if not 0.05 < t < 0.95:
+                    continue
+                v = (1 - t) ** 2 * a[k] + 2 * t * (1 - t) * q[k] + t * t * b[k]
+                if not (v > max(a[k], b[k]) + 1 or v < min(a[k], b[k]) - 1):
+                    continue
+                lerp = lambda u, w: (u[0] + (w[0] - u[0]) * t, u[1] + (w[1] - u[1]) * t)
+                q1, q2 = lerp(a, q), lerp(q[:2], b)
+                m = lerp(q1, q2)
+                R = lambda z, on: (int(round(z[0])), int(round(z[1])), on)
+                rep = ([] if p0[2] else [R(a, True)]) + [R(q1, False), R(m, True), R(q2, False)] + \
+                      ([] if p1[2] else [R(b, True)])
+                c = c[:i] + rep + c[i + 1:]
+                done = True
+                break
+            if done:
+                break
+        if not done:
+            return c
+    return c
+
+
+POLISH = ('doubled point', 'tiny segment', 'two lines in one direction', 'spike', 'no point at an extreme',
+          'open or stray contour')
+
+
+def polish_glyph(glyph, glyf, limit=5.0, need_better=True):
+    """The last polish of an outline: tiny pieces, doubled points, hairs (spikes), slivers with no area and curves with
+    no point at an extreme. No point moves; points are dropped or a curve is split exactly. Returns the new glyph,
+    or None when nothing changed, the outline would move by more than limit units, or the hard faults would not
+    go down (need_better) or would go up."""
+    import numpy as np
+    import fit
+    import check_outline as chk
+    old = [[(int(x), int(y), bool(on)) for (x, y), on in zip(pts, fl)] for pts, fl in _contours(glyph, glyf)]
+    if need_better and not any(chk.check(old).get(k) for k in POLISH):
+        return None
+    new = []
+    for c in old:
+        c2 = _point_extremes(_tidy_soft(_drop_spikes(_drop_tiny(_tidy_soft(list(c))))))
+        if len(c2) < 3 or abs(_area(c2)) < 20:      # a sliver left by a union
+            continue
+        new.append(c2)
+    if new == old or not new:
+        return None
+    before, after = fit.hard(old), fit.hard(new)
+    if after > before or (need_better and after == before):
+        return None
+    A = np.vstack([chk.polyline(chk.segs(c)) for c in old])
+    B = np.vstack([chk.polyline(chk.segs(c)) for c in new])
+    if max(np.min(np.hypot(*(B - a).T)) for a in A) > limit:
+        return None
+    g = Glyph()
+    pts, flags, ends = [], bytearray(), []
+    for c in new:
+        pts += [(x, y) for x, y, _ in c]
+        flags += bytes(int(on) for _, _, on in c)
+        ends.append(len(pts) - 1)
+    g.coordinates, g.flags, g.endPtsOfContours = GlyphCoordinates(pts), flags, ends
+    g.numberOfContours = len(ends)
+    g.program = ttProgram.Program()
+    g.program.fromBytecode(b'')
+    g.recalcBounds(glyf)
+    return g
+
+
+def clean_glyph(glyph, glyf):
+    """(new glyph or None, steps closed, comb nodes dropped)."""
+    contours, done, combed = [], 0, 0
+    for pts, fl in _contours(glyph, glyf):
+        if not any(fl):
+            contours.append([(x, y, f) for (x, y), f in zip(pts, fl)])
+            continue
+        nodes, pieces = _nodes(pts, fl)
+        nodes, pieces, c = _decomb(nodes, pieces)
+        nodes, pieces, h = _despur(nodes, pieces)
+        combed += c + h
+        before = _area(_serialise(nodes, pieces))
+        for _ in range(8):
+            found = steps(nodes, pieces)
+            for k1, k2 in found:
+                res = _repair_one(nodes, pieces, k1, k2)
+                if res is None or abs(_area(_serialise(res[0], res[1])) - before) > AREA_ALL:
+                    continue
+                nodes, pieces = res[0], res[1]
+                done += 1
+                break
+            else:
+                break
+        if done or combed:
+            nodes, pieces = _split_extremes(nodes, pieces)
+        if len(nodes) < 3 or abs(_area(_serialise(nodes, pieces))) < 8:   # a sliver with no area left by a union
+            combed += 1
+            continue
+        contours.append(_serialise(nodes, pieces))
+    if not (done or combed):
+        return None, 0, 0
+    import fit                                   # rounding to whole units can leave a tiny line or two lines in one
+    contours = [fit.tidy([(int(round(x)), int(round(y)), bool(on)) for x, y, on in c]) for c in contours]
+    contours = [_point_extremes(_tidy_soft(_drop_tiny(c))) for c in contours]     # what rounding left
+    old = [[(int(x), int(y), bool(on)) for (x, y), on in zip(pts, fl)] for pts, fl in _contours(glyph, glyf)]
+    if fit.hard(contours) > fit.hard(old):       # direction: the repair must add no hard fault
+        return None, 0, 0
+    g = Glyph()
+    pts, flags, ends = [], bytearray(), []
+    for c in contours:
+        pts += [(x, y) for x, y, _ in c]
+        flags += bytes(int(on) for _, _, on in c)
+        ends.append(len(pts) - 1)
+    g.numberOfContours = len(ends)
+    g.coordinates, g.flags, g.endPtsOfContours = GlyphCoordinates(pts), flags, ends
+    g.program = ttProgram.Program()
+    g.program.fromBytecode(b'')
+    g.recalcBounds(glyf)
+    return g, done, combed
+
+
+def clean_font(font, skip=(), label=''):
+    """Steps and combs closed in every simple glyph not in skip; a glyph whose outline would cross itself keeps its
+    old one. Returns the names changed. hmtx keeps each glyph's gap between lsb and xMin."""
+    import fit
+    glyf, hmtx = font['glyf'], font['hmtx']
+    changed, closed, combed = [], 0, 0
+    united = polished = 0
+    for name in font.getGlyphOrder():
+        g = glyf[name]
+        if name in skip or g.isComposite() or g.numberOfContours <= 0:
+            continue
+        if _crossing(g, glyf):
+            u = unite(g, glyf)
+            if u is not None:
+                gap = hmtx[name][1] - g.xMin
+                glyf[name] = g = u
+                hmtx[name] = (hmtx[name][0], u.xMin + gap)
+                changed.append(name)
+                united += 1
+        if not flagged(g, glyf):
+            new, d, c = None, 0, 0
+        else:
+            new, d, c = clean_glyph(g, glyf)
+        last = polish_glyph(new if new is not None else g, glyf)
+        if last is not None:
+            new, polished = last, polished + 1
+        if new is not None and flagged(new, glyf):   # a step the first pass or the polish uncovered
+            again, d2, c2 = clean_glyph(new, glyf)
+            if again is not None:
+                new, d, c = again, d + d2, c + c2
+        if new is None:
+            continue
+        if not fit._overlapping(g, glyf) and fit._overlapping(new, glyf):
+            continue
+        gap = hmtx[name][1] - g.xMin
+        glyf[name] = new
+        hmtx[name] = (hmtx[name][0], new.xMin + gap)
+        changed.append(name)
+        closed += d
+        combed += c
+    changed = list(dict.fromkeys(changed))
+    print(f'steps {label}: {len(changed)} glyphs, {closed} steps closed, {combed} comb and hair points dropped, '
+          f'{united} crossing outlines united, {polished} polished', flush=True)
+    return changed

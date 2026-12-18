@@ -27,7 +27,13 @@ DENSITY.update({**dict.fromkeys('ШЩЖЮФЫЉЊҖ', .80), **dict.fromkeys('ш�
 CLOSE = set('ШЩЖҖшщжҗ')                 # three uprights in one cell: shorter serifs
 # Bold: further relief where a counter would close to a slit
 BOLD_RELIEF = {**dict.fromkeys('ЮЉЊ', .84), **dict.fromkeys('ЫЖҖ', .86), **dict.fromkeys('ШЩ', .93),
-               **dict.fromkeys('юыљњжҗ', .90), 'Ф': .92, 'ЂЋ': .96, 'Ђ': .94}
+               **dict.fromkeys('юыљњжҗ', .90), 'Ф': .92, 'ЂЋ': .96, 'Ђ': .94, 'Ψ': .88}
+# the width ratio of letters whose base drawing is no guide: Ə (2026-12-17) was as narrow in the base proportional
+# Regular as in the Mono; its hand drawings are 575 and 467 wide (handuc._Schwa, DRAWN and DRAWN_MONO)
+RATIO = {'Ə': 467 / 575}
+# letters that are their base letter plus a stroke, fitted the way the base letter is (2026-12-17: ł was rescaled by its
+# own base-font ratio and came out a different l; Ɨ ɨ were narrowed although their bars fit)
+SAME_AS = {'ł': 'l', 'Ɨ': 'I', 'ɨ': 'i'}
 FULL = set('—_‗―')                      # meet the neighbouring cell
 SOFT = 12.0
 # Mono Italic and Bold Italic, applied after the fitting (owner: some characters could be aligned
@@ -51,6 +57,7 @@ class Mono:
         self.prop = TTFont(os.path.join(BASE, 'Arboryx-Regular.ttf'))
         self.cache = {}
         self.report = {}
+        self.xmaps = {}
 
     def _box(self, font, ch):
         name = font.getBestCmap().get(ord(ch))
@@ -64,6 +71,7 @@ class Mono:
         if ch in FULL:
             return CELL + 4
         ratio = (m[1] - m[0]) / (q[1] - q[0]) if m and q else 1.0
+        ratio = RATIO.get(ch, ratio)
         cap = p.v(520, 530, 518, 528)
         if ch == 'u' and p.style == 'B':  # same counter as the n
             cap = 525
@@ -87,6 +95,24 @@ class Mono:
         return q
 
     def fit(self, p, ch):
+        key = SAME_AS.get(ch)
+        if key and key in self.drawn:
+            fitted = self.fit(p, key)
+            xmap = self.xmaps.get((p.style, key))
+            if xmap:                     # the base letter's own map and place: its stem, serifs and hook exactly
+                shape, _, ref, _ = self.drawn[ch](p)
+                base = self.drawn[key](p)[0].p
+                d = _offset(base, shape.p)                     # where the base letter stands in the drawing
+                b0, _, b1, _ = base.bounds                     # past the base letter's edges the stroke only moves
+
+                def f(x):
+                    x -= d
+                    return xmap(b0) + x - b0 if x < b0 else xmap(b1) + x - b1 if x > b1 else xmap(x)
+                shape = shape.mapped(lambda x, y: f(x), lambda x, y: y)
+                ref -= d
+                off = fitted[1] - ITALIC_NUDGE.get(key, 0) * p.italic + ITALIC_NUDGE.get(ch, 0) * p.italic
+                self.report[(p.style, ch)] = self.report.get((p.style, key))
+                return shape, off, xmap(ref), CELL - xmap(ref) - off
         shape, _, ref, _ = self.drawn[ch](p)
         x0, _, x1, _ = shape.p.bounds
         width = x1 - x0
@@ -96,8 +122,10 @@ class Mono:
             if box:                      # never much wider than the same letter of the Mono Regular
                 goal = min(goal, box[1] - box[0] + p.v(48, 52, 44, 50))
         k = goal / width
+        xmap = None                      # the horizontal map of the drawing, where the fitting is one
         if ch in DIRECT or (p.italic and ch in 'iı'):
             k = 1.0
+            xmap = lambda x: x
         elif ch == 'm' or (p.italic and ch in 'шщ'):     # the cursive sha is the m turned over
             s = p.S * p.v(.80, .66, .76, .63)
             q = self.compensated(p, 1.0, s / p.S)
@@ -130,6 +158,7 @@ class Mono:
                 return x + a * soft(x - base - s) - a * soft(base - x)
             shape = shape.mapped(fx, lambda x, y: y)
             ref = fx(ref, 0)
+            xmap = lambda x: fx(x, 0)
         elif abs(k - 1) > .015 or (ch.islower() and width > CELL - 2 * self.side(p)):
             dens = DENSITY.get(ch, .98 if ch.isupper() else .94 if k < .85 else 1.0)
             if p.bold:
@@ -166,6 +195,8 @@ class Mono:
             if ch.islower() and room < x1 - x0 <= room + 6:   # the last units of the clearance
                 c, k2 = (x0 + x1) / 2, room / (x1 - x0)
                 shape = shape.mapped(lambda x, y: c + (x - c) * k2, lambda x, y: y)
+                if xmap:
+                    xmap = (lambda f, c, k2: lambda x: c + (f(x) - c) * k2)(xmap, c, k2)
                 x0, _, x1, _ = shape.p.bounds
                 off = centre - (x0 + x1) / 2
             edge = self.side(p) if ch.islower() and x1 - x0 <= room + .5 else 8
@@ -174,6 +205,7 @@ class Mono:
             off = CELL / 2 - (x0 + x1) / 2
         if p.italic:
             off += ITALIC_NUDGE.get(ch, 0)
+        self.xmaps[(p.style, ch)] = xmap
         return shape, off, ref, CELL - ref - off
 
     def registry(self):
@@ -186,6 +218,20 @@ class Mono:
                 return kit.Shape(shape), lsb, ref, rsb
             return fn
         return {ch: fn_for(ch) for ch in self.drawn if len(ch) == 1 and ord(ch) in self.mono.getBestCmap()}
+
+
+def _offset(base, path):
+    """How far right of its own drawing the base letter stands inside `path` (the shift that leaves least of it
+    uncovered)."""
+    import pathops
+    from fontTools.pens.transformPen import TransformPen
+
+    def missing(dx):
+        q = pathops.Path()
+        base.draw(TransformPen(q.getPen(), (1, 0, 0, 1, dx, 0)))
+        return abs(pathops.op(q, path, pathops.PathOp.DIFFERENCE).area)
+    c = min(range(-120, 121, 4), key=missing)
+    return min(range(c - 4, c + 5), key=missing)
 
 
 def inside(shape, off):

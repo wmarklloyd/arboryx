@@ -6,6 +6,7 @@ import kit
 import handr
 
 LETTERS = 'ÆŒÐĐĦŁŦØÞŊƗɄ©®' + 'ΓΠΘΞΛΔΣΩΨ' + 'æœðđħłŧøþŋßĸſɨʉ'
+MONO_ONLY = 'Ĳĳ'          # the Mono IJ and ij (2026-12-17); the proportional ones are the Regular's own I J i j
 
 
 def redraw(font, mono, assemble):
@@ -15,7 +16,7 @@ def redraw(font, mono, assemble):
     fitter = Mono(HAND) if mono else None
     cmap = font.getBestCmap()
     names, advances, centre = [], {}, {}
-    for ch in LETTERS:
+    for ch in LETTERS + (MONO_ONLY if mono else ''):
         if ord(ch) not in cmap or ch not in HAND:
             continue
         if mono:

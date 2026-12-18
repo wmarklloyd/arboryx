@@ -136,7 +136,7 @@ the traced tail was lumpy); and the notches and steps where traced parts were jo
 hook above, horn, ogonek, ff/fl, angle brackets, ℕ ℚ ≮ …), closed by `repair.py` in the glyphs it names
 (`APPROVED`; installed with the owner's approval 2026-12-11, study files `build/repair-2026-12-11/`). The
 new Mono Q moved ttfautohint's capital overshoot zone 713 → 712, so the other Mono faces were re-hinted too.
-38 Mono-only glyphs with steps (D N Ð Δ Ν ξ Æ …) are not yet reviewed or repaired. **Serif humps** (2026-12-11): the base
+The steps in other glyphs (38 Mono-only ones and the built glyphs of every face) are closed since 2026-12-17 by `repair.clean_font` (below). **Serif humps** (2026-12-11): the base
 fonts' serifs were joined to their stems by a smooth union, which also bulged the shared outer face 4–7 units
 past the cap line, baseline, x-height, descender or small-cap height (B K L M N P R U W X Y, Greek, IPA, small
 capitals; ~260 glyphs per Regular, ~110 per other face). `humps.py` flattens them in all eight faces
@@ -152,8 +152,8 @@ unbroken from the top corner to the foot). It lived only as a grafted outline in
 rebuilds from the pinned bases brought back the Dec 2 shape (S-bend, step in the diagonal, notch under the bar).
 `sevens.py` + `sevens.json` now pin U+0037 U+2077 U+2087 U+2150 U+215E for all eight faces; `regular.py` and
 `hintit.py` patch them in before hinting, and `build.py` refuses `--install` when a face has a different 7. Never
-redraw it without the owner's word. Open: the Dec 3 weight review found it slightly light in upright Bold
-(`build/seven-controlled-sweep-2026-12-03/outcome.md`, +4–8 units suggested); not applied.
+redraw it without the owner's word. The Dec 3 weight review found it slightly light in upright Bold
+(`build/seven-controlled-sweep-2026-12-03/outcome.md`, +4–8 units suggested); applied 2026-12-17 as +7 (approved, `sevens.json`).
 **The 9 and the 6** (2026-12-11, installed with the owner's approval, all eight faces): the old 9 was the 6 turned over, and its bowl
 (65% of the figure) dwarfed its neighbours. `nines.py` draws a new 9 as a figure of its own with the 6's construction
 (ball terminal, same ring weights and hairlines): bowl about 95% as wide and 90% as high as before, chosen by the owner
@@ -181,18 +181,60 @@ lowercase are not redrawn.
 serifs on V X Y K; the J is now drawn here too (curved top serif, same ball and hook as `amp.jay`), so `amp.jay` survives only
 for IJ. `APPROVED` lists what goes into a build; A and R keep their earlier drawings. The hinting reference keeps the earlier
 capitals *and the small capitals made from them* (Mono, Greek, Cyrillic), so the other six faces and every zone stay as
-released. Open: IJ's narrow J, the horn letters Ơ Ư. Scratch build and proofs: `build/capitals-2026-12-15/`.
+released. The horn letters Ơ Ư are built on the new O U (`derived.horns`); the Mono IJ is `handkit.narrow_IJ` (2026-12-17). Scratch build and proofs: `build/capitals-2026-12-15/`.
 **Spacing and accent hinting after the capitals** (2026-12-16, installed with the owner's approval, all eight faces): the
 proportional Regular's capital sidebearings and their pairs in `rhythm.json` were refitted so each pair keeps the optical gap
 it had in the 2026-12-11 release (proximity measure; changes capped at 60 units, so Cy Cv stay ~25-30 looser: the new C's
 tail is shorter); the lowercase + capital and punctuation pairs are `capkern.py` + `capkern.json`, applied after
 `rhythm.apply`. `hint.py`: up to 24 px (`TEXT_PPEM`) an accent gets a 1 px lift unless it has a whole clear pixel row
 (`TEXT_CLOSED` 1.0; above 24 px 0.5 as before: lifts at every size made Bold Italic ä too long for FreeType v35). Only
-hinting changed in the other seven faces. Open: ~40 capitals derived from the old drawings (Ø Đ Ħ Ł Ŧ Ɓ Ƒ Ʉ Ⱳ …).
+hinting changed in the other seven faces. The capitals derived from the old drawings (Ø Đ Ħ Ł Ŧ …) were redrawn on 2026-12-16 (`derived.py`, horns `derived.horns`; IPA and African forms `kin.py`).
 Study files `build/pro-pass-2026-12-15/` (kerncheck.py, capfit.py, accentgap.py; build in `build2/`).
-**Version 3.100** (2026-12-16, installed with the owner's approval from `build/harmonize-2026-12-16/draft7/ttf`, all eight faces; not yet committed or pushed. Bold, Italic and Bold Italic harmonized with the Regulars' hand drawings: `handkit.py` capitals incl. the R (`_R`), the serif @ (`punct.at`), centred © ®; record in `docs/WEIGHTS_HARMONIZATION.md`; replaced fonts and zip in `draft7/replaced/`): the hand-drawn
+**Version 3.100** (2026-12-16, installed with the owner's approval from `build/harmonize-2026-12-16/draft7/ttf`, all eight faces; committed and pushed as e9deb9f. Bold, Italic and Bold Italic harmonized with the Regulars' hand drawings: `handkit.py` capitals incl. the R (`_R`), the serif @ (`punct.at`), centred © ®; record in `docs/WEIGHTS_HARMONIZATION.md`; replaced fonts and zip in `draft7/replaced/`): the hand-drawn
 lowercase and capitals of both Regulars, the spacing and accent hinting above, and the e's lower tail made the c's
 (same curve and cut terminal, `handlc._e`; approved 2026-12-16). `polish.VERSION` sets it.
+**Draft 23 installed** (2026-12-17, owner: "Install draft 23"; from `build/harmonize-2026-12-16/draft23/ttf`, all eight faces; replaced
+fonts, zip, readme picture and SHA-256 record in `draft23/replaced/20261217-171605/`; zip and readme picture refreshed; not yet
+committed): everything below since 3.100 (kin letters, Ə, the hooks, the S, the Mono IJ, the Bold 7, `repair.clean_font`, the small
+items). The version string is still 3.100 (`polish.VERSION`).
+**IPA and African letters after 3.100** (2026-12-16, scratch build `build/harmonize-2026-12-16/draft13/ttf`, not installed):
+`kin.py` makes about 55 letters per face again from the face's redrawn letters (turned/mirrored forms, hooks and tails,
+bars, Ɵ ɵ; see `docs/WEIGHTS_HARMONIZATION.md`), called from `regular.draft_glyphs` and `hintit.kinned`; Ψ centred between
+its arms; capkern also edits glyph pairs that come before the class matrix (Italic tX and eight f + capital pairs had never
+applied); `fit.py` keeps the old outline when fitting would overlap (and, for kin letters, add a hard fault).
+**The capital Ə** (2026-12-17, drawn at the owner's request and approved; scratch build `build/harmonize-2026-12-16/draft16/ttf`,
+not installed): `handuc._Schwa`, the turned e at capital height: the C's lower half turned over (its clean cut, opened 25 units),
+a closed bowl on the O's curve below, the bar across the middle at the thin weight. It is in `handuc.APPROVED` (`DRAFT` holds
+drawings awaiting approval, which go into scratch builds only);
+`handkit._Schwa` carries it into the other weights; Mono width from `mono.RATIO`; spaced against the O (`handuc._sides_as`,
+`space.SIDES_AS`, `rhythm.FOLLOW`). Study files `build/schwa-2026-12-17/`.
+**The hooks of Ɓ Ɗ Ƥ Ƙ Ƴ ƴ Ⱳ ⱳ** (2026-12-17, redrawn at the owner's request and approved the same day; scratch build
+**The capital S** (2026-12-17, after Cambria's S at the owner's request; approved in all eight faces the same day): `handuc._S` ends each arm in a vertical cut (the arc full weight into the corner, the cut 48 wide at its foot and
+about 136 deep, its inner edge leaving the foot on a slant); the earlier beak-and-hollow drawing is kept as `_S_beak`.
+`handkit._S` carries it into Bold and the italics, `DRAWN_MONO['S']` into the Mono. The cuts put ink at the edges where the
+beak left white, so the S's pinned sidebearings in `rhythm.json` were widened (Regular +8/+8, Bold +6/+10, Italic +8/+9, Bold
+Italic +7/+8) to give back draft 18's optical gaps (proximity measure, mean change within 2 units). Study files `build/s-2026-12-17/`.
+**Finishing the open items** (2026-12-17, owner: "Finish them all"; scratch build `build/harmonize-2026-12-16/draft21/ttf`):
+the Mono IJ drawn in the hand style (`handkit.narrow_IJ`, via `latin.ij`; approved by the owner); the Mono italic ĳ keeps its i clear of the j;
+Mono ł Ɨ ɨ take their base letter's fit (`mono.SAME_AS`); `repair.clean_font`, run by `fit.redraw` in every face, closes
+steps (area gate `AREA_ALL`), combs (Mono Bold small-cap M N), hairs (`_despur`: Ⅱ Ѫ ѫ …) and outlines that cross
+themselves (union; Mono Greek capitals with breathings), adding no hard fault and moving no glyph by more than 0.75% of its
+ink (study `build/steps-2026-12-17/`); kin.py remakes ɯ Ʊ Ɐ Ǝ ɉ in every face (`kin.FORCE`) and builds ǥ on ɡ; the upright
+Bold 7 diagonal +7 through the middle (`sevens.json`, approved by the owner 2026-12-17, `build/seven-weight-2026-12-17/`). The small items after
+(owner: "Fix them now"; scratch build `build/harmonize-2026-12-16/draft23/ttf`, study `build/small-2026-12-17/`): the pinned
+fractions ⅐ ⅑ ⅙ ⅚ ⅞ in `nines.json` / `sevens.json` cleaned in all eight faces (tiny pieces, doubled and collinear points, the
+1-unit notch at the slash's top, points at curve extremes; points dropped or curves split, at most 5 units of change at a
+corner kink; backups `build/small-2026-12-17/*-before.json`); `repair.unite` now reverses pathops' PostScript direction (the
+outlines united in drafts 20-21 had their contours the wrong way round) and tidies the union; `repair.polish_glyph`, the last
+step of `clean_font`, drops tiny pieces and hairs and splits curves at extremes in every glyph when that lowers its hard faults
+and moves nothing more than 5 units; `clean_glyph` polishes what rounding leaves before its fault check (Bold ɑ.sc, Italic ν.sc,
+Mono Ὕ now close their steps).
+`build/harmonize-2026-12-16/draft18/ttf`, not installed): the old hooks were about one stem wide and read as serifs at text size.
+`kin.py` method `curl` cuts the stroke's end off and draws the J's hook turned up (`_curl`: a ball with a counter between it and
+the stroke, `CURL`; the Ƙ's hook, between stem and arm, is smaller). In the Mono a smaller hook (`CURL_MONO`) and the letter
+narrowed to the cell (`_condensed`, `MONO_SIDE` 18). A ball at the right edge (Ƴ ƴ) gets its own sidebearing (`HOOK_SIDE`).
+`kin._clamped` (also in `fit.py` for kin letters) draws back handles that carried a curve 1-2 units past its points. Ƭ keeps its hook;
+Ƈ Ɠ ƈ ɓ ɗ ƙ ƥ ƭ are unchanged. Study files `build/hooks-2026-12-17/`.
 **The figures are settled** (owner, 2026-12-11): 1 2 3 4 5 8 stay as they are in `specimens/arboryx.png`. A redraw of the whole set was
 rejected; it is kept, unused, in
 `build/set-aside-figure-redraw-2026-12-11/`. Change only the character the owner names and show it beside the readme picture.

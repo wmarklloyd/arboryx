@@ -64,6 +64,19 @@ def dehint(src, out):
     assert not hint.is_hinted(out), out
 
 
+def kinned(path, base, mono, italic):
+    """The IPA and African letters made again from the face's redrawn letters (kin.py), anchors moved with them."""
+    import kin
+    import letters
+    font = TTFont(path)
+    names, _, centre, report = kin.apply(font, base, mono, italic)
+    letters.move_anchors(font, centre)
+    font.save(path)
+    font.close()
+    print(f'remade from the new letters in {os.path.basename(path)}: {len(names)};',
+          ' '.join(f'{c}: {why}' for c, why in report.items() if why != 'remade') or 'none skipped', flush=True)
+
+
 def redraw(path, label):
     """Clean points for every outline of the unhinted face, shapes kept (fit.py)."""
     import fit
@@ -92,6 +105,7 @@ def run(family):
         dehint(os.path.join(VDIR, base), src)
         sevens.patch(src, base[:-4].replace('ArboryxNew', 'Arboryx'))      # the agreed 7 (sevens.py)
         nines.patch(src, base[:-4].replace('ArboryxNew', 'Arboryx'))       # the redrawn 9 (nines.py)
+        kinned(src, os.path.join(BASE, f'{live}-{style}.ttf'), mono, 'Italic' in style)   # IPA, African (kin.py)
         flatten(src, base)                         # before the small capitals, which are made from the capitals
         if SMALLCAPS:
             add_smallcaps(src, style, mono)

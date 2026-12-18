@@ -25,7 +25,7 @@ from fontTools.misc.transform import Transform  # noqa: E402
 from fontTools.pens.basePen import decomposeQuadraticSegment  # noqa: E402
 from fontTools.pens.recordingPen import RecordingPen  # noqa: E402
 from fontTools.pens.transformPen import TransformPen  # noqa: E402
-from pathops import LineCap, LineJoin, Path, PathOp, PathPen, op  # noqa: E402
+from pathops import simplify, LineCap, LineJoin, Path, PathOp, PathPen, op  # noqa: E402
 
 CAP_H = 700.0
 GROW = {'R': 3.5, 'B': 5.0, 'I': 3.5, 'BI': 5.0}       # outline offset per side
@@ -144,6 +144,8 @@ def build(font, p, cap_name, style, mono=False):
     band.stroke(2 * r, LineCap.BUTT_CAP, LineJoin.MITER_JOIN, MITER)
     band.convertConicsToQuads()
     grown = op(path, band, PathOp.UNION, clockwise=True)
+    if abs(grown.area) < .5 * abs(path.area):    # skia can lose the union to a sub-unit segment: simplify the band
+        grown = op(path, simplify(band), PathOp.UNION, clockwise=True)
     cs = contours_of(grown)
     if mono:                                    # the cell is fixed: the small capital keeps the capital's centre
         cx = (bounds[0] + bounds[2]) / 2

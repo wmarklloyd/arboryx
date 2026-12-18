@@ -10,6 +10,8 @@ base/ or in the sources.
 sevens.json holds the outlines of U+0037, U+2077, U+2087, U+2150 and U+215E for all eight faces (TrueType points, as
 drawn; advances are those of the face). Every build patches them in before hinting: regular.py for the two
 Regulars, hintit.py for the other six faces. build.py refuses --install when a face has a different 7 (check()).
+The upright Bold 7 diagonal is 7 units heavier through its middle since 2026-12-17 (inner control point 14 units left,
+build/seven-weight-2026-12-17/; recommended by the Dec 3 weight review); approved by the owner the same day.
 Regenerate the data only on the owner's instruction: `python sevens.py --extract DIR` reads Jaspera[Mono]-<style>.ttf.
 """
 import json

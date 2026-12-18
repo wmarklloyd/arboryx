@@ -428,13 +428,19 @@ def longs(p, ch):
 @glyph('ĳ', 'Ĳ')
 def ij(p, ch):
     if ch == 'Ĳ' and p.mono:
-        return narrow_ij(p)
+        import handkit
+        return handkit.narrow_IJ(p)
     a, b = ('i', 'j') if ch == 'ĳ' else ('I', 'J')
     s1, l1, r1, rs1 = get(p, a)
     s2, l2, r2, rs2 = get(p, b)
     x = r1 + rs1 + l2 - p.v(26, 20, 26, 20)
     if ch == 'Ĳ':
         x = s1.p.bounds[2] + p.v(46, 38, 42, 36) - s2.p.bounds[0]
+    if ch == 'ĳ' and p.mono and p.italic:      # the i's exit stroke stays clear of the j's stem (2026-12-17: they
+        import pathops                         # met in the cell and the pair read as a y with a diaeresis)
+        band = lambda sh: pathops.op(sh.p, Shape([(-999, 0), (999, 0), (999, 360), (-999, 360)]).p,
+                                     pathops.PathOp.INTERSECTION).bounds
+        x = max(x, band(s1)[2] + .45 * p.S - band(s2)[0])
     s1.add(scaled(s2, 1, 1, x))
     return s1, l1, x + r2, rs2
 

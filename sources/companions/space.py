@@ -23,6 +23,7 @@ BLEND = .65
 LIMIT = 28
 SKIP = set('ªºĳĲﬀﬁﬂﬃﬄ')
 ITALIC_AS = {'a': ('d', 'd')}       # forms the Regular does not have: whose sides they resemble
+SIDES_AS = {'Ə': ('O', 'O')}        # redrawn wider than the base letter (2026-12-17): spaced as the O
 SYMMETRIC = set('AHIMOTUVWXYovwx')
 OPEN = set('ATVWXY')                # capitals whose zone extreme is a single point: may sit at 0
 POINTED = {'A': (-4, -4), 'X': (-2, -2), 'J': (-10, 14), 'v': (6, 6), 'w': (6, 6), 'x': (4, 6), 'y': (6, 6),
@@ -117,6 +118,7 @@ def spaced(drawn, regular=None, report=None, extra=None):
                 anchors[key] = (h[8] + h[6], h[9] + h[7])
             tl, tr = anchors[key]
             ml, mr = ITALIC_AS.get(ch, (ch, ch)) if p.italic else (ch, ch)
+            ml, mr = SIDES_AS.get(ch, (ml, mr))
             base = reg.sides(model)
             auto_l = tl + (reg.sides(ml)[0] - base[0]) - dl
             auto_r = tr + (reg.sides(mr)[1] - base[1]) - dr

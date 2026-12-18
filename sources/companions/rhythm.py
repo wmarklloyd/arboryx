@@ -78,6 +78,9 @@ def pairs_of(subtable):
             for r in ps.PairValueRecord} if subtable else {}
 
 
+FOLLOW = {'Ə': 'O'}     # spaced against the O before this step (handuc._sides_as, space.SIDES_AS): moves with it
+
+
 def moves(font, data):
     """(glyph -> (left, right) change, glyph -> letter it is on the left side of a pair, same for the right)"""
     glyf, hmtx, cmap = font['glyf'], font['hmtx'], font.getBestCmap()
@@ -108,6 +111,10 @@ def moves(font, data):
         pair = JOINED.get(ch if 0xFB00 <= cp < 0xFB05 else unicodedata.normalize('NFD', ch)[0])
         if pair and g not in move:
             move[g] = (change[pair[0]][0], change[pair[1]][1])
+    for ch, model in FOLLOW.items():
+        g = cmap.get(ord(ch))
+        if g and g not in move:
+            move[g] = change[model]
     return move, left, right
 
 

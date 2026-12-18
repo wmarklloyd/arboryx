@@ -457,7 +457,7 @@ def _J(a=235, el=84, er=59, ys=200, bot=150, ball=(31, 107), r=52, floor=(140, 4
             + tl(a, el)[:-1])
 
 
-def _S(left=43, top=268, notch=(425, 669), beak=(458, 474, 570), i_top=(270, 650), i_left=(131, 530),
+def _S_beak(left=43, top=268, notch=(425, 669), beak=(458, 474, 570), i_top=(270, 650), i_left=(131, 530),
        spine=((131, 400), (494, 345)), right=(494, 180), bot=266, notch2=(92, 34), beak2=(56, 40, 130),
        i_bot=(262, 51), i_right=(400, 182), spine2=((400, 330), (43, 360)), tipw=30, k=(0.4, 0.3), k2=(0.3, 0.3),
        lift=(680, 20), hh=(0.28, 0.55, 0.13, 0.35), hh2=(0.27, 0.55, 0.14, 0.39)):
@@ -485,6 +485,32 @@ def _S(left=43, top=268, notch=(425, 669), beak=(458, 474, 570), i_top=(270, 650
             ('C', (notch2[0] - hh2[1] * (notch2[0] - bl2), notch2[1]), (bl2 + hh2[2] * (notch2[0] - bl2), lift[1] + hh2[3] * (notch2[1] - lift[1])), (bl2, lift[1])),
             ('L', (bo2, lift[1])), ('L', (bo2, by2)), ('L', (bo2 + tipw, by2)),
             ('C', (bo2 + tipw, by2 - k2[0] * (by2 - i_bot[1])), (i_bot[0] - k2[1] * (i_bot[0] - bo2 - tipw), i_bot[1]), i_bot),
+            ('C', (i_bot[0] + 0.55 * (i_right[0] - i_bot[0]), i_bot[1]), (i_right[0], i_right[1] - 0.55 * (i_right[1] - i_bot[1])), i_right),
+            ('C', spine2[0], spine2[1], (left, 520))]
+
+
+def _S(left=43, top=268, corner=(478, 676), face_bot=540, tipw=48, i_top=(270, 650), i_left=(131, 530),
+       spine=((131, 400), (494, 345)), right=(494, 180), bot=266, corner2=(38, 20), face_top2=160,
+       i_bot=(262, 51), i_right=(400, 182), spine2=((400, 330), (43, 360)), k=(0.3, 0.5), k2=(0.3, 0.5),
+       arc=(0.5, 0.35), arc2=(0.5, 0.35)):
+    """The S (2026-12-17, approved by the owner, after Cambria's S: build/s-2026-12-17/): each arm stays full weight to
+    its end and stops in a vertical cut, the outer arc bending down into the corner, the cut's inner edge leaving its
+    foot on a slant and turning into the counter. Top right: corner (x of the outer face, its top), the face down to
+    face_bot, tipw wide at its foot; bottom left the same turned over (corner2, face_top2). The spine and the bowls
+    are those of the earlier drawing (_S_beak, the C's beak with a hollow before it, 2026-12-15)."""
+    cx, cy = corner
+    cx2, cy2 = corner2
+    return [('M', (left, 520)),
+            ('C', (left, 626), (top - 0.55 * (top - left), CAP + OV), (top, CAP + OV)),
+            ('C', (top + arc[0] * (cx - top), CAP + OV), (cx - arc[1] * (cx - top), cy + 0.45 * (CAP + OV - cy)), (cx, cy)),
+            ('L', (cx, face_bot)), ('L', (cx - tipw, face_bot)),
+            ('C', (cx - tipw, face_bot + k[0] * (i_top[1] - face_bot)), (i_top[0] + k[1] * (cx - tipw - i_top[0]), i_top[1]), i_top),
+            ('C', (i_top[0] - 0.55 * (i_top[0] - i_left[0]), i_top[1]), (i_left[0], i_left[1] + 0.55 * (i_top[1] - i_left[1])), i_left),
+            ('C', spine[0], spine[1], right),
+            ('C', (right[0], right[1] - 0.55 * (right[1] + OV)), (bot + 0.55 * (right[0] - bot), -OV), (bot, -OV)),
+            ('C', (bot - arc2[0] * (bot - cx2), -OV), (cx2 + arc2[1] * (bot - cx2), cy2 - 0.45 * (cy2 + OV)), (cx2, cy2)),
+            ('L', (cx2, face_top2)), ('L', (cx2 + tipw, face_top2)),
+            ('C', (cx2 + tipw, face_top2 - k2[0] * (face_top2 - i_bot[1])), (i_bot[0] - k2[1] * (i_bot[0] - cx2 - tipw), i_bot[1]), i_bot),
             ('C', (i_bot[0] + 0.55 * (i_right[0] - i_bot[0]), i_bot[1]), (i_right[0], i_right[1] - 0.55 * (i_right[1] - i_bot[1])), i_right),
             ('C', spine2[0], spine2[1], (left, 520))]
 
@@ -623,6 +649,42 @@ def _G(o_left=42, bot=358, top_x=349, notch=(522, 668), beak=(548, 564, 570), i_
                ('C', (bot - 0.6 * (bot - o_left), -OV), (o_left, 140), (o_left, 348))])
 
 
+def _Schwa(o_left=44, right=619, w=98, wl=102, bar=(322, 379), bot=358, ibot=366, end_out=(606, 158),
+           end_in=(568, 178), lift=(-10, -25), k=0.57, ki=0.56, ib=44):
+    """Ə: the turned e at capital height. Its upper half is the C's lower half turned over (the clean cut, as the e's
+    terminal is the c's), its lower half a closed bowl of the O's curve, the bar across the middle at the O's thin
+    weight (a bar inside a closed bowl, as Θ e). The outer left edge rises to the bar's top and turns into it, the
+    e's corner turned over. lift: (dx, dy) moves the terminal's cut along the curve, in the C's coordinates (down = shorter stroke, a wider aperture)."""
+    X = o_left + right                                    # the C turned about the middle of the letter's width
+    rot = lambda p: (X - p[0], CAP - p[1])
+    eo, ei = (end_out[0] + lift[0], end_out[1] + lift[1]), (end_in[0] + lift[0], end_in[1] + lift[1])
+    dx, dy = eo[0] - ei[0], eo[1] - ei[1]
+    n = (dx * dx + dy * dy) ** 0.5
+    ux, uy = -dy / n, dx / n
+    if uy < 0:
+        ux, uy = -ux, -uy
+    cx = (o_left + right) / 2
+    i_r = right - w                                       # the right side's inner edge (the C's i_left turned)
+    il = o_left + wl
+    icx = (il + i_r) / 2
+    b0, b1 = bar
+    outer = [('M', rot(eo)),
+             ('C', rot((eo[0] - 62 * ux, eo[1] - 62 * uy)), rot((bot + 0.42 * (eo[0] - bot), -OV)), rot((bot, -OV))),
+             ('C', rot((bot - 0.6 * (bot - o_left), -OV)), rot((o_left, 140)), (right, 350)),
+             ('C', (right, 350 - k * (350 + OV)), (cx + k * (right - cx), -OV), (cx, -OV)),
+             ('C', (cx - k * (cx - o_left), -OV), (o_left, b1 - k * (b1 + OV)), (o_left, b1)),
+             ('L', (i_r, b1)),
+             ('C', (i_r, b1 + 0.55 * (CAP - ib - b1)), rot((ibot - 0.57 * (ibot - (o_left + w)), ib)), rot((ibot, ib))),
+             ('C', rot((ibot + 0.45 * (ei[0] - ibot), ib)), rot((ei[0] - 56 * ux, ei[1] - 56 * uy)), rot(ei)),
+             ('L', rot(eo))]
+    inner = [('M', (il, b0)),
+             ('C', (il, b0 - ki * (b0 - ib)), (icx - ki * (icx - il), ib), (icx, ib)),
+             ('C', (icx + ki * (i_r - icx), ib), (i_r, b0 - ki * (b0 - ib)), (i_r, b0)),
+             ('L', (il, b0))]
+    return [[(op[0],) + tuple(_r(p) for p in op[1:]) for op in outer],
+            [(op[0],) + tuple(_r(p) for p in op[1:]) for op in inner]]
+
+
 def _D(a=117, w=94, e=EXT, flat=360, right=650, iflat=360, iright=554, thin=(53, 54), r=14):
     """The D: a stem with the capital serif on its outer side, the top and bottom hairlines running flat to flat
     (the counter's to iflat), the bowl round to its right extreme; the counter's corners at the stem lightly rounded."""
@@ -680,7 +742,7 @@ def _U(a1=101, w1=94, a2=584, w2=65, e=EXT, inner=((231, 50, 380), 232), outer=(
             + tl(a1, e)[:-1])
 
 
-DRAWN = {'J': _J(), 'B': _B(), 'D': _D(), 'U': _U(), 'C': _C(), 'G': _G(), 'O': _O(), 'K': _K(), 'P': _P(), 'S': _S(), 'Z': _Z(), 'V': _V(), 'X': _X(), 'Y': _Y(), 'Q': _Q(), 'W': _W(), 'M': _M(), 'N': _N(), 'H': _H(), 'I': _I(), 'L': _L(), 'E': _E(), 'F': _F(), 'T': _T()}
+DRAWN = {'J': _J(), 'B': _B(), 'D': _D(), 'U': _U(), 'C': _C(), 'G': _G(), 'O': _O(), 'K': _K(), 'P': _P(), 'S': _S(), 'Z': _Z(), 'V': _V(), 'X': _X(), 'Y': _Y(), 'Q': _Q(), 'W': _W(), 'M': _M(), 'N': _N(), 'H': _H(), 'I': _I(), 'L': _L(), 'E': _E(), 'F': _F(), 'T': _T(), 'Ə': _Schwa()}
 DRAWN_MONO = {'J': _J(353, 170, 63, 200, 263, (100, 107), 52, (245, 46), 200),
               'B': _B(98, 49, 308, (477, 521), (418, 378), (508, 202), 318, (403, 638, 298, 388), (66, 341, 321, 414)),
               'D': _D(82, 94, 46, 292, 527, 285, 431),
@@ -690,9 +752,8 @@ DRAWN_MONO = {'J': _J(353, 170, 63, 200, 263, (100, 107), 52, (245, 46), 200),
               'O': _O((48, 525), (149, 424)),
               'K': _K(74, 49, ((178, 352), -0.705, 80), ((500, 40), 0.515, 101), 43, 24, 43, 24),
               'P': _P(92, 46, 46, 335, 529, 292, 335, 432),
-              'S': _S(72, 280, (424, 673), (454, 470, 570), (281, 650), (160, 530), ((160, 400), (487, 345)), (487, 180), 278,
-                       (116, 31), (84, 68, 130), (278, 51), (393, 182), ((393, 330), (72, 360)), 30, (0.2, 0.45), (0.4, 0.3),
-                       (680, 20), (0.33, 0.49, 0.19, 0.45), (0.27, 0.53, 0.16, 0.41)),
+              'S': _S(72, 280, (474, 676), 540, 48, (281, 650), (160, 530), ((160, 400), (487, 345)), (487, 180), 278,
+                       (66, 20), 160, (278, 51), (393, 182), ((393, 330), (72, 360))),
               'Z': _Z(79, 87, 487, 499, 597, 105, 105, 560, 140, 96),
               'V': _V((276, 298), 0.297, 0.297, 98, 70, 48, 24),
               'X': _X((284, 358), 0.53, 100, -0.527, 72, 43, 24),
@@ -703,10 +764,12 @@ DRAWN_MONO = {'J': _J(353, 170, 63, 200, 263, (100, 107), 52, (245, 46), 200),
               'N': _N(79, 70, 425, 138, 193, 439, 502, 50), 'H': _H(74, 405, e=49), 'I': _I(240, e=151), 'L': _L(107, (58, 58), 58, 529, 200),
               'E': _E(97, 50, 499, 560, 402, (340, 404), 519, 140, 96),
               'F': _F(101, 50, (54, 54), 523, 560, 436, (330, 394), 96),
-              'T': _T(240, 57, 517, 560, 103, 96)}
+              'T': _T(240, 57, 517, 560, 103, 96),
+              'Ə': _Schwa(53, 520, 96, 100, (322, 379), 319, 325, (528, 156), (492, 176), (-10, -25))}
 
 
-APPROVED = 'BCDEFGHIJKLMNOPQSTUVWXYZ'     # approved by the owner (2026-12-15); only these go into a build (regular.py)
+APPROVED = 'BCDEFGHIJKLMNOPQSTUVWXYZƏ'    # approved by the owner (2026-12-15; Ə 2026-12-17); only these go into a build (regular.py)
+DRAFT = ''                               # drawings awaiting the owner's approval: in scratch builds only
 
 
 def glyph(ch, mono=False):
@@ -718,9 +781,40 @@ def glyph(ch, mono=False):
 def redraw(font, mono, assemble, letters=None):
     """Replace each drawn capital (and every glyph carrying its outline). Returns (names, advances, centre shifts)."""
     names, advances, centre = [], {}, {}
-    for ch in (letters or APPROVED):
+    for ch in (letters or APPROVED + DRAFT):
         more, widths, shifts = handr.replace_letter(font, ch, glyph(ch, mono), mono, assemble)
+        if ch in SIDES_AS and not mono:
+            widths, shifts = _sides_as(font, ch, SIDES_AS[ch], widths, shifts)
         names += [n for n in more if n not in names]
         advances.update(widths)
         centre.update(shifts)
     return names, advances, centre
+
+
+SIDES_AS = {'Ə': 'O'}    # spaced against the O (the base Ə, whose spacing replace_letter keeps, was a narrower drawing)
+
+
+def _sides_as(font, ch, model, widths, shifts):
+    """Space the proportional letter ch against model (already placed) as the companion faces space it (space.py,
+    space.SIDES_AS): the model's sidebearings, moved space.BLEND of the way to where the optical measure that
+    letters._placement uses would put ch. rhythm.apply then moves it with the model (rhythm.FOLLOW)."""
+    import letters
+    import space
+    cmap, glyf, hmtx = font.getBestCmap(), font['glyf'], font['hmtx']
+    name, ref = cmap[ord(ch)], cmap[ord(model)]
+    g, o = glyf[name], glyf[ref]
+    g.recalcBounds(glyf)
+    zl, zr, dl, dr = letters._measure(o, glyf, True)
+    nl, nr, ndl, ndr = letters._measure(g, glyf, True)
+    dxo = zl + dl - (nl + ndl)                              # where letters._placement would move ch
+    width_opt = hmtx[ref][0] - zr + dr + nr + dxo - ndr
+    opt_l, opt_r = g.xMin + dxo, width_opt - (g.xMax + dxo)
+    lo, ro = o.xMin, hmtx[ref][0] - o.xMax
+    left = int(round(lo + space.BLEND * (opt_l - lo)))
+    right = int(round(ro + space.BLEND * (opt_r - ro)))
+    dx = left - g.xMin
+    g.coordinates.translate((dx, 0))
+    g.recalcBounds(glyf)
+    width = g.xMax + right
+    hmtx[name] = (width, g.xMin)
+    return {**widths, name: width}, {**shifts, name: shifts.get(name, 0) + dx}

@@ -245,3 +245,109 @@ tail); Mono Bold Ψ counters; IPA/African letters other than Ɨ Ʉ ɨ ʉ; the R 
 move 3.00. hintqa pedantic 0 errors (all eight); alignment as released (ascender tip only). fontspector 0 FAIL
 (23 / 27 WARN, as before). Outline check equal to draft 5; R, @, ® no hard faults. R sidebearings: Bold 46/20,
 Italic -8/84, Bold Italic -12/78 (as released); Mono italic @ 15/14 and 10/9.
+
+## After 3.100: the three open items (2026-12-16, not installed)
+- **Italic tX**: the kern lookup holds a glyph pair t + X (4 units) ahead of the class matrix, so the class cell
+  capkern changed (90) never applied, not even in the release. `capkern.apply` now changes the glyph pair when one
+  comes first (`_glyph_pair`). The same was true of f + U V W X in Bold, Italic and Bold Italic; all nine pairs
+  are fitted to the optical gap of the 2026-12-11 release (within 1-2 units; Italic tX was 20 tight, fX 13 loose).
+- **Ψ** (`handkit._Psi`): the stem is centred between the arms' inner edges (the left arm is the heavier), so the
+  two counters are equal in every face (they differed by 9-47 units). Mono Bold and Bold Italic are relieved
+  (`mono.BOLD_RELIEF['Ψ'] = .88`): counters 76 / 80 at y 450, 57 / 61 at y 640 (were 33/80 and 16/63).
+- **IPA and African letters** (`kin.py`, called by `regular.draft_glyphs` and `hintit.kinned`): about 55 letters
+  per face made again from the face's redrawn letters: mirrored or turned (Ǝ Ɔ ɔ ɘ ǝ ə Ʌ ʌ Ɯ ɯ ɐ ɥ ɹ ʎ ʍ ɟ Ʊ Ɐ Ʃ),
+  hooks and tails grafted from the old glyph onto the new letter (Ɓ Ɗ Ƥ Ƙ Ƈ Ɠ Ƒ Ɲ Ɽ Ƴ Ⱳ ɓ ɗ ɖ ɦ ƙ ƃ ƥ ƭ ʈ ƈ ɲ ɽ ƴ ⱳ),
+  bars drawn as one rectangle at the old bar's height and reach (Ƀ ƀ Ᵽ ᵽ Ɍ ɍ Ɉ ɉ Ǥ ǥ), the tilde's wings set onto the
+  new stem (ɫ), and the bar of Ɵ ɵ. Every method first checks that the old glyph really was that transform of the old
+  letter, and skips it otherwise (Bold ɯ Ʊ Ɐ, the Mono italics' Ǝ, upright ǥ, whose old form is single-storey).
+  Tails of N R n r taper from the new stem to the old tail over 60 units (the Mono N's thin stem is 18 units
+  narrower than the old tail). Placement keeps the old sidebearings (proportional) or centre (Mono); anchors move
+  with the outline. Not covered, being drawings of their own: Ə (no capital drawing exists: needs one), Ɛ Ɣ Ʒ Ʊ Ʋ ʃ ɠ ƒ.
+- Guards added on the way: `fit.fit_font` keeps a glyph's old outline when fitting would make it overlap, and for
+  the kin letters when it would add a hard fault (and straightens their near-collinear lines); `scgen.build` retries
+  the outline union with a simplified band when skia loses it (an empty Mono Bold Italic ɠ small capital).
+- **Draft 13** (`build/harmonize-2026-12-16/draft13/ttf`): pins held (7, 9/6), no humps, letter spacing as pinned
+  (4/4). fontspector 0 FAIL, 23 / 27 WARN, the same items as the release. hintqa pedantic 0 errors in all eight;
+  alignment with the Regular as released (ascender tip only). Outline check: the remade letters and Ψ 100% free of
+  hard faults in every face (released 95-100%), 3-5 warnings per glyph (released 10-15), 46-48 points (58-63);
+  whole fonts unchanged (92-96%). Glyphs other than the remade letters, their small capitals and Ψ: identical to
+  draft 7. Kerning: only the nine pairs above moved (kerncheck over 1 872 capital pairs per face).
+
+## The capital Ə (2026-12-17, drawn at the owner's request, approved the same day, not installed)
+
+The base fonts' Ə was a narrow old drawing (475 wide, beside a 606 O), left as released by kin.py because no
+letter of the face turns into it. `handuc._Schwa` draws it as the turned e at capital height: the upper half is
+the C's lower half turned over (the clean cut, as the e's terminal is the c's; moved 25 units back along the curve,
+so the aperture is about as open as the lowercase ə's), the lower half a closed bowl of the O's curve, and the bar
+(the thin weight, 57 in the Regular, as in e and Θ) across the middle, 322-379; the outer left edge rises to the
+bar and turns into it, the e's corner turned over. Regular 575 wide (between C 562 and O 606), Mono Regular 467
+(O 477); 37-38 points. `handkit._Schwa` draws it at each face's weights (width with the O, terminal with the C);
+Mono width from `mono.RATIO` (the base Ə had the same width in both families, so the usual ratio left it unnarrowed).
+Spacing: the O's sidebearings moved 65% (space.BLEND) of the way to the optical measure, then moved with the O by
+rhythm.json (`rhythm.FOLLOW`): about 10 units less on the open left than the O, the same on the right. No kerning,
+as released. ə.sc follows the new capital.
+
+Draft 16 (`build/harmonize-2026-12-16/draft16/ttf`): the only glyphs changed from draft 13 are Ə and ə.sc. Pins,
+humps and letter spacing as before; fontspector 0 FAIL, the same WARN items as the release; hintqa pedantic 0
+errors in all eight; Ə and ə.sc 100% free of hard faults; kerncheck shows no pair moved.
+
+## The hooks of Ɓ Ɗ Ƥ Ƙ Ƴ ƴ Ⱳ ⱳ (2026-12-17, redrawn at the owner's request, approved the same day, not installed)
+
+The old hooks reached about one stem width past the stroke and read as serifs at text size. `kin.py` now has a method
+`curl`: the stroke's end is cut off and the J's hook is drawn turned up in its place (`_curl`): the stroke runs on into an arc,
+round a ball, with a counter left between ball and stroke (`CURL`: the counter grows with the square root of the stem, the ball
+with the stem). The Ƙ's hook stands between stem and arm, so it is smaller (its own `k`, and `k_mono`). Ɗ Ƥ ⱳ had the same small
+hook and were redrawn too; Ƭ keeps its hook (it reads); Ƈ Ɠ ƈ ɓ ɗ ƙ ƥ ƭ are unchanged.
+
+- Mono: a smaller hook (`CURL_MONO`), and a letter the hook pushed out of the 573 cell narrowed about its middle with its
+  vertical strokes given back their weight (`_condensed`; ink at least `MONO_SIDE` 18 from the cell edges, measured slanted in
+  the italics).
+- Proportional: advances grow with the hook (Regular Ɓ +67, Bold +156). A ball at the right edge (Ƴ ƴ) gets a right
+  sidebearing of at least 0.2 stem (`HOOK_SIDE`): in draft 17 the Bold Ƴ's ball, which hangs below the x-height, ran into a
+  following v w y (-20 units).
+- `kin._clamped`, applied to every kin letter (and in `fit.py` to them), draws back a handle that carried a curve 1-2 units past
+  its end points (a hard fault "no point at an extreme"). Other kin letters moved by at most 1.6% of their ink.
+- The small capitals of ɓ ɗ ƥ ƙ ƴ ⱳ are made from the hooked capitals, so they have the new hooks.
+
+Draft 18 (`build/harmonize-2026-12-16/draft18/ttf`): compared with draft 16 only these letters, their small capitals and the
+handle clean-up changed; pins, humps and letter spacing as pinned; fontspector 0 FAIL in both families with the same WARN lines
+as draft 7; hintqa pedantic 0 errors in all eight, alignment as draft 16; the eight hooked letters 100% free of hard faults in
+every face; no Latin pair changed; no pair with a hooked letter closer than 12 units that was not already as close in draft 16.
+Still weak: in Mono Regular at 16 px the hooks of Ƙ and Ƴ are small (the cell leaves little room). Proofs
+`build/hooks-2026-12-17/` (faces.png, text16-now/new.png, text24-now/new.png).
+
+## The open items finished, and the S (2026-12-17, owner: "Finish them all", "Approve the S"; draft 21, not installed)
+
+- **Mono IJ** (approved, owner: "Approve both"): a narrow I and J of the hand drawings sharing the cell (`handkit.narrow_IJ`): the I with a lighter stem and
+  shorter serifs, the J's ball and hook brought into the room beside the I's foot. Replaces the old narrow drawing.
+- **Mono ĳ** (italics): the i's exit stroke stood against the j's stem and read as ÿ; the j now stands 0.45 stem clear.
+- **Mono ł Ɨ ɨ**: fitted with their base letter's own map and place (`mono.SAME_AS`), so the bar letters match l I i.
+- **Steps, combs, hairs, crossings** in all eight faces (`repair.clean_font`, from `fit.redraw`): about 680 glyphs with
+  steps where parts were joined; ~1,100 comb points in the Mono Bold/Bold Italic small-cap M N; hairs in Ⅱ Ѫ ѫ and others;
+  16 crossing outlines united. Each repair must add no hard fault; XOR against draft 18 at most 0.75% of a glyph's ink.
+- **kin.py skips**: ɯ Ʊ Ɐ Ǝ ɉ remade in every face from the new letters (`kin.FORCE`, bar of forced letters found by
+  `_wide_band`); ǥ follows ɡ (single-storey, not redrawn).
+- **The Bold 7**: the inner diagonal control 14 units left (+7 through the middle), Bold and Mono Bold; approved (owner: "Approve both").
+- **Settled without change**: Mono italic @ (15/14 and 10/9 units of clearance); Mono Ƙ Ƴ ƴ hooks read at 13 and 16 px.
+- **The S**: vertical cut terminals in every face (`handuc._S`, `handkit._S`, `DRAWN_MONO['S']`), after Cambria's S; approved in all eight faces (owner: "that is good").
+  Spacing: S sidebearings in `rhythm.json` widened (Regular +8/+8, Bold +6/+10, Italic +8/+9, Bold Italic +7/+8), which
+  restores the optical gaps of draft 18 against every letter and punctuation mark (draft 21).
+
+## The small items (2026-12-17, owner: "Fix them now"; draft 23, not installed)
+
+- **Pinned fractions** ⅐ ⅑ ⅙ ⅚ ⅞ (all eight faces): the data in `nines.json` and `sevens.json` cleaned of tiny pieces,
+  doubled and collinear points and the 1-unit notch at the top of the slash (Mono Bold, Italic, Bold Italic), with points
+  added at curve extremes. Nothing moved; points only went or curves were split exactly, except three corner kinks of 3-5
+  units made one bevel. The 9, 6, 7 and their super/subscripts are untouched. Script `build/small-2026-12-17/fraccln.py`.
+- **Wrong contour direction after a union**: pathops writes outer contours counter-clockwise; `repair.unite` reverses them
+  to TrueType's direction and tidies the result (16 Mono glyphs: Ⅲ, Greek capitals with breathings, ᾚ ...).
+- **Last polish** in every face (`repair.polish_glyph`): tiny pieces, hairs, slivers and curves with no point at an extreme,
+  accepted only where hard faults go down and no part moves more than 5 units (arrows ↗ ↙, ? ¿, superscripts, Ų ...).
+- **Steps** in Bold ɑ small cap, Italic ν small cap and Mono Ὕ closed (`clean_glyph` polishes what rounding leaves).
+  A second step pass after the polish closes steps a removed tiny piece uncovers (₦ Ꟈ Ἇ ᾏ Ῥ in draft 22). Draft 23:
+  no steps, combs or wrong-way contours in any face; spikes only on pointed accent and ogonek tips; every change under
+  1.2% of a glyph's ink against draft 21.
+
+## Installed (2026-12-17)
+
+Draft 23 installed in `fonts/ttf` (owner: "Install draft 23"); replaced files in `build/harmonize-2026-12-16/draft23/replaced/20261217-171605/`.

@@ -298,6 +298,13 @@ def draft_glyphs(family, plain, lowercase=True):
         names += [n for n in more if n not in names]
         advances.update(widths)
         centre.update(shifts)
+        import kin                                                  # IPA and African letters made from them
+        more, widths, shifts, report = kin.apply(draft, plain, mono, False)
+        names += [n for n in more if n not in names]
+        advances.update(widths)
+        centre.update(shifts)
+        print(f'remade from the new letters in {family}: {len(more)};',
+              ' '.join(f'{c}: {why}' for c, why in report.items() if why != 'remade') or 'none skipped', flush=True)
     pinned = sevens.apply(draft, name[:-4])            # the 7 and its four dependents, as agreed 2026-12-03
     names += pinned
     advances.update({n: draft['hmtx'][n][0] for n in pinned})
@@ -398,7 +405,7 @@ def build(family):
         for g in smallr.apply(draft):
             names += [g] if g not in names else []
             advances[g] = draft['hmtx'][g][0]
-    refitted = fit.redraw(draft, name, [draft.getBestCmap()[ord(ch)] for ch in [*handlc.DRAWN, *handuc.APPROVED]])   # drawn clean
+    refitted = fit.redraw(draft, name, [draft.getBestCmap()[ord(ch)] for ch in [*handlc.DRAWN, *handuc.APPROVED, *handuc.DRAFT]])   # drawn clean
     draft.save(src)
     hint.make_controls(src, src)
     tmp = tempfile.NamedTemporaryFile(suffix='.ttf', delete=False).name
