@@ -310,9 +310,9 @@ def _S(p):
     t = C(p).tt / 57
     tw = 48 * _ratio(p, 48, 58, 44, 54)                          # the vertical cuts (2026-12-17), as heavy as the face
     dy = (gl + gr) / 2                                           # the spine thickened as much as the bowls
-    ops = H._S(left=43, top=X(268), corner=(X(478), 676), face_bot=540, tipw=tw, i_top=(X(270), 712 - 62 * t),
+    ops = H._S(left=43, top=X(268), corner=(X(478), 648), face_bot=540, tipw=tw, i_top=(X(270), 712 - 62 * t),
                i_left=(X(131) + gl, 530), spine=((X(131) + gl, 400 + dy), (X(494), 345 + dy)), right=(X(494), 180),
-               bot=X(266), corner2=(X(38), 20), face_top2=160, i_bot=(X(262), -12 + 63 * t),
+               bot=X(266), corner2=(X(38), 48), face_top2=160, i_bot=(X(262), -12 + 63 * t),
                i_right=(X(400) - gr, 182), spine2=((X(400) - gr, 330 - dy), (43, 360 - dy)))
     return _shape(ops, -40 * k + 40 - 3), p.v(46, 38, 40, 34), X(494) - 40, p.v(46, 38, 36, 30)
 

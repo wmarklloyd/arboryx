@@ -489,26 +489,29 @@ def _S_beak(left=43, top=268, notch=(425, 669), beak=(458, 474, 570), i_top=(270
             ('C', spine2[0], spine2[1], (left, 520))]
 
 
-def _S(left=43, top=268, corner=(478, 676), face_bot=540, tipw=48, i_top=(270, 650), i_left=(131, 530),
-       spine=((131, 400), (494, 345)), right=(494, 180), bot=266, corner2=(38, 20), face_top2=160,
+def _S(left=43, top=268, corner=(478, 648), face_bot=540, tipw=48, i_top=(270, 650), i_left=(131, 530),
+       spine=((131, 400), (494, 345)), right=(494, 180), bot=266, corner2=(38, 48), face_top2=160,
        i_bot=(262, 51), i_right=(400, 182), spine2=((400, 330), (43, 360)), k=(0.3, 0.5), k2=(0.3, 0.5),
-       arc=(0.5, 0.35), arc2=(0.5, 0.35)):
+       arc=(0.5, 0.16), arc2=(0.5, 0.16), roll=0.62, roll2=0.62):
     """The S (2026-12-17, approved by the owner, after Cambria's S: build/s-2026-12-17/): each arm stays full weight to
     its end and stops in a vertical cut, the outer arc bending down into the corner, the cut's inner edge leaving its
     foot on a slant and turning into the counter. Top right: corner (x of the outer face, its top), the face down to
     face_bot, tipw wide at its foot; bottom left the same turned over (corner2, face_top2). The spine and the bowls
-    are those of the earlier drawing (_S_beak, the C's beak with a hollow before it, 2026-12-15)."""
+    are those of the earlier drawing (_S_beak, the C's beak with a hollow before it, 2026-12-15).
+    The outer arc rolls over into the cut (owner's choice C, 2026-12-17, build/s-roll-2026-12-17/): the corner 28 units
+    below the first drawing's 676 (above its 20 at the bottom), the arc's last control arc[1] of its width back from the
+    corner and `roll` of the corner's depth above it, so the arc meets the cut at about 50 degrees, not 12."""
     cx, cy = corner
     cx2, cy2 = corner2
     return [('M', (left, 520)),
             ('C', (left, 626), (top - 0.55 * (top - left), CAP + OV), (top, CAP + OV)),
-            ('C', (top + arc[0] * (cx - top), CAP + OV), (cx - arc[1] * (cx - top), cy + 0.45 * (CAP + OV - cy)), (cx, cy)),
+            ('C', (top + arc[0] * (cx - top), CAP + OV), (cx - arc[1] * (cx - top), cy + roll * (CAP + OV - cy)), (cx, cy)),
             ('L', (cx, face_bot)), ('L', (cx - tipw, face_bot)),
             ('C', (cx - tipw, face_bot + k[0] * (i_top[1] - face_bot)), (i_top[0] + k[1] * (cx - tipw - i_top[0]), i_top[1]), i_top),
             ('C', (i_top[0] - 0.55 * (i_top[0] - i_left[0]), i_top[1]), (i_left[0], i_left[1] + 0.55 * (i_top[1] - i_left[1])), i_left),
             ('C', spine[0], spine[1], right),
             ('C', (right[0], right[1] - 0.55 * (right[1] + OV)), (bot + 0.55 * (right[0] - bot), -OV), (bot, -OV)),
-            ('C', (bot - arc2[0] * (bot - cx2), -OV), (cx2 + arc2[1] * (bot - cx2), cy2 - 0.45 * (cy2 + OV)), (cx2, cy2)),
+            ('C', (bot - arc2[0] * (bot - cx2), -OV), (cx2 + arc2[1] * (bot - cx2), cy2 - roll2 * (cy2 + OV)), (cx2, cy2)),
             ('L', (cx2, face_top2)), ('L', (cx2 + tipw, face_top2)),
             ('C', (cx2 + tipw, face_top2 - k2[0] * (face_top2 - i_bot[1])), (i_bot[0] - k2[1] * (i_bot[0] - cx2 - tipw), i_bot[1]), i_bot),
             ('C', (i_bot[0] + 0.55 * (i_right[0] - i_bot[0]), i_bot[1]), (i_right[0], i_right[1] - 0.55 * (i_right[1] - i_bot[1])), i_right),
@@ -752,8 +755,8 @@ DRAWN_MONO = {'J': _J(353, 170, 63, 200, 263, (100, 107), 52, (245, 46), 200),
               'O': _O((48, 525), (149, 424)),
               'K': _K(74, 49, ((178, 352), -0.705, 80), ((500, 40), 0.515, 101), 43, 24, 43, 24),
               'P': _P(92, 46, 46, 335, 529, 292, 335, 432),
-              'S': _S(72, 280, (474, 676), 540, 48, (281, 650), (160, 530), ((160, 400), (487, 345)), (487, 180), 278,
-                       (66, 20), 160, (278, 51), (393, 182), ((393, 330), (72, 360))),
+              'S': _S(72, 280, (474, 648), 540, 48, (281, 650), (160, 530), ((160, 400), (487, 345)), (487, 180), 278,
+                       (66, 48), 160, (278, 51), (393, 182), ((393, 330), (72, 360))),
               'Z': _Z(79, 87, 487, 499, 597, 105, 105, 560, 140, 96),
               'V': _V((276, 298), 0.297, 0.297, 98, 70, 48, 24),
               'X': _X((284, 358), 0.53, 100, -0.527, 72, 43, 24),

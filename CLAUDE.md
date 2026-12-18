@@ -194,8 +194,8 @@ Study files `build/pro-pass-2026-12-15/` (kerncheck.py, capfit.py, accentgap.py;
 lowercase and capitals of both Regulars, the spacing and accent hinting above, and the e's lower tail made the c's
 (same curve and cut terminal, `handlc._e`; approved 2026-12-16). `polish.VERSION` sets it.
 **Draft 23 installed** (2026-12-17, owner: "Install draft 23"; from `build/harmonize-2026-12-16/draft23/ttf`, all eight faces; replaced
-fonts, zip, readme picture and SHA-256 record in `draft23/replaced/20261217-171605/`; zip and readme picture refreshed; not yet
-committed): everything below since 3.100 (kin letters, Ə, the hooks, the S, the Mono IJ, the Bold 7, `repair.clean_font`, the small
+fonts, zip, readme picture and SHA-256 record in `draft23/replaced/20261217-171605/`; zip and readme picture refreshed;
+committed and pushed as 930bae0): everything below since 3.100 (kin letters, Ə, the hooks, the S, the Mono IJ, the Bold 7, `repair.clean_font`, the small
 items). The version string is still 3.100 (`polish.VERSION`).
 **IPA and African letters after 3.100** (2026-12-16, scratch build `build/harmonize-2026-12-16/draft13/ttf`, not installed):
 `kin.py` makes about 55 letters per face again from the face's redrawn letters (turned/mirrored forms, hooks and tails,
@@ -214,6 +214,11 @@ about 136 deep, its inner edge leaving the foot on a slant); the earlier beak-an
 `handkit._S` carries it into Bold and the italics, `DRAWN_MONO['S']` into the Mono. The cuts put ink at the edges where the
 beak left white, so the S's pinned sidebearings in `rhythm.json` were widened (Regular +8/+8, Bold +6/+10, Italic +8/+9, Bold
 Italic +7/+8) to give back draft 18's optical gaps (proximity measure, mean change within 2 units). Study files `build/s-2026-12-17/`.
+The outer arcs into the cuts were then made rounder (owner's choice C of five, 2026-12-17, `build/s-roll-2026-12-17/`): corner
+676 -> 648 at the top and 20 -> 48 at the bottom, the arc meeting the cut at about 50 degrees instead of 12 (`_S` arguments
+`arc`, `roll`); S sidebearings refitted to keep the optical gaps (`rhythm.json` S: Regular 41/522, Bold 23/543, Italic -17/496,
+Bold Italic -22/531). Draft 25 installed 2026-12-17 (owner: "Install draft 25"; replaced files in
+`build/harmonize-2026-12-16/draft25/replaced/20261217-184959/`; zip and readme picture refreshed).
 **Finishing the open items** (2026-12-17, owner: "Finish them all"; scratch build `build/harmonize-2026-12-16/draft21/ttf`):
 the Mono IJ drawn in the hand style (`handkit.narrow_IJ`, via `latin.ij`; approved by the owner); the Mono italic ĳ keeps its i clear of the j;
 Mono ł Ɨ ɨ take their base letter's fit (`mono.SAME_AS`); `repair.clean_font`, run by `fit.redraw` in every face, closes

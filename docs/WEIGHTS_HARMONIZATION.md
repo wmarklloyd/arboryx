@@ -351,3 +351,11 @@ Still weak: in Mono Regular at 16 px the hooks of Ƙ and Ƴ are small (the cell 
 ## Installed (2026-12-17)
 
 Draft 23 installed in `fonts/ttf` (owner: "Install draft 23"); replaced files in `build/harmonize-2026-12-16/draft23/replaced/20261217-171605/`.
+
+## The S's arcs into its terminals (2026-12-17, owner: "use C and make the variants from that"; draft 25, installed the same day)
+
+The outer arc reached each cut almost flat (12 degrees), which read as a ledge. Of five studies the owner chose C: the corner
+28 units lower at the top (higher at the bottom) and the arc's last control steeper, meeting the cut at about 50 degrees. One
+drawing (`handuc._S`) carries it into every weight (`handkit._S`) and the Mono. The italics opened about 9 units after the S,
+because the slant puts the rounded corner where the next letter stands; the S's sidebearings in `rhythm.json` were refitted in
+all four proportional faces (mean optical gap within 1.5 units of the installed draft 23).
