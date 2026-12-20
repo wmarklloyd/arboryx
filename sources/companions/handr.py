@@ -116,9 +116,11 @@ def _decomposed(cp):
     return unicodedata.normalize('NFD', chr(cp)) if cp else ''
 
 
-def replace_letter(font, ch, g, mono, assemble, skip=()):
+def replace_letter(font, ch, g, mono, assemble, skip=(), follow=False):
     """Put the drawn glyph g in place of letter ch (and of every glyph carrying its outline) in a dehinted base
-    Regular or Mono. Returns (names, advances, centre shift) in the form letters.redraw returns them."""
+    Regular or Mono. Returns (names, advances, centre shift) in the form letters.redraw returns them.
+    follow: the marks of the accented letters move with the centre of the letter, as the mark anchors do (the e, which
+    became narrower, 2026-12-19); otherwise they stay where they were."""
     cmap = font.getBestCmap()
     base = cmap[ord(ch)]
     found = headline.scan(font, ch)
@@ -127,6 +129,7 @@ def replace_letter(font, ch, g, mono, assemble, skip=()):
     g.recalcBounds(font['glyf'])
     dx, width, shift = letters._placement(font, ch, g, mono)
     new = [shifted(c, dx) for c in tt_contours(font, g)]
+    by = round(shift) if follow else 0
     was = font['hmtx'][base][0]
     swap, other = found[ch]
     swap = {n: v for n, v in swap.items() if n not in skip}   # skip: glyphs the caller replaces itself
@@ -134,7 +137,7 @@ def replace_letter(font, ch, g, mono, assemble, skip=()):
     rev = {name: cp for cp, name in cmap.items()}
     glyphs, adv, centre = {base: new}, {base: width}, {base: shift}
     for n, (used, sdx) in swap.items():                       # the glyph keeps its marks, moved as the letter was
-        rest = [c for i, c in enumerate(before[n]) if i not in used]
+        rest = [shifted(c, by) for i, c in enumerate(before[n]) if i not in used]
         glyphs[n] = [shifted(c, sdx) for c in new] + rest
         adv[n] = width if font['hmtx'][n][0] == was else font['hmtx'][n][0]
         centre[n] = shift
@@ -144,7 +147,7 @@ def replace_letter(font, ch, g, mono, assemble, skip=()):
             PENDING.append((ch, n))                           # (_with_part joins it, but not yet cleanly)
             continue
         elif any(y < -24 for pts, _ in before[n] for _, y in pts):
-            glyphs[n] = letters._with_tail(font, assemble, before[n], new, top)
+            glyphs[n] = letters._with_tail(font, assemble, [shifted(c, by) for c in before[n]], new, top)
         else:                                                 # a bar or hook joined to the letter (h-bar ...):
             PENDING.append((ch, n))                           # left as it was, to be drawn with the derived set
             continue

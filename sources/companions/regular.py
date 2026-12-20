@@ -305,6 +305,16 @@ def draft_glyphs(family, plain, lowercase=True):
         centre.update(shifts)
         print(f'remade from the new letters in {family}: {len(more)};',
               ' '.join(f'{c}: {why}' for c, why in report.items() if why != 'remade') or 'none skipped', flush=True)
+        import superiors                                            # the superior and inferior letters, ª º
+        more, widths, shifts = superiors.apply(draft, 'R', mono)
+        names += [n for n in more if n not in names]
+        advances.update(widths)
+        centre.update(shifts)
+        import phonetic                                             # the full-size epsilon, gamma, glottal stops
+        more, widths, shifts = phonetic.apply(draft, 'R', mono, assemble)
+        names += [n for n in more if n not in names]
+        advances.update(widths)
+        centre.update(shifts)
     pinned = sevens.apply(draft, name[:-4])            # the 7 and its four dependents, as agreed 2026-12-03
     names += pinned
     advances.update({n: draft['hmtx'][n][0] for n in pinned})

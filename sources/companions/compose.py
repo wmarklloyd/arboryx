@@ -48,6 +48,8 @@ def anchors(p, ch, shape, ref):
     ogonek = {'a': ref - S / 2 - 34, 'A': x1 - C * .78, 'e': x0 + w * .54, 'E': x1 - 100,
               'i': S / 2 - 24, 'ı': S / 2 - 24, 'I': C / 2 - 24, 'u': ref - S / 2 - 34,
               'U': x0 + w * .60}.get(ch, c)
+    if p.mono and p.italic and ch in 'iı':              # the tailed i: under the bottom of its curve, as the e
+        ogonek = S * .95
     horn = {'o': (x1 - 34, 452), 'O': (x1 - 54, 628), 'u': (ref - 22, 486), 'U': (ref - 18, 664)}.get(
         ch, (x1 - 30, 460))
     below_x = below + (96 if ch == 'y' else 0)

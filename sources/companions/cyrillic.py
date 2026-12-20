@@ -1699,7 +1699,7 @@ def lje_low(p):
     s = Shape()
     lstem(p, s, x1, top=(0, p.reach - 14), bot=(p.reach - 8, 0), flagged=False)
     s.add(rect(xl + w - 4, 520 - bar_t(p) + 2, x1 + 2, 520))
-    s.add(curved_leg(p, 520, xl, w, 276, p.v(45, 60, 43, 58), p.v(47, 62, 45, 60)))
+    s.add(curved_leg(p, 520, xl, w, 276, p.v(45, 60, 43, 58), p.v(47, 62, 45, 52 if p.mono else 60)))
     if not p.italic:
         s.add(lserif(p, xl, xl + w, 34, 0))
     soft(p, None, s, x1 + S, right, False)

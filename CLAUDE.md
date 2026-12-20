@@ -55,7 +55,7 @@ Treat these as requirements unless the owner changes them.
   tables of the pinned fonts in `sources/companions/` (with `SHA256SUMS`), then `OFL.txt`, `check.sh`,
   the drafts in `docs/google-fonts-drafts/`, `academic_specimen.py`, `termproof.py`, `hintqa.py`,
   `Makefile`, the readme specimen and this file.
-- Repository: `github.com/wmarklloyd/arboryx`, private (created 2026-12-05 as `jaspara`, renamed the same day). It holds the fonts, the
+- Repository: `github.com/wmarklloyd/arboryx`, public since 2026-12-06 (created 2026-12-05 as `jaspara`, renamed the same day). It holds the fonts, the
   sources that build them and the main notes; study scripts and process logs stay on the owner's PC.
 
 ---
@@ -219,6 +219,30 @@ The outer arcs into the cuts were then made rounder (owner's choice C of five, 2
 `arc`, `roll`); S sidebearings refitted to keep the optical gaps (`rhythm.json` S: Regular 41/522, Bold 23/543, Italic -17/496,
 Bold Italic -22/531). Draft 25 installed 2026-12-17 (owner: "Install draft 25"; replaced files in
 `build/harmonize-2026-12-16/draft25/replaced/20261217-184959/`; zip and readme picture refreshed).
+**The e** (2026-12-19, owner: "the top loop and it's whole stroke style is out of sync"; chose C of five, `build/e-2026-12-19/`;
+installed with draft 32 on 2026-12-20): the loop as heavy as the o's right side with the eye centred
+(the old eye leaned left, its shoulder the heaviest round stroke), widest just above the bar and coming back in to it, the letter
+about 16 units narrower, the bar 10 higher; the c's tail stays. `handlc._e` (both Regulars), `lc.e` with `e_outer`, `eye`, `e_eye`
+(the other weights; `latin.py` cuts the same eye into æ œ), `superiors.py` (ᵉ ₑ). The Regulars' accents move
+with the narrower e (`handlc.FOLLOW`, `handr.replace_letter(follow=)`). `rhythm.json` e: Regular 43/500, Bold 30/528, Italic
+25/464, Bold Italic 29/506; `capkern.json` e-hyphen -16/-12/-8. 
+**The superior and inferior letters** (2026-12-19, owner: "Fix the ᵃ first", then "Fix them first" for the rest; same draft,
+`build/a-superior-2026-12-19/`): all 40 (ᵒ ʰ ʲ ʷ … ₒ ᵢ ₓ …) and the Regulars' ª º are drawn by `superiors.py` from the full-size
+letters of `lc.py` at one small-letter weight (between light and bold, thin strokes and serifs heavier), scaled .625, on the
+base ᵒ / ₒ line; ɛ ɣ ʔ ʕ have their own drawings there for the small size. The Regulars' ª º lost their underline
+(2026-12-20, owner: "look at other typefaces and make the change if necessary"): 14 of 20 faces compared, Georgia, Noto Serif
+and Go Mono among them, have none, and none of the 20 differs between weights; they now stand at the other faces' height
+(`build/ord-2026-12-20/`).
+**The full-size epsilon, gamma and glottal stops** (same day, owner: "fix the flaws you found"; `build/phon-2026-12-19/`):
+ɛ ɜ ε Ɛ, γ ɣ Ɣ ɤ Ɤ, ʔ ʕ Ɂ ɂ and the letters carrying them (έ ἐ …) are drawn by `phonetic.py` in place of the traced
+base glyphs, each as wide as the old one; the rams-horn crossings stand higher (ɤ 186, Ɣ 232) so their loops have no knob.
+**Spikes** (same day): stacked accents of the Mono small capitals ran together when `scgen` thickened them (ḗ ṓ ṻ ắ …, 28 per
+face): `scgen._apart` leaves 16 units between them; the tailed Mono Italic į takes its ogonek under the curve (`compose.py`);
+the Mono Bold Italic љ has a wider crotch beside its ball.
+**Draft 32 installed** (2026-12-20, owner: "Install draft 32"; from `build/harmonize-2026-12-16/draft32/ttf`, all eight faces;
+all checks passed: fontspector 0 FAIL / 1 WARN per family, no new outline faults, hintqa 0 errors; replaced fonts, zip,
+readme picture and SHA-256 record in `draft32/replaced/20261220-083139/`; zip and readme picture refreshed): the e, the
+small letters, the epsilon / gamma / glottal families, the spikes and ª º above.
 **Finishing the open items** (2026-12-17, owner: "Finish them all"; scratch build `build/harmonize-2026-12-16/draft21/ttf`):
 the Mono IJ drawn in the hand style (`handkit.narrow_IJ`, via `latin.ij`; approved by the owner); the Mono italic ĳ keeps its i clear of the j;
 Mono ł Ɨ ɨ take their base letter's fit (`mono.SAME_AS`); `repair.clean_font`, run by `fit.redraw` in every face, closes

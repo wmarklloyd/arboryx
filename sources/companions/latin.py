@@ -163,11 +163,7 @@ def ae(p, ch):
 
 
 def _eye(p, w):
-    O = p.O - p.v(2, 6, 4, 6)
-    it = 532 - p.tt + p.v(0, 2, 0, 2)
-    y1 = p.v(262, 258, 258, 254) + p.v(56, 62, 50, 58)
-    return Shape([(O, y1), (O + 2, y1 + (it - y1) * .66, w * .335, it, w * .485, it),
-                  (w * .645, it, w - O - 2, y1 + (it - y1) * .64, w - O + 2, y1)])
+    return Shape(L.e_eye(p, w))
 
 
 @glyph('œ')

@@ -407,13 +407,17 @@ def _o():
 
 
 def _e():
-    return [[('M', (424, 110)), ('L', (464, 70)),                                  # the c's lower terminal and cut
-             ('C', (420, 22), (355, -12), (278, -12)), ('C', (138, -12), (43, 100), (43, 260)),
-             ('C', (43, 418), (138, TOP), (255, TOP)), ('C', (378, TOP), (468, 418), (468, 262)),
-             ('L', (139, 262)), ('C', (139, 130), (200, 43), (279, 43)),
-             ('C', (330, 43), (385, 68), (424, 110))],
-            [('M', (237, 477)), ('C', (182, 477), (143, 412), (137, 319)), ('L', (364, 319)),
-             ('C', (355, 410), (300, 477), (237, 477))]]
+    """The e (owner's choice C, 2026-12-19, build/e-2026-12-19/): the loop as heavy as the o's right side (the earlier eye
+    leaned left and its shoulder was the heaviest round stroke), widest just above the bar and coming back in to it, the
+    letter 16 units narrower than the o, the bar 10 units higher; the c's lower terminal and cut."""
+    return [[('M', (412, 110)), ('L', (452, 70)),                                  # the c's lower terminal and cut
+             ('C', (408, 22), (349, -12), (272, -12)), ('C', (138, -12), (43, 100), (43, 260)),
+             ('C', (43, 413), (138, TOP), (252, TOP)), ('C', (364, TOP), (450, 446), (450, 336)),
+             ('C', (450, 312), (449, 292), (446, 272)),
+             ('L', (139.5, 272)), ('C', (141, 130), (200, 43), (273, 43)),
+             ('C', (324, 43), (373, 68), (412, 110))],
+            [('M', (251, 479)), ('C', (192, 479), (146, 410), (140, 325)), ('L', (359, 325)),
+             ('C', (358, 416), (314, 479), (251, 479))]]
 
 
 def _g():
@@ -482,6 +486,9 @@ DRAWN_MONO = {'w': _one(_w_mono()), 't': _one(_t(179, 79, 459, 1.2)),
               'm': _one(_m_mono()), 'l': _one(_l_mono()), 'i': _i_mono()}
 
 
+FOLLOW = 'e'               # letters whose accents move with them (handr.replace_letter)
+
+
 def glyph(ch, mono=False):
     """A drawn lowercase letter as a TrueType glyph (Mono: its own drawing where it has one)."""
     return penkit.glyph((DRAWN_MONO if mono else {}).get(ch, DRAWN[ch]))
@@ -536,7 +543,7 @@ def redraw(font, mono, assemble, letters=None):
         if ch in 'ij':                                   # the dotless stem is carried by ı ȷ ì í ĵ ǰ ...
             more, widths, shifts = _dotted(font, ch, mono, assemble)
         else:
-            more, widths, shifts = handr.replace_letter(font, ch, glyph(ch, mono), mono, assemble)
+            more, widths, shifts = handr.replace_letter(font, ch, glyph(ch, mono), mono, assemble, follow=ch in FOLLOW)
         names += [n for n in more if n not in names]
         advances.update(widths)
         centre.update(shifts)

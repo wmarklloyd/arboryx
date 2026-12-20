@@ -70,6 +70,13 @@ def kinned(path, base, mono, italic):
     import letters
     font = TTFont(path)
     names, _, centre, report = kin.apply(font, base, mono, italic)
+    import superiors                             # the superior and inferior letters (2026-12-19)
+    style = next(s for s in ('BoldItalic', 'Italic', 'Bold') if s in os.path.basename(path))
+    code = {'Bold': 'B', 'Italic': 'I', 'BoldItalic': 'BI'}[style]
+    centre.update(superiors.apply(font, code, mono)[2])
+    import phonetic                              # the full-size epsilon, gamma and glottal stops (2026-12-19)
+    import regular
+    centre.update(phonetic.apply(font, code, mono, regular.assemble)[2])
     letters.move_anchors(font, centre)
     font.save(path)
     font.close()

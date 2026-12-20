@@ -293,7 +293,7 @@ def c(p):
     w = p.v(419, 464, 402, 440)
     O = p.O - p.v(0, 2, 0, 2)
     br = p.ball
-    bx, by = w - br - p.v(9, 6, 9, 6), p.v(414, 406, 414, 406)
+    bx, by = w - br - p.v(9, 6, 9, 6), p.v(414, 406, 414, 406) - getattr(p, 'low', 0)
     it, ib = 532 - p.tt, -12 + p.tb
     cr = on(bx, by, br, 145)
     body = [(bx + br, by),
@@ -311,41 +311,67 @@ def c(p):
     return s, p.sb_rd, w, p.v(22, 18, 20, 16)
 
 
+def e_bar(p):
+    """The e's bar: its underside and its top."""
+    y0 = p.v(272, 268, 268, 264)
+    return y0, y0 + p.v(53, 59, 48, 56)
+
+
+def e_eye(p, w):
+    """The e's eye for an e of width w (also cut into ae and oe: latin.py)."""
+    return eye(w, p.O - p.v(2, 6, 4, 6), 532 - p.tt + p.v(1, 2, 0, 2), e_bar(p)[1], p.v(5, 5, 4, 5))
+
+
+def eye(w, O, it, y1, light):
+    er = w - 2 - O + light
+    return [(O + 1, y1),
+            (O + 7, y1 + (it - y1) * .55, w * .364, it, w * .509, it),
+            (w * .663, it, er - 1, y1 + (it - y1) * .59, er, y1)]
+
+
 @glyph('e')
 def e(p):
-    w = p.v(424, 476, 408, 448)
-    O = p.O - p.v(2, 6, 4, 6)
-    it, ib = 532 - p.tt + p.v(0, 2, 0, 2), -12 + p.tb
-    y0 = p.v(262, 258, 258, 254)
-    y1 = y0 + p.v(56, 62, 50, 58)
-    outer = [(w, y0), (w, y0 + 4),
-             (w, 424, w * .815, 532, w * .495, 532),
-             (w * .185, 532, 0, 406, 0, 254),
-             (0, 98, w * .21, -12, w * .555, -12),
-             # the c's lower terminal and cut (handlc._e, owner 2026-12-16)
-             (w * .75, -12, w * .895, 24, w, p.v(70, 82, 70, 82)),
-             (w - p.v(40, 52, 40, 50), p.v(110, 128, 108, 126)),
-             (w - p.v(86, 104, 84, 100), ib + 22, w * .66, ib, w * .53, ib),
-             (w * .365, ib, O, 134, O, y0)]
-    eye = [(O, y1),
-           (O + 2, y1 + (it - y1) * .66, w * .335, it, w * .485, it),
-           (w * .645, it, w - O - 2, y1 + (it - y1) * .64, w - O + 2, y1)]
-    s = Shape(outer)
-    s.cut(eye)
+    """The e of handlc._e (owner's choice C, 2026-12-19) in the face's weights: the loop widest just above the bar and
+    coming back in to it, the eye's top centred, the loop a little lighter than the left side."""
+    w = p.v(409, 459, 394, 432)
+    s = Shape(e_outer(w, p.O - p.v(2, 6, 4, 6), -12 + p.tb, e_bar(p)[0], p.v(70, 82, 70, 82),
+                      (p.v(40, 52, 40, 50), p.v(110, 128, 108, 126)), p.v(79, 96, 77, 92)))
+    s.cut(e_eye(p, w))
     return s, p.sb_rd, w, p.v(31, 24, 26, 20)
+
+
+def e_outer(w, O, ib, y0, tip, cut, run):
+    """The e's outside and the open inside below its bar. tip: height of the tail's outer corner; cut: its inner corner,
+    (in from the right, height); run: the inner curve's last control, in from the right."""
+    r = w - 2                                    # the loop's right
+    return [(w - 6, y0),
+             (w - 3, y0 + 20, r, y0 + 40, r, 336),
+             (r, 446, w * .785, 532, w * .511, 532),
+             (w * .232, 532, 0, 413, 0, 258),
+             (0, 100, w * .21, -12, w * .56, -12),
+             # the c's lower terminal and cut (handlc._e, owner 2026-12-16)
+             (w * .748, -12, w * .892, 24, w, tip),
+             (w - cut[0], cut[1]),
+             (w - run, ib + 22, w * .687, ib, w * .56, ib),
+             (w * .384, ib, O + 2, 134, O, y0)]
 
 
 @glyph('a')
 def a(p):
     if p.italic:
         return a_italic(p)
-    S, br = p.S, p.ball
     w = p.v(370, 416, 370, 416)          # right edge of the stem, from the left of the bowl
+    s = a_upright(p, w, p.v(84, 126, 84, 126), p.v(71, 86, 71, 86), p.v(414, 408, 414, 408), p.v(328, 334, 328, 334),
+                  p.v(46, 58, 44, 56), p.v(53, 42, 46, 40))
+    return s, p.v(40, 32, 36, 30), w, p.sb_st - p.v(4, 8, 2, 4)
+
+
+def a_upright(p, w, O, bx, by, ym, bt, reach):
+    """The two-storey a (also the superior one: superiors.py). w: the stem's right edge; O: the bowl's side; bx, by: the
+    ball; ym: the waist where the bowl meets the stem; bt: the bowl's top thickness; reach: the foot's serif."""
+    S, br = p.S, p.ball
     x0 = w - S
     it = 532 - p.A + 1
-    O = p.v(84, 126, 84, 126)
-    bx, by = p.v(71, 86, 71, 86), p.v(414, 408, 414, 408)
-    ym = p.v(328, 334, 328, 334)         # waist where the bowl meets the stem
     cr = on(bx, by, br, 35)
     hood = [(bx - br, by),
             (bx - br, by + br * 1.25, w * .30, 532, w * .525, 532),
@@ -356,8 +382,7 @@ def a(p):
             *drop(bx, by, br, 35, -2.0 - 35 / 90)]
     s = Shape(hood)
     s.add(rect(x0, 0, w, 100))
-    s.add(foot(p, x0, w, 0, p.v(53, 42, 46, 40)))
-    bt = p.v(46, 58, 44, 56)             # bowl top thickness
+    s.add(foot(p, x0, w, 0, reach))
     belly = [(x0 + 10, ym),
              (w * .55, ym - 10, 0, p.v(282, 296, 282, 296), 0, 144),
              (0, 48, w * .165, -12, w * .36, -12),
@@ -369,7 +394,7 @@ def a(p):
                (O, 88, O + (x0 - O) * .20, -12 + p.tb + 4, O + (x0 - O) * .46, -12 + p.tb + 4),
                (O + (x0 - O) * .70, -12 + p.tb + 4, x0 - 20, 84, x0, p.v(108, 112, 108, 112))]
     s.cut(counter)
-    return s, p.v(40, 32, 36, 30), w, p.sb_st - p.v(4, 8, 2, 4)
+    return s
 
 
 def a_italic(p):
@@ -452,7 +477,7 @@ def s_(p):
 
 # ---------------------------------------------------------------- f t
 def _bar(p, x0, x1):
-    th = p.v(64, 72, 56, 68)
+    th = getattr(p, 'bar', None) or p.v(64, 72, 56, 68)
     return rect(x0, 520 - th, x1, 520)
 
 
@@ -550,6 +575,8 @@ def _varms(W, hl, hr, flat, top=520, bot=-10, mx=None, dx=0):
 
 
 def _hw(p):
+    if getattr(p, 'hw', None):                  # the small letters' own (superiors.py)
+        return p.hw
     return p.v(100, 156, 96, 148) * p.hx, p.v(62, 78, 62, 76) * p.hx    # horizontal widths: thick, thin
 
 
@@ -615,7 +642,7 @@ def y(p):
     s = Shape(left, arm)
     br = p.ball * .92
     ax = xr(yb)
-    bx, by = ax - p.v(172, 190, 166, 182), -236 + br
+    bx, by = ax - p.v(172, 190, 166, 182) - getattr(p, 'hook', 0), -236 + br
     cr = on(bx, by, br, 25)
     inner_x = ax - hr - p.v(14, 18, 14, 18)
     tail = [(ax, yb),
@@ -695,7 +722,7 @@ def _barred(p, ch, y, over):
     s, lsb, ref, rsb = LC[ch](p)
     s = Shape(s) if not isinstance(s, Shape) else s
     x0, _, x1, _ = s.p.bounds
-    t = p.v(58, 84, 56, 80)
+    t = getattr(p, 'bar', None) or p.v(58, 84, 56, 80)
     s.add(rect(x0 - over, y - t / 2, x1 + over, y + t / 2))
     return s.mapped(lambda x, yy: x + over, lambda x, yy: yy), lsb, ref + 2 * over, rsb
 

@@ -128,6 +128,31 @@ def _draw(font, name, t):
     return path
 
 
+def _apart(path, r, gap=16):
+    """Stacked marks of a reduced Mono capital moved up until `gap` is left between them once the outline has grown by r
+    on every side (the capitals' own gap of 12 closed and the marks ran together). Returns (path, highest lift)."""
+    parts = [Path(c) for c in path.contours]
+    marks = sorted((c for c in parts if c.bounds[1] > sc.SC_H + 12), key=lambda c: c.bounds[1])
+    levels = []
+    for c in marks:
+        y0, y1 = c.bounds[1], c.bounds[3]
+        if levels and levels[-1][1] - y0 > .3 * min(y1 - y0, levels[-1][1] - levels[-1][0]):     # side by side
+            levels[-1][1] = max(levels[-1][1], y1)
+            levels[-1][2].append(c)
+        else:
+            levels.append([y0, y1, [c]])
+    lift, moved = 0.0, {}
+    for (_, below, _), (y0, _, cs) in zip(levels, levels[1:]):
+        lift += max(0.0, gap + 2 * r - (y0 - below))
+        moved.update((id(c), lift) for c in cs)
+    if not lift:
+        return path, 0.0
+    out = Path()
+    for c in parts:
+        c.draw(TransformPen(PathPen(out), Transform(1, 0, 0, 1, 0, moved.get(id(c), 0.0))))
+    return out, lift
+
+
 def build(font, p, cap_name, style, mono=False):
     """-> dict(contours (upright, unshifted), shift, adv, sx) for the small capital of the glyph cap_name."""
     r = GROW[style]
@@ -140,6 +165,9 @@ def build(font, p, cap_name, style, mono=False):
     w = bounds[2] - bounds[0]
     sx = sc.SX - 2 * r / w
     path = _draw(font, cap_name, Transform(sx, 0, -sx * tan, sy, sx * tan * kit.SHEAR_Y, r))
+    lift = 0.0
+    if mono:
+        path, lift = _apart(path, r)
     band = Path(path)
     band.stroke(2 * r, LineCap.BUTT_CAP, LineJoin.MITER_JOIN, MITER)
     band.convertConicsToQuads()
@@ -149,7 +177,7 @@ def build(font, p, cap_name, style, mono=False):
     cs = contours_of(grown)
     if mono:                                    # the cell is fixed: the small capital keeps the capital's centre
         cx = (bounds[0] + bounds[2]) / 2
-        return dict(contours=cs, shift=(1 - sx) * cx, adv=adv0, sx=sx, offset=0)
+        return dict(contours=cs, shift=(1 - sx) * cx, adv=adv0, sx=sx, offset=0, lift=lift)
     zl, zr, dl, dr = sc.measure(flatten(cs))
     # sidebearings of the capital, in the upright design, then as for a small capital (sc.small)
     if p.italic:
@@ -236,6 +264,8 @@ def move_anchors(font, p, info):
                     continue
                 x, y = anchor.XCoordinate, anchor.YCoordinate
                 yy = y - (CAP_H - sc.SC_H) if y > 300 else y
+                if y > CAP_H + 100:                     # above a stack that was moved apart
+                    yy += data.get('lift', 0)
                 xu = data['sx'] * (x - tan * (y - kit.SHEAR_Y)) + data['shift']
                 anchor.XCoordinate = int(round(xu + (yy - kit.SHEAR_Y) * tan + data['offset']))
                 anchor.YCoordinate = int(round(yy))

@@ -359,3 +359,11 @@ The outer arc reached each cut almost flat (12 degrees), which read as a ledge. 
 drawing (`handuc._S`) carries it into every weight (`handkit._S`) and the Mono. The italics opened about 9 units after the S,
 because the slant puts the rounded corner where the next letter stands; the S's sidebearings in `rhythm.json` were refitted in
 all four proportional faces (mean optical gap within 1.5 units of the installed draft 23).
+
+## The e (2026-12-19, owner chose C of five; draft 32, installed 2026-12-20)
+
+The old eye peaked 13 units left of its centre, so the right shoulder (98-99 units) was heavier than the o's side (91-92), and the
+loop was still widening where the bar cut it off square. The new loop is widest just above the bar and comes back in to it; the
+letter is about 16 units narrower, the bar 10 units higher, the c's tail unchanged. One construction serves every weight (`lc.e`),
+æ and œ (which had their own copy of the old eye) and ᵉ ₑ (`superiors.py`, which draws all the superior and inferior letters and the Regulars' ª º, the latter now without an underline, as in the other faces). ɛ ɜ ε Ɛ γ ɣ Ɣ ɤ Ɤ ʔ ʕ Ɂ ɂ are drawn by `phonetic.py`. Lesson from draft 26: when a Regular letter changes
+width, its accents stay behind unless the letter is in `handlc.FOLLOW`; check mark centres against the letter after such a change.
