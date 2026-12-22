@@ -81,10 +81,12 @@ def package():
 def outline_checks(ttf):
     """Release gate: no serif humps on flat edges in any face (humps.py; they came from the traced Regulars'
     smooth-union brackets, 2026-12-11) the agreed 7 and the redrawn 9 in every face (sevens.py, nines.py) and the agreed
-    letter spacing in the proportional faces (rhythm.py). Returns the number of failures."""
+    letter spacing in the proportional faces (rhythm.py), and no glyph with more strokes broken by hinting
+    than recorded (hintedges.py). Returns the number of failures."""
     import humps
     import sevens
     import nines
+    import hintedges
     bad = 0
     for family in FAMILIES:
         for style in ('Regular',) + STYLES:
@@ -106,6 +108,13 @@ def outline_checks(ttf):
                 bad += len(loose)
                 print(f'{name}: ' + (f'{len(loose)} letters or pairs not spaced as pinned (rhythm.py): '
                                      + ' '.join(loose[:20]) if loose else 'letter spacing as pinned'))
+    known = hintedges.load()['faults']            # strokes and gaps that hinting breaks at 9-36 px (hintedges.py)
+    faces = [os.path.join(ttf, f'{family}-{style}.ttf') for family in FAMILIES for style in ('Regular',) + STYLES]
+    for key, now in hintedges.all_faults(faces).items():
+        worse = {g: n for g, n in now.items() if n > known.get(key, {}).get(g, 0)}
+        bad += len(worse)
+        print(f'{key}.ttf: ' + (f'{len(worse)} glyphs with more broken strokes than recorded (hintedges.py): '
+                                + ' '.join(sorted(worse)[:30]) if worse else 'no new broken strokes'))
     return bad
 
 

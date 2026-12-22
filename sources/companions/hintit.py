@@ -18,6 +18,7 @@ from fontTools.ttLib import TTFont  # noqa: E402
 
 from paths import BASE  # noqa: E402
 import hint  # noqa: E402
+import hintedges  # noqa: E402
 import cyrtables  # noqa: E402
 import sevens  # noqa: E402
 import nines  # noqa: E402
@@ -126,7 +127,7 @@ def run(family):
             font.save(src)
             font.close()
         redraw(src, base)
-        hint.make_controls(src, reference)
+        hint.make_controls(src, reference, hintedges.lines(src), hintedges.finish(src))
         tmp = tempfile.NamedTemporaryFile(suffix='.ttf', delete=False).name
         hint.autohint(src, tmp, reference=reference, control_file=hint.control_path(src))
         t = TTFont(tmp)

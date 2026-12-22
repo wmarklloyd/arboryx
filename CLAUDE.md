@@ -259,7 +259,27 @@ its ink was 0.86 (Regular) and 0.91 (Bold) of the n's, in Consolas, Courier New 
 47 longer (`handlc._r(arm=47)` in `DRAWN_MONO`, ink 483 = 0.95); the Mono Bold, Italic and Bold Italic r are fitted by `mono.py`, which
 capped an EXTENDED letter at the pinned Mono Regular's width plus 48/52/44/50, so lengthening `lc.r` changed their shape but not their
 width (drafts 33-36): the Bold's cap is now 26 higher (`mono.py`, ink 508 = 0.96); the italics stay (1.06, 1.01).
-**Draft 37 installed** (2026-12-21, owner: "Install draft 37"; from `build/harmonize-2026-12-16/draft37/ttf`, all eight faces; all checks passed: pins/humps 12 of 12, no new hard faults, hintqa 0 errors, fontspector 0 FAIL / 1 WARN per family, Mono advances 573; only the Mono Regular and Bold r and letters built on them differ from draft 35; backups, zip, picture and SHA-256 record in `draft37/replaced/20261221-202032/`; zip and readme picture refreshed). Draft 35 and 37 are installed but not committed.
+**Draft 37 installed** (2026-12-21, owner: "Install draft 37"; from `build/harmonize-2026-12-16/draft37/ttf`, all eight faces; all checks passed: pins/humps 12 of 12, no new hard faults, hintqa 0 errors, fontspector 0 FAIL / 1 WARN per family, Mono advances 573; only the Mono Regular and Bold r and letters built on them differ from draft 35; backups, zip, picture and SHA-256 record in `draft37/replaced/20261221-202032/`; zip and readme picture refreshed). Drafts 35 and 37 were committed as bb20e18.
+**Hinting of small parts** (2026-12-22, owner: "can you see if the hinting can be improved on the mono % character?", then "look for
+cases where you can improve the hinting"; built as draft 38, then with the repairs below as draft 39, `build/harmonize-2026-12-16/draft39/ttf`; installed 2026-12-22): ttfautohint misses the
+tops and bottoms of small or tightly curved parts and moves one side of a stroke only (Mono % rings open at 9-24 px, g filled up at
+9-11 px). `sources/companions/hintedges.json` pins control lines (edge direction `l` / `r`, or `n` = release) per face for % (not Arboryx
+Regular), g and its accented forms, © (not the Italics), the Mono Bold Italic f, and ‰ of Arboryx Italic and Bold Italic; `hintedges.lines` feeds them to
+`hint.make_controls` before the accent corrections. Each glyph carries an outline fingerprint: a changed drawing stops the build
+until its lines are chosen again. Release check `hintedges.check` (in `build.outline_checks`): no glyph may have more sizes with a
+broken stroke or closed gap (9-36 px) than recorded; `--record DIR` after an approved change. Outlines and spacing are those of draft
+37. Choose lines from before/after pictures: searches that only counted broken strokes made black blobs, `touch` deltas on letters
+looked worst; the distance from the unhinted drawing (`opt4.py`) agreed with the eye. **The rest, size by size** (same day, owner:
+"Work on them first"): `hintnudges.json` moves single edges at single sizes (`touch`) in about 1,680 glyphs of the eight faces (® © ¥ € fractions,
+superiors, ≡ ≧ ℃, å ů rings, accented letters, small capitals, Greek, Cyrillic); `hintedges.finish` merges them with the accent corrections.
+Broken glyph-sizes 9-36 px: installed 4,888, draft 38 4,667, draft 39 1,290; no glyph worse. A nudge was kept only if the fault went, the
+character came closer to its drawing, and letters kept exact height, crispness and accent distance; about 500 of 3,400 were looked at.
+Rejected by eye (`drop.json`): @ above 9 px, ® ℗ from 14 px, © in the Regulars from 12 px, Ả Ẻ Ỉ Ỏ Ủ Ỷ from 14 px, italic ⁵ ₅ at 12 px. A redrawn
+glyph loses its nudges with a message; search again with `build/hint-rest-2026-12-22/rest.py` (setup, touch), `full.py drop.json`, `pin.py`. Study files `build/hint-audit-2026-12-22/`, `build/percent-2026-12-22/`.
+**Draft 39 installed** (2026-12-22, owner: "Install draft 39"; all eight faces, hinting only: outlines, widths and kerning as draft 37; all checks passed:
+fontspector 0 FAIL / 1 WARN per family, no new outline faults, hintqa 0 errors; replaced fonts, zip, readme picture and SHA-256 record in
+`draft39/replaced/20261222-111405/`; zip refreshed, readme picture regenerated and unchanged). Drafts 35 and 37 were committed and
+pushed as bb20e18; GitHub release v3.100 was published 2026-12-22 from that commit.
 **Finishing the open items** (2026-12-17, owner: "Finish them all"; scratch build `build/harmonize-2026-12-16/draft21/ttf`):
 the Mono IJ drawn in the hand style (`handkit.narrow_IJ`, via `latin.ij`; approved by the owner); the Mono italic ĳ keeps its i clear of the j;
 Mono ł Ɨ ɨ take their base letter's fit (`mono.SAME_AS`); `repair.clean_font`, run by `fit.redraw` in every face, closes

@@ -45,6 +45,7 @@ from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphCoordinates  # noqa: E40
 
 from paths import BASE  # noqa: E402
 import hint  # noqa: E402
+import hintedges  # noqa: E402
 import hintit  # noqa: E402
 import amp  # noqa: E402
 import repair  # noqa: E402
@@ -417,7 +418,7 @@ def build(family):
             advances[g] = draft['hmtx'][g][0]
     refitted = fit.redraw(draft, name, [draft.getBestCmap()[ord(ch)] for ch in [*handlc.DRAWN, *handuc.APPROVED, *handuc.DRAFT]])   # drawn clean
     draft.save(src)
-    hint.make_controls(src, src)
+    hint.make_controls(src, src, hintedges.lines(src), hintedges.finish(src))
     tmp = tempfile.NamedTemporaryFile(suffix='.ttf', delete=False).name
     # r, x, b and y are among the letters ttfautohint reads its alignment zones from; the zones and the
     # shared programs must stay the base font's, so they are read from the unchanged outlines
