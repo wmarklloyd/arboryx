@@ -243,6 +243,23 @@ the Mono Bold Italic љ has a wider crotch beside its ball.
 all checks passed: fontspector 0 FAIL / 1 WARN per family, no new outline faults, hintqa 0 errors; replaced fonts, zip,
 readme picture and SHA-256 record in `draft32/replaced/20261220-083139/`; zip and readme picture refreshed): the e, the
 small letters, the epsilon / gamma / glottal families, the spikes and ª º above.
+**The r** (2026-12-21, owner: "the small r looks a little out of place, maybe spacing and/or the upper arc", then "look at the
+length of the top portion and the end of the arc bulb compared to the c"; installed with draft 35 on 2026-12-21; study files `build/ord-2026-12-20/`): the arm rose 10 units above the n's arch and dived into a ball 28 units higher
+than the a's and c's (neck 60 against their 89). Now: the n's own curve to a peak 118 from the stem, the arm 134 long (the c's top
+portion is 185, the old r's was 118; Georgia's and Noto Serif's r arms are shorter still), the ball at the c's height (414 / 406 /
+414 / 406), the r 30 units wider (`rhythm.json` r advance +30 in the four proportional faces), kerning after r opened (rc re ro +16,
+rd rq +8, rg +4, ra +4 to +10, to keep the optical gaps the lower ball took). `handlc._r` (both Regulars), `lc.r` (the other
+weights, Mono included). Measure used: proximity ratio of r + X to n + X (`build/ord-2026-12-20/rprox.py`), unchanged within
+0.05 for most pairs, round letters 0.1 to 0.2 looser.
+**Draft 35 installed** (2026-12-21, owner: "Install draft 35"; from `build/harmonize-2026-12-16/draft35/ttf`, all eight faces; all checks passed:
+fontspector 0 FAIL / 1 WARN per family, no new outline faults, hintqa 0 errors, Mono advances 573; replaced fonts, zip, readme picture
+and SHA-256 record in `draft35/replaced/20261221-190933/`; zip and readme picture refreshed): the r above.
+**The Mono r** (2026-12-21, owner: "I think the mono small r is still too narrow"; installed as draft 37 on "Install draft 37", see below; `build/ord-2026-12-20/`):
+its ink was 0.86 (Regular) and 0.91 (Bold) of the n's, in Consolas, Courier New and Lucida Typewriter 0.92 to 1.02. The Regular's arm is
+47 longer (`handlc._r(arm=47)` in `DRAWN_MONO`, ink 483 = 0.95); the Mono Bold, Italic and Bold Italic r are fitted by `mono.py`, which
+capped an EXTENDED letter at the pinned Mono Regular's width plus 48/52/44/50, so lengthening `lc.r` changed their shape but not their
+width (drafts 33-36): the Bold's cap is now 26 higher (`mono.py`, ink 508 = 0.96); the italics stay (1.06, 1.01).
+**Draft 37 installed** (2026-12-21, owner: "Install draft 37"; from `build/harmonize-2026-12-16/draft37/ttf`, all eight faces; all checks passed: pins/humps 12 of 12, no new hard faults, hintqa 0 errors, fontspector 0 FAIL / 1 WARN per family, Mono advances 573; only the Mono Regular and Bold r and letters built on them differ from draft 35; backups, zip, picture and SHA-256 record in `draft37/replaced/20261221-202032/`; zip and readme picture refreshed). Draft 35 and 37 are installed but not committed.
 **Finishing the open items** (2026-12-17, owner: "Finish them all"; scratch build `build/harmonize-2026-12-16/draft21/ttf`):
 the Mono IJ drawn in the hand style (`handkit.narrow_IJ`, via `latin.ij`; approved by the owner); the Mono italic ĳ keeps its i clear of the j;
 Mono ł Ɨ ɨ take their base letter's fit (`mono.SAME_AS`); `repair.clean_font`, run by `fit.redraw` in every face, closes

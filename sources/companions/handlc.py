@@ -23,8 +23,10 @@ b p: one bowl on the right of the stem (top 532, right 512, bottom -12; counter 
     angle) and a descender foot. k: the original arm and leg, the arm capped by a slab 43 high at the x-height.
 All five are the same drawing in Mono (the released Mono ones are these moved 2 to 7 units).
 
-r: the n's stem, flag and spring; the arm is the n's arch cut short, running down into the a's ball (serif.ball,
-    the owner's standard terminal). The foot reaches 72 on the right (a wide foot under a narrow letter); Mono 96
+r: the n's stem, flag and spring; the arm is the n's arch cut short (2026-12-21: the n's own curve to its top, at 118
+    from the stem, the arm 134 long as the c's top portion is 185; the ball at the a's and c's height, 414, not 442, so
+    that the neck stays as thick as theirs), running down into the
+    a's ball (serif.ball, the owner's standard terminal). The foot reaches 72 on the right (a wide foot under a narrow letter); Mono 96
     each side, centred in the cell, as the original.
 j: the i's flag and dot; the stem turns at the descender into a hook ending in the a's ball, turned upside down.
     Mono: the original longer hook; the flag as long as the Mono i's.
@@ -254,12 +256,12 @@ def _k(sx=94):
             + foot(sx, left=50, right=50) + flag(sx, peak=ASC)[:-1])
 
 
-def _r(sx=102, left=50, right=72):
+def _r(sx=102, left=50, right=72, arm=0):
     a = sx + W
-    cx, cy = a + 222 - BALL, 442                          # ball: right edge 412, as the original r (410)
+    cx, cy = a + 252 - BALL + arm, 414                          # ball: right edge 442 (30 further out than the original r), at the height of the a's and c's
     return ([('M', (a, TOP)), ('L', (a, 462)), ('L', (a + 4, 459)),
-             ('C', (a + 26, 498), (a + 62, TOP), (a + 104, TOP)),            # the arm, over the top
-             ('C', (a + 160, TOP), (cx + BALL, 505), (cx + BALL, cy))]     # and down into the ball
+             ('C', (a + 33, 497), (a + 76, TOP), (a + 118, TOP)),            # the arm: the n's arch, over the top
+             ('C', (a + 182 + round(.6 * arm), TOP), (cx + BALL, 492), (cx + BALL, cy))]     # and down into the ball
             + ball(cx, cy, sx=-1)
             + [('C', (cx - 85, cy + 29), (a, 440), (a, 380))]               # under the arm, into the stem
             + foot(sx, left=left, right=right) + flag(sx)[:-1])
@@ -482,7 +484,7 @@ DRAWN = {'n': _one(_n()), 'u': _one(_u()), 'h': _one(_n(ASC)), 'm': _one(_m()), 
          'o': _o(), 'e': _e(), 'g': _g(), 't': _one(_t()), 's': _one(_s(balls=True))}
 DRAWN_MONO = {'w': _one(_w_mono()), 't': _one(_t(179, 79, 459, 1.2)),
               'f': _one(_f(185, 83, 449, 102, 135, 449)),
-              'r': _one(_r(left=96, right=96)), 'j': _j(293, 122, tip=104),
+              'r': _one(_r(left=96, right=96, arm=47)), 'j': _j(293, 122, tip=104),     # Mono: the arm 47 longer (ink 0.95 of the n's)
               'm': _one(_m_mono()), 'l': _one(_l_mono()), 'i': _i_mono()}
 
 

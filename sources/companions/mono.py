@@ -120,7 +120,7 @@ class Mono:
         if ch in STEMMED | EXTENDED:
             box = self._box(self.mono, ch)
             if box:                      # never much wider than the same letter of the Mono Regular
-                goal = min(goal, box[1] - box[0] + p.v(48, 52, 44, 50))
+                goal = min(goal, box[1] - box[0] + p.v(48, 52, 44, 50) + (26 if ch == 'r' and p.style == 'B' else 0))   # 2026-12-21: the Mono Bold r 0.96 of its n
         k = goal / width
         xmap = None                      # the horizontal map of the drawing, where the fitting is one
         if ch in DIRECT or (p.italic and ch in 'iı'):

@@ -95,19 +95,20 @@ def u(p):
 def r(p):
     S = p.S
     br = p.ball
-    right = S + p.v(246, 244, 236, 236) + p.ext
-    top, ctrl = S + 108, S + 176
+    right = S + p.v(246, 244, 236, 236) + p.ext + 30     # the arm 30 longer (2026-12-21), nearer the c's
+    top = S + 118                                   # the n's arch to its top (2026-12-21), then down into the ball
+    ctrl = top + 64
     if not p.mono and p.style != 'R':
         # proportional Bold, Italic and Bold Italic: a shorter arm and a smaller ball, so that the r
         # no longer crowds the next letter (its sidebearing: space.R_RIGHT, its kerning: kern.R_KERN)
         br = p.v(None, 65, 45, 62)
         right -= p.v(None, 24, 24, 22)
-        top = S + 102
+        top = S + 112
         ctrl = top + .49 * (right - top)
-    bx, by = right - br, p.v(442, 434, 440, 432)
+    bx, by = right - br, p.v(414, 406, 414, 406)        # the ball at the height of the c's
     c = on(bx, by, br, 150)
     arm = [(S - 8, 440),
-           (S + 22, 500, S + 62, 532, top, 532),
+           (S + 33, 497, S + round(.65 * (top - S)), 532, top, 532),
            (ctrl, 532, bx + br, by + br * 1.30, bx + br, by),
            *drop(bx, by, br, 0, -2.0 - 1 / 3),
            meet(c, (-1, .24), (S, p.v(382, 366, 330, 320)), (0, -1)),
