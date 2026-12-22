@@ -3,6 +3,14 @@
 Dates are the days the work was done. The family was named Arbor, Jaspera and Jaspara before Arboryx; older entries use
 the name of the day. Every release is installed from a build the owner has reviewed; the sources are in `sources/`.
 
+## Version 3.101 (2026-12-22): sharper at small sizes
+
+- Hinting repaired where strokes vanished or gaps closed at 9-36 px: %, g and its accented forms, ©, ®, ¥, €, fractions,
+  superscripts, ≡ ≧ ℃, the rings of å and ů, many accented letters, small capitals, Greek and Cyrillic. Broken strokes and
+  closed gaps fall from 4,888 to 1,290 (counted per character and size over the eight faces); none got worse.
+- A new release check stops an install when hinting breaks a character at more sizes than before.
+- Letter shapes, widths and kerning are those of 3.100.
+
 ## 2026-12-11: figures, letter spacing, cleaner outlines
 
 - The 9 has a smaller upper bowl and the 6 is the same drawing turned over; superscripts, subscripts and fractions with a 6 or 9
