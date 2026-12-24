@@ -733,6 +733,23 @@
      "uni1E21 r 63-65"
     ],
     "outline": "0f8f98221139a512"
+   },
+   "wcircumflex": {
+    "lines": [
+     "wcircumflex n 0, 25",
+     "wcircumflex n 12-14",
+     "wcircumflex n 27-28",
+     "wcircumflex n 32-33"
+    ],
+    "outline": "a14bf9b6a4d969d4"
+   },
+   "wgrave": {
+    "lines": [
+     "wgrave n 0, 25",
+     "wgrave n 12-14",
+     "wgrave n 30-31"
+    ],
+    "outline": "d4b99ac671e9ba31"
    }
   }
  },

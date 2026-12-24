@@ -282,6 +282,7 @@ fontspector 0 FAIL / 23 (Arboryx) and 27 (Mono) WARN checks per family, no new o
 pushed as bb20e18; GitHub release v3.100 was published 2026-12-22 from that commit.
 **Version 3.101** (2026-12-22, owner: "Build 3.101"; built as draft 40, `build/harmonize-2026-12-16/draft40/ttf`; installed the same day, "Install and publish"; replaced files in `draft40/replaced/20261222-115917/`): the fonts of draft 39 with the
 version raised in `polish.VERSION`; only the name and head tables differ (`build/v3101-2026-12-22/compare40.py`). Changelog entry added.
+**Version 3.102** (2026-12-24, owner: "Install draft 42"; built as draft 42, `build/harmonize-2026-12-16/draft42/ttf`; replaced files, backup and `install.json` in `draft42/replaced/20261224-130234/`; installed by `build/v3102-2026-12-24/install42.py`; zip rebuilt, readme picture unchanged): the Mono Regular and Bold **w and v** redrawn (wider feet, new vertex; `handlc._w_mono` `_v_mono`, `lc.w`), with their hint repairs: `hintedges.json` edge lines for ŵ and ẁ (Mono Regular), ŵ's old nudges removed. Draft 41 was the same build without the ŵ fix and is kept in `draft41`. Checks as for draft 40 (pins and humps 12 of 12; stroke check 8 of 8; pedantic 0 errors; fontspector 0 FAIL, 23 / 27 WARN). Changes are not committed yet.
 **Finishing the open items** (2026-12-17, owner: "Finish them all"; scratch build `build/harmonize-2026-12-16/draft21/ttf`):
 the Mono IJ drawn in the hand style (`handkit.narrow_IJ`, via `latin.ij`; approved by the owner); the Mono italic ĳ keeps its i clear of the j;
 Mono ł Ɨ ɨ take their base letter's fit (`mono.SAME_AS`); `repair.clean_font`, run by `fit.redraw` in every face, closes
@@ -882,3 +883,5 @@ FAIL under the same profile. Reuse its practice:
 - **v3.000** (2026-12-14) — every outline refitted with few points (`fit.py`); hand-drawn N and R.
 - **v3.100** (2026-12-16, installed) — Bold, Italic and Bold Italic harmonized (curved serifs, hand capitals, new R); serif @; Regulars' lowercase and capitals (except A, R) drawn by hand with curved serifs; capital
   spacing refitted (`capkern.py`); accents kept a clear pixel row up to 24 px; e's tail matches the c.
+- **v3.101** (2026-12-22) — hint repairs for %, g, ©, fractions, superiors and small capitals (`hintedges.json`, `hintnudges.json`); version bump only otherwise.
+- **v3.102** (2026-12-24, installed) — Mono Regular and Bold w and v redrawn (wider feet, new vertex); edge repairs for ŵ and ẁ.

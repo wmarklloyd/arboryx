@@ -620,10 +620,13 @@ def w(p):
             else: hi = m
         return (f(lo), lo)
     apex = 490
+    # Mono upright: each foot 16 wider on both sides after the narrowing to the cell (drawn here before it: the w is
+    # condensed by .80 / hx), so that it sits dark on the baseline like the Mono Regular's
+    e = 16 * p.hx / .80 if p.mono and not p.italic else 0
     c1, c2 = meet(i1, m1l), meet(m2r, i4)
     crotch = meet(m2l, m1r)
     s = Shape([(o1(520), 520), (i1(520), 520), c1, (m1l(apex), apex), (m2r(apex), apex), c2,
-               (i4(520), 520), (o4(520), 520), (vR + fl, -10), (vR, -10), crotch, (vL + fl, -10), (vL, -10)])
+               (i4(520), 520), (o4(520), 520), (vR + fl + e, -10), (vR - e, -10), crotch, (vL + fl + e, -10), (vL - e, -10)])
     _tops(p, s, [(o1, i1), (i4, o4)])
     return s, p.v(46, 36, 48, 36), S, p.v(44, 34, 28, 22)
 

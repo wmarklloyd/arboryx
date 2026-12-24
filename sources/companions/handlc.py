@@ -371,7 +371,7 @@ def _w_mono():
             ('L', (445, 474)), ('C', (445, 476), (444, SL), (442, SL)),
             ('L', (426, SL)), ('L', (426, XH)), ('L', (551, XH)), ('L', (551, SL)), ('L', (515, SL)),
             ('C', (507, SL), (502, 470), (500, 460)),
-            ('L', (399, -10)), ('L', (376, -10)), ('L', (283, 247)), ('L', (196, -10)), ('L', (173, -10)),
+            ('L', (415, -10)), ('L', (360, -10)), ('L', (283, 247)), ('L', (212, -10)), ('L', (157, -10)),     # feet 55 wide: at 23 the bottom pixel row was grey
             ('L', (72, 463)), ('C', (70, 472), (64, SL), (55, SL)), ('L', (21, SL))]
 
 
@@ -482,7 +482,13 @@ DRAWN = {'n': _one(_n()), 'u': _one(_u()), 'h': _one(_n(ASC)), 'm': _one(_m()), 
          'r': _one(_r()), 'j': _j(), 'a': _a(), 'c': _one(_c()), 'f': _one(_f()), 'y': _one(_y()),
          'v': _one(_v()), 'w': _one(_w()), 'x': _one(_x()), 'z': _one(_z()),
          'o': _o(), 'e': _e(), 'g': _g(), 't': _one(_t()), 's': _one(_s(balls=True))}
-DRAWN_MONO = {'w': _one(_w_mono()), 't': _one(_t(179, 79, 459, 1.2)),
+def _v_mono():
+    """The Mono v: _v with its vertex 56 wide instead of 24, so that it sits dark on the baseline."""
+    wider = {(257, -10): (273, -10), (233, -10): (217, -10)}
+    return [(cmd[0], *[wider.get(pt, pt) for pt in cmd[1:]]) for cmd in _v()]
+
+
+DRAWN_MONO = {'v': _one(_v_mono()), 'w': _one(_w_mono()), 't': _one(_t(179, 79, 459, 1.2)),
               'f': _one(_f(185, 83, 449, 102, 135, 449)),
               'r': _one(_r(left=96, right=96, arm=47)), 'j': _j(293, 122, tip=104),     # Mono: the arm 47 longer (ink 0.95 of the n's)
               'm': _one(_m_mono()), 'l': _one(_l_mono()), 'i': _i_mono()}
