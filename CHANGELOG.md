@@ -3,6 +3,12 @@
 Dates are the days the work was done. The family was named Arbor, Jaspera and Jaspara before Arboryx; older entries use
 the name of the day. Every release is installed from a build the owner has reviewed; the sources are in `sources/`.
 
+## Version 3.104 (2026-12-25): lighter Mono Bold Italic bowls
+
+- Arboryx Mono Bold Italic: the bowls of a, b, d, p and q are a little lighter at their top and bottom, so they sit
+  closer to the other letters. Hinting repairs moved to the new outlines.
+- Everything else is as in 3.103.
+
 ## Version 3.103 (2026-12-25): smoother Bold and italics
 
 - Bold, Italic and Bold Italic keep the curves of their hand-drawn letters; a clean-up step had flattened some of them.

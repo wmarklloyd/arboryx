@@ -236,10 +236,19 @@ def _join_bowl(p, S, right):
     return bowl(q, S, right, yi=-12 + 384 - 44, ye=-12 + 98 + 44)
 
 
+def _light(p, S, right):
+    """Mono Bold Italic bowl at 90 instead of the join weight 110, joins halfway back (owner, 2026-12-25)."""
+    if p.style == 'BI' and p.mono:
+        q = copy.copy(p)
+        q.A = 90
+        return bowl(q, S, right, yi=-12 + 384 - 22, ye=-12 + 98 + 22)
+    return _join_bowl(p, S, right)
+
+
 def _bowl_b(p, extra=0):
     S = p.S
     right = S + p.co + p.O + extra
-    return _join_bowl(p, S, right), right
+    return _light(p, S, right), right
 
 
 @glyph('b')
@@ -254,7 +263,13 @@ def b(p):
 @glyph('p')
 def p_(p):
     S = p.S
-    (outer, inner), right = _bowl_b(p)
+    if p.style == 'BI' and p.mono:      # Mono Bold Italic p: bowl 90 (was 110), joins halfway back (owner, 2026-12-25)
+        q = copy.copy(p)
+        q.A = 90
+        right = S + p.co + p.O
+        outer, inner = bowl(q, S, right, yi=-12 + 384 - 22, ye=-12 + 98 + 22)
+    else:
+        (outer, inner), right = _bowl_b(p)
     s = Shape(rect(0, -230, S, 440), head(p, 0), outer)
     s.cut(inner)
     s.add(foot(p, 0, S, p.reach - 4, p.reach + 2, y=-230))
@@ -421,7 +436,7 @@ def a_italic(p):
     """Single-storey: the d bowl against an x-height stem with a plain foot."""
     S = p.S
     right = S + p.co + p.O - p.v(0, 0, 6, 6)
-    outer, inner = _join_bowl(p, S, right)
+    outer, inner = _light(p, S, right)
     s = Shape(turn(outer, right / 2, 260))
     s.cut(turn(inner, right / 2, 260))
     s.add(poly((right - S, 0), (right, 0), (right, 534), (right - S, 508)))
