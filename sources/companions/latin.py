@@ -429,6 +429,8 @@ def ij(p, ch):
     a, b = ('i', 'j') if ch == 'ĳ' else ('I', 'J')
     s1, l1, r1, rs1 = get(p, a)
     s2, l2, r2, rs2 = get(p, b)
+    if ch == 'ĳ' and p.mono and p.italic:      # two letters in one cell: the narrower i
+        s1 = Shape(LC['i'](p, wide=False)[0])
     x = r1 + rs1 + l2 - p.v(26, 20, 26, 20)
     if ch == 'Ĳ':
         x = s1.p.bounds[2] + p.v(46, 38, 42, 36) - s2.p.bounds[0]

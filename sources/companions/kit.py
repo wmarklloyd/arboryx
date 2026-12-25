@@ -442,6 +442,9 @@ def flag(p, x0, x1, top, reach=None, th=None, rise=None):
 def arch(p, x0, x1, x2, top=532, thin=None, ys=None, yi=None, apex=.43, drop=232, base=200):
     """Shoulder of n h m (and, turned, the bowl of u): springs from the stem ending at x0, comes down
     into the stem x1..x2."""
+    if thin is None and p.style == 'BI':       # join "B" (owner, 2026-12-24): at 66 the arch left the stem as a needle
+        thin = 110
+        yi = (p.v(372, 362, 288, 292) if yi is None else yi) - 40
     thin = p.A if thin is None else thin
     ys = p.v(463, 458, 392, 392) if ys is None else ys
     yi = p.v(372, 362, 288, 292) if yi is None else yi

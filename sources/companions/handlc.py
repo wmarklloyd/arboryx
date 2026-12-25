@@ -145,11 +145,11 @@ def _u():
     return ([('M', (b + W, TOP))]
             + foot(b, left=0, right=50)[:-1]              # right stem: foot on its outer side only
             + [('L', (b, 0)), ('L', (b, 80)),             # the stem's spur, then the crotch
-               ('C', (380, 38), (330, -12), (259, -12)),  # bowl, outside: bottom
+               ('C', (388, 28), (335, -12), (259, -12)),  # bowl, outside: bottom (draft 43: lower on the right)
                ('C', (175, -12), (a, 62), (a, 212))]      # and up into the left stem
             + flag(a)
-            + [('L', (a + W, 204)), ('C', (a + W, 110), (205, 50), (261, 50)),   # bowl, inside
-               ('C', (330, 50), (b, 140), (b, 196))]
+            + [('L', (a + W, 204)), ('C', (a + W, 110), (205, 64), (261, 64)),   # bowl, inside (draft 43: 14 higher)
+               ('C', (330, 64), (401, 150), (401, 196))]
             + flag(b)[:-1])
 
 

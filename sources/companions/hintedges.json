@@ -3,70 +3,76 @@
   "Arboryx-Bold": {
    "copyright": {
     "lines": [
-     "copyright n 46-47",
-     "copyright n 60-62"
+     "copyright n 63-64",
+     "copyright n 77-79"
     ],
-    "outline": "4e4f8877235d3382"
+    "outline": "237c418131f0e012"
    },
    "g": {
     "lines": [
-     "g n 19-21",
-     "g l 31-33",
-     "g l 35-37",
-     "g n 51-52",
-     "g n 52-54",
-     "g l 75-76, 88",
-     "g n 80-82"
+     "g n 0-1, 69",
+     "g l 12-14",
+     "g l 17-19",
+     "g n 35",
+     "g n 36-41",
+     "g l 82-83, 97",
+     "g n 89-91"
     ],
-    "outline": "19e790302986a0f7"
+    "outline": "a7eb81dbe3b3917d"
    },
    "gbreve": {
     "lines": [
-     "gbreve n 19-21",
-     "gbreve l 31-33",
-     "gbreve l 35-37",
-     "gbreve n 51-52",
-     "gbreve n 52-54",
-     "gbreve l 75-76, 88",
-     "gbreve n 80-82"
+     "gbreve n 0-1, 69",
+     "gbreve l 12-14",
+     "gbreve l 17-19",
+     "gbreve n 35",
+     "gbreve n 36-41",
+     "gbreve l 82-83, 97",
+     "gbreve n 89-91"
     ],
-    "outline": "425bd269899be3f6"
+    "outline": "80f1ae9263714237"
    },
    "gcaron": {
     "lines": [
-     "gcaron n 19-21",
-     "gcaron l 31-33",
-     "gcaron l 35-37",
-     "gcaron n 51-52",
-     "gcaron n 52-54",
-     "gcaron l 75-76, 88",
-     "gcaron n 80-82"
+     "gcaron n 0-1, 69",
+     "gcaron l 12-14",
+     "gcaron l 17-19",
+     "gcaron n 35",
+     "gcaron n 36-41",
+     "gcaron l 82-83, 97",
+     "gcaron n 89-91"
     ],
-    "outline": "7c0bc40fc3515b4f"
+    "outline": "5dd8932dcba98a22"
    },
    "gcircumflex": {
     "lines": [
-     "gcircumflex n 19-21",
-     "gcircumflex l 31-33",
-     "gcircumflex l 35-37",
-     "gcircumflex n 51-52",
-     "gcircumflex n 52-54",
-     "gcircumflex l 75-76, 88",
-     "gcircumflex n 80-82"
+     "gcircumflex n 0-1, 69",
+     "gcircumflex l 12-14",
+     "gcircumflex l 17-19",
+     "gcircumflex n 35",
+     "gcircumflex n 36-41",
+     "gcircumflex l 82-83, 97",
+     "gcircumflex n 89-91"
     ],
-    "outline": "a7a63e9ec9b0ffd2"
+    "outline": "84f9b379972e0d00"
    },
    "gdotaccent": {
     "lines": [
-     "gdotaccent n 19-21",
-     "gdotaccent l 31-33",
-     "gdotaccent l 35-37",
-     "gdotaccent n 51-52",
-     "gdotaccent n 52-54",
-     "gdotaccent l 75-76, 88",
-     "gdotaccent n 80-82"
+     "gdotaccent n 0-1, 69",
+     "gdotaccent l 12-14",
+     "gdotaccent l 17-19",
+     "gdotaccent n 35",
+     "gdotaccent n 36-41",
+     "gdotaccent l 82-83, 97",
+     "gdotaccent n 89-91"
     ],
-    "outline": "cb2900f46f3f48ce"
+    "outline": "33cb8cfd0e02a5d9"
+   },
+   "onequarter": {
+    "lines": [
+     "onequarter l 0-1"
+    ],
+    "outline": "b28a4e4ce8e4e2c0"
    },
    "percent": {
     "lines": [
@@ -79,204 +85,272 @@
    },
    "uni0123": {
     "lines": [
-     "uni0123 n 19-21",
-     "uni0123 l 31-33",
-     "uni0123 l 35-37",
-     "uni0123 n 51-52",
-     "uni0123 n 52-54",
-     "uni0123 l 75-76, 88",
-     "uni0123 n 80-82"
+     "uni0123 n 0-1, 69",
+     "uni0123 l 12-14",
+     "uni0123 l 17-19",
+     "uni0123 n 35",
+     "uni0123 n 36-41",
+     "uni0123 l 82-83, 97",
+     "uni0123 n 89-91"
     ],
-    "outline": "cf74ba15039d8cc1"
+    "outline": "a134939c29dc74c4"
    },
    "uni01F5": {
     "lines": [
-     "uni01F5 n 19-21",
-     "uni01F5 l 31-33",
-     "uni01F5 l 35-37",
-     "uni01F5 n 51-52",
-     "uni01F5 n 52-54",
-     "uni01F5 l 75-76, 88",
-     "uni01F5 n 80-82"
+     "uni01F5 n 0-1, 69",
+     "uni01F5 l 12-14",
+     "uni01F5 l 17-19",
+     "uni01F5 n 35",
+     "uni01F5 n 36-41",
+     "uni01F5 l 82-83, 97",
+     "uni01F5 n 89-91"
     ],
-    "outline": "7f84c73406c10b32"
+    "outline": "c55fed5e4f21c3a7"
    },
    "uni1E21": {
     "lines": [
-     "uni1E21 n 19-21",
-     "uni1E21 l 31-33",
-     "uni1E21 l 35-37",
-     "uni1E21 n 51-52",
-     "uni1E21 n 52-54",
-     "uni1E21 l 75-76, 88",
-     "uni1E21 n 80-82"
+     "uni1E21 n 0-1, 69",
+     "uni1E21 l 12-14",
+     "uni1E21 l 17-19",
+     "uni1E21 n 35",
+     "uni1E21 n 36-41",
+     "uni1E21 l 82-83, 97",
+     "uni1E21 n 89-91"
     ],
-    "outline": "20350991436b1caa"
+    "outline": "2d0048d05c4ff398"
+   },
+   "uni1EAB": {
+    "lines": [
+     "uni1EAB r 76-78"
+    ],
+    "outline": "406d20d7c458ea78"
+   },
+   "uni1EC5": {
+    "lines": [
+     "uni1EC5 r 50-52"
+    ],
+    "outline": "424f2ed405111be9"
+   },
+   "uni2084": {
+    "lines": [
+     "uni2084 l 0-1"
+    ],
+    "outline": "0ca57c29d7d86782"
    }
   },
   "Arboryx-BoldItalic": {
    "copyright": {
     "lines": [
-     "copyright l 58-60",
-     "copyright r 64-66"
+     "copyright l 78-80",
+     "copyright r 87-89",
+     "copyright r 0-1, 25"
     ],
-    "outline": "ac5b0bda324e189d"
+    "outline": "3b67fd6ae07fef20"
    },
    "g": {
     "lines": [
-     "g n 22-23",
-     "g n 30-31",
-     "g n 77-79"
+     "g n 28-30",
+     "g n 36-37",
+     "g n 100-102"
     ],
-    "outline": "87e7e199c9d02f45"
+    "outline": "9b552b75101e2e4a"
    },
    "gbreve": {
     "lines": [
-     "gbreve n 22-23",
-     "gbreve n 30-31",
-     "gbreve n 77-79"
+     "gbreve n 28-30",
+     "gbreve n 36-37",
+     "gbreve n 100-102"
     ],
-    "outline": "429abec24dd9eeac"
+    "outline": "3e9cbc182157610a"
    },
    "gcaron": {
     "lines": [
-     "gcaron n 22-23",
-     "gcaron n 30-31",
-     "gcaron n 77-79"
+     "gcaron n 28-30",
+     "gcaron n 36-37",
+     "gcaron n 100-102"
     ],
-    "outline": "54f1e1bbeb80a01d"
+    "outline": "ea626282b23b45e4"
    },
    "gcircumflex": {
     "lines": [
-     "gcircumflex n 22-23",
-     "gcircumflex n 30-31",
-     "gcircumflex n 77-79"
+     "gcircumflex n 28-30",
+     "gcircumflex n 36-37",
+     "gcircumflex n 100-102"
     ],
-    "outline": "5a7bc3a37a985f25"
+    "outline": "a26c5dd1647bf0b9"
    },
    "gdotaccent": {
     "lines": [
-     "gdotaccent n 22-23",
-     "gdotaccent n 30-31",
-     "gdotaccent n 77-79"
+     "gdotaccent n 28-30",
+     "gdotaccent n 36-37",
+     "gdotaccent n 100-102"
     ],
-    "outline": "37376ca3fccb3b61"
+    "outline": "8fff572d12509d24"
    },
    "percent": {
     "lines": [
-     "percent n 44-46",
-     "percent l 50-52"
+     "percent n 56-58",
+     "percent l 48-49, 65"
     ],
-    "outline": "9bb2e6c4cf5669fd"
+    "outline": "495b02a5b92c09ba"
    },
    "perthousand": {
     "lines": [
-     "perthousand l 2-4",
-     "perthousand r 12-14",
-     "perthousand r 30-32",
-     "perthousand l 38-40",
-     "perthousand r 48-50",
-     "perthousand l 92-94"
+     "perthousand l 11-12",
+     "perthousand r 0-1",
+     "perthousand r 22-23",
+     "perthousand l 55-56",
+     "perthousand r 44-45",
+     "perthousand l 106-107, 123"
     ],
-    "outline": "bb302bf6f4885c62"
+    "outline": "7efb1fc9d887986e"
    },
    "uni0123": {
     "lines": [
-     "uni0123 n 22-23",
-     "uni0123 n 30-31",
-     "uni0123 n 77-79"
+     "uni0123 n 28-30",
+     "uni0123 n 36-37",
+     "uni0123 n 100-102"
     ],
-    "outline": "8e10cd9a79945e5b"
+    "outline": "c0013d2b90363b0d"
    },
    "uni01F5": {
     "lines": [
-     "uni01F5 n 22-23",
-     "uni01F5 n 30-31",
-     "uni01F5 n 77-79"
+     "uni01F5 n 28-30",
+     "uni01F5 n 36-37",
+     "uni01F5 n 100-102"
     ],
-    "outline": "bd16a5542823af40"
+    "outline": "b17a4fc9103c611b"
    },
    "uni1E21": {
     "lines": [
-     "uni1E21 n 22-23",
-     "uni1E21 n 30-31",
-     "uni1E21 n 77-79"
+     "uni1E21 n 28-30",
+     "uni1E21 n 36-37",
+     "uni1E21 n 100-102"
     ],
-    "outline": "d9c15170416b0a37"
+    "outline": "2a4bda33a1119343"
+   },
+   "uni1EA3": {
+    "lines": [
+     "uni1EA3 n 41-43"
+    ],
+    "outline": "cd4dd21b958135ea"
    }
   },
   "Arboryx-Italic": {
+   "Oslash": {
+    "lines": [
+     "Oslash l 0-1, 33"
+    ],
+    "outline": "2df2c90b7448d026"
+   },
+   "Oslashacute": {
+    "lines": [
+     "Oslashacute l 0-1, 33"
+    ],
+    "outline": "964db464563abe02"
+   },
    "g": {
     "lines": [
-     "g l 9-11",
-     "g n 86-88"
+     "g l 11-14",
+     "g n 99-101",
+     "g r 0-1, 74"
     ],
-    "outline": "cac5bf54a66aae93"
+    "outline": "33425bc57fe74f6c"
    },
    "gbreve": {
     "lines": [
-     "gbreve l 9-11",
-     "gbreve n 86-88"
+     "gbreve l 11-14",
+     "gbreve n 99-101"
     ],
-    "outline": "714b8e88d94eb079"
+    "outline": "f9a9fd64d1165949"
    },
    "gcaron": {
     "lines": [
-     "gcaron l 9-11",
-     "gcaron n 86-88"
+     "gcaron l 11-14",
+     "gcaron n 99-101",
+     "gcaron r 0-1, 74"
     ],
-    "outline": "76dfcc098321bd2f"
+    "outline": "b58ccbc8295175c2"
    },
    "gcircumflex": {
     "lines": [
-     "gcircumflex l 9-11",
-     "gcircumflex n 86-88"
+     "gcircumflex l 11-14",
+     "gcircumflex n 99-101",
+     "gcircumflex r 0-1, 74"
     ],
-    "outline": "c5b3e091c671ca05"
+    "outline": "831e55d06d9010f0"
    },
    "gdotaccent": {
     "lines": [
-     "gdotaccent l 9-11",
-     "gdotaccent n 86-88"
+     "gdotaccent l 11-14",
+     "gdotaccent n 99-101",
+     "gdotaccent r 0-1, 74"
     ],
-    "outline": "311e781c930a2712"
+    "outline": "62f77d45137f83d3"
+   },
+   "oslash": {
+    "lines": [
+     "oslash l 0-1, 31"
+    ],
+    "outline": "12fcf70829bfba59"
+   },
+   "oslashacute": {
+    "lines": [
+     "oslashacute l 0-1, 31"
+    ],
+    "outline": "368bfef8aa47b5ff"
    },
    "percent": {
     "lines": [
-     "percent n 2-4",
-     "percent l 18-20",
-     "percent r 28-30"
+     "percent n 10-12",
+     "percent l 32-34",
+     "percent r 22-23, 43"
     ],
-    "outline": "ccc2528fb17d1bb6"
+    "outline": "8c6800d9dbe561df"
    },
    "perthousand": {
     "lines": [
-     "perthousand r 10-12",
-     "perthousand l 36-38",
-     "perthousand l 65-67"
+     "perthousand r 0-1",
+     "perthousand l 55-56",
+     "perthousand l 70-71, 89"
     ],
-    "outline": "c8b4965ecc2b67fa"
+    "outline": "0f3768e26950ffd1"
+   },
+   "twothirds": {
+    "lines": [
+     "twothirds l 38-40"
+    ],
+    "outline": "6d8004d88eaafd0d"
    },
    "uni0123": {
     "lines": [
-     "uni0123 l 9-11",
-     "uni0123 n 86-88"
+     "uni0123 l 11-14",
+     "uni0123 n 99-101",
+     "uni0123 r 0-1, 74"
     ],
-    "outline": "4a234fe959deb523"
+    "outline": "f58b3db9f9f79d13"
    },
    "uni01F5": {
     "lines": [
-     "uni01F5 l 9-11",
-     "uni01F5 n 86-88"
+     "uni01F5 l 11-14",
+     "uni01F5 n 99-101",
+     "uni01F5 r 0-1, 74"
     ],
-    "outline": "21c19201a87a5a1b"
+    "outline": "9bf71847ee4ec26b"
+   },
+   "uni1E10": {
+    "lines": [
+     "uni1E10 r 8-10"
+    ],
+    "outline": "fd17e838c6a0101f"
    },
    "uni1E21": {
     "lines": [
-     "uni1E21 l 9-11",
-     "uni1E21 n 86-88"
+     "uni1E21 l 11-14",
+     "uni1E21 n 99-101",
+     "uni1E21 r 0-1, 74"
     ],
-    "outline": "01be6f69babd2fd9"
+    "outline": "b4201e561666b703"
    }
   },
   "Arboryx-Regular": {
@@ -352,64 +426,64 @@
   "ArboryxMono-Bold": {
    "copyright": {
     "lines": [
-     "copyright n 60-62"
+     "copyright n 77-79"
     ],
-    "outline": "cc81164842ba980c"
+    "outline": "c5b14e9886dec176"
    },
    "g": {
     "lines": [
-     "g n 19-21",
-     "g l 31-33",
-     "g n 51-52",
-     "g n 52-54",
-     "g l 75-76, 88",
-     "g n 80-82"
+     "g n 0-1, 69",
+     "g l 12-14",
+     "g n 35",
+     "g n 36-41",
+     "g l 82-83, 97",
+     "g n 89-91"
     ],
-    "outline": "54ef809fc86b9e5b"
+    "outline": "8abf2b0965559c72"
    },
    "gbreve": {
     "lines": [
-     "gbreve n 19-21",
-     "gbreve l 31-33",
-     "gbreve n 51-52",
-     "gbreve n 52-54",
-     "gbreve l 75-76, 88",
-     "gbreve n 80-82"
+     "gbreve n 0-1, 69",
+     "gbreve l 12-14",
+     "gbreve n 35",
+     "gbreve n 36-41",
+     "gbreve l 82-83, 97",
+     "gbreve n 89-91"
     ],
-    "outline": "ca7aa342087b39c4"
+    "outline": "caa74feaa4bba90b"
    },
    "gcaron": {
     "lines": [
-     "gcaron n 19-21",
-     "gcaron l 31-33",
-     "gcaron n 51-52",
-     "gcaron n 52-54",
-     "gcaron l 75-76, 88",
-     "gcaron n 80-82"
+     "gcaron n 0-1, 69",
+     "gcaron l 12-14",
+     "gcaron n 35",
+     "gcaron n 36-41",
+     "gcaron l 82-83, 97",
+     "gcaron n 89-91"
     ],
-    "outline": "e00f6670fd33a540"
+    "outline": "32e422c21a44a121"
    },
    "gcircumflex": {
     "lines": [
-     "gcircumflex n 19-21",
-     "gcircumflex l 31-33",
-     "gcircumflex n 51-52",
-     "gcircumflex n 52-54",
-     "gcircumflex l 75-76, 88",
-     "gcircumflex n 80-82"
+     "gcircumflex n 0-1, 69",
+     "gcircumflex l 12-14",
+     "gcircumflex n 35",
+     "gcircumflex n 36-41",
+     "gcircumflex l 82-83, 97",
+     "gcircumflex n 89-91"
     ],
-    "outline": "bafda6c01d2d7ca7"
+    "outline": "c57aa2c9a490443a"
    },
    "gdotaccent": {
     "lines": [
-     "gdotaccent n 19-21",
-     "gdotaccent l 31-33",
-     "gdotaccent n 51-52",
-     "gdotaccent n 52-54",
-     "gdotaccent l 75-76, 88",
-     "gdotaccent n 80-82"
+     "gdotaccent n 0-1, 69",
+     "gdotaccent l 12-14",
+     "gdotaccent n 35",
+     "gdotaccent n 36-41",
+     "gdotaccent l 82-83, 97",
+     "gdotaccent n 89-91"
     ],
-    "outline": "d2cbf03fb9ea30ac"
+    "outline": "e9f78d90132075e3"
    },
    "percent": {
     "lines": [
@@ -422,233 +496,325 @@
    },
    "uni0123": {
     "lines": [
-     "uni0123 n 19-21",
-     "uni0123 l 31-33",
-     "uni0123 n 51-52",
-     "uni0123 n 52-54",
-     "uni0123 l 75-76, 88",
-     "uni0123 n 80-82"
+     "uni0123 n 0-1, 69",
+     "uni0123 l 12-14",
+     "uni0123 n 35",
+     "uni0123 n 36-41",
+     "uni0123 l 82-83, 97",
+     "uni0123 n 89-91"
     ],
-    "outline": "312d089354563f34"
+    "outline": "294e03addb33d52b"
    },
    "uni01F5": {
     "lines": [
-     "uni01F5 n 19-21",
-     "uni01F5 l 31-33",
-     "uni01F5 n 51-52",
-     "uni01F5 n 52-54",
-     "uni01F5 l 75-76, 88",
-     "uni01F5 n 80-82"
+     "uni01F5 n 0-1, 69",
+     "uni01F5 l 12-14",
+     "uni01F5 n 35",
+     "uni01F5 n 36-41",
+     "uni01F5 l 82-83, 97",
+     "uni01F5 n 89-91"
     ],
-    "outline": "8e2526a3bda72569"
+    "outline": "3182dcb2c5b52fc4"
    },
    "uni1E21": {
     "lines": [
-     "uni1E21 n 19-21",
-     "uni1E21 l 31-33",
-     "uni1E21 n 51-52",
-     "uni1E21 n 52-54",
-     "uni1E21 l 75-76, 88",
-     "uni1E21 n 80-82"
+     "uni1E21 n 0-1, 69",
+     "uni1E21 l 12-14",
+     "uni1E21 n 35",
+     "uni1E21 n 36-41",
+     "uni1E21 l 82-83, 97",
+     "uni1E21 n 89-91"
     ],
-    "outline": "663073a12b213915"
+    "outline": "620204ae34d49380"
+   },
+   "uni1E79": {
+    "lines": [
+     "uni1E79 l 39-41"
+    ],
+    "outline": "35d1c0261b99c490"
+   },
+   "uni1EAB": {
+    "lines": [
+     "uni1EAB l 81-83"
+    ],
+    "outline": "2001e1b55d593971"
+   },
+   "uni2070": {
+    "lines": [
+     "uni2070 l 0-1, 15"
+    ],
+    "outline": "22ee1b805941954a"
+   },
+   "utilde": {
+    "lines": [
+     "utilde l 39-41"
+    ],
+    "outline": "713de88ce1fbb9b0"
    }
   },
   "ArboryxMono-BoldItalic": {
    "copyright": {
     "lines": [
-     "copyright l 56-58",
-     "copyright r 62-64"
+     "copyright l 78-80",
+     "copyright r 87-89"
     ],
-    "outline": "8d805d450f0a3b76"
-   },
-   "f": {
-    "lines": [
-     "f n 4-5",
-     "f n 6-7",
-     "f n 12-15",
-     "f n 19-21",
-     "f l 34-35"
-    ],
-    "outline": "a51c51b79f8bad4c"
+    "outline": "bc5bf55c0cb46a22"
    },
    "g": {
     "lines": [
-     "g r 0-2",
-     "g n 8-10",
-     "g l 12-14",
-     "g n 22-24",
-     "g n 57-59"
+     "g r 6-7",
+     "g n 12-14",
+     "g l 17-19",
+     "g n 28-31",
+     "g n 0"
     ],
-    "outline": "576edfa70501c7ef"
+    "outline": "1e4a0d658f5ce083"
    },
    "gbreve": {
     "lines": [
-     "gbreve r 0-2",
-     "gbreve n 8-10",
-     "gbreve l 12-14",
-     "gbreve n 22-24",
-     "gbreve n 57-59"
+     "gbreve r 6-7",
+     "gbreve n 12-14",
+     "gbreve l 17-19",
+     "gbreve n 28-31",
+     "gbreve n 0"
     ],
-    "outline": "9e571e283564a463"
+    "outline": "90a5548f30bb3ef2"
    },
    "gcaron": {
     "lines": [
-     "gcaron r 0-2",
-     "gcaron n 8-10",
-     "gcaron l 12-14",
-     "gcaron n 22-24",
-     "gcaron n 57-59"
+     "gcaron r 6-7",
+     "gcaron n 12-14",
+     "gcaron l 17-19",
+     "gcaron n 28-31",
+     "gcaron n 0"
     ],
-    "outline": "6d8168ddf70baa7d"
+    "outline": "0f5700366abdc9b0"
    },
    "gcircumflex": {
     "lines": [
-     "gcircumflex r 0-2",
-     "gcircumflex n 8-10",
-     "gcircumflex l 12-14",
-     "gcircumflex n 22-24",
-     "gcircumflex n 57-59"
+     "gcircumflex r 6-7",
+     "gcircumflex n 12-14",
+     "gcircumflex l 17-19",
+     "gcircumflex n 28-31",
+     "gcircumflex n 0"
     ],
-    "outline": "29146a61f1114f07"
+    "outline": "3dc873818fc774c7"
    },
    "gdotaccent": {
     "lines": [
-     "gdotaccent r 0-2",
-     "gdotaccent n 8-10",
-     "gdotaccent l 12-14",
-     "gdotaccent n 22-24",
-     "gdotaccent n 57-59"
+     "gdotaccent r 6-7",
+     "gdotaccent n 12-14",
+     "gdotaccent l 17-19",
+     "gdotaccent n 28-31",
+     "gdotaccent n 0"
     ],
-    "outline": "579a79964c44b4db"
+    "outline": "4213475830a4d7c7"
+   },
+   "onequarter": {
+    "lines": [
+     "onequarter l 0-1"
+    ],
+    "outline": "11ede03b4c7a7b87"
    },
    "percent": {
     "lines": [
-     "percent r 39-41",
-     "percent n 58-60"
+     "percent r 56-58",
+     "percent n 66-67, 83"
     ],
-    "outline": "018c56508334ca88"
+    "outline": "0357a5179fc7346f"
    },
    "uni0123": {
     "lines": [
-     "uni0123 r 0-2",
-     "uni0123 n 8-10",
-     "uni0123 l 12-14",
-     "uni0123 n 22-24",
-     "uni0123 n 57-59"
+     "uni0123 r 6-7",
+     "uni0123 n 12-14",
+     "uni0123 l 17-19",
+     "uni0123 n 28-31",
+     "uni0123 n 0"
     ],
-    "outline": "377d3e1d6956ede7"
+    "outline": "4122f94b5cb5754c"
    },
    "uni01F5": {
     "lines": [
-     "uni01F5 r 0-2",
-     "uni01F5 n 8-10",
-     "uni01F5 l 12-14",
-     "uni01F5 n 22-24",
-     "uni01F5 n 57-59",
-     "uni01F5 n 96-98",
-     "uni01F5 l 105-107"
+     "uni01F5 r 6-7",
+     "uni01F5 n 12-14",
+     "uni01F5 l 17-19",
+     "uni01F5 n 28-31",
+     "uni01F5 n 0",
+     "uni01F5 n 113-115",
+     "uni01F5 l 122-124"
     ],
-    "outline": "ed66ea290b5f270a"
+    "outline": "b1f27be3d8318559"
    },
    "uni1E21": {
     "lines": [
-     "uni1E21 r 0-2",
-     "uni1E21 n 8-10",
-     "uni1E21 l 12-14",
-     "uni1E21 n 22-24",
-     "uni1E21 n 57-59"
+     "uni1E21 r 6-7",
+     "uni1E21 n 12-14",
+     "uni1E21 l 17-19",
+     "uni1E21 n 28-31",
+     "uni1E21 n 0"
     ],
-    "outline": "a94885931aab751e"
+    "outline": "db9dd8d60891f8f7"
+   },
+   "uni1E79": {
+    "lines": [
+     "uni1E79 n 65-67"
+    ],
+    "outline": "081ce3aad0ff1d0e"
+   },
+   "uni1EA8": {
+    "lines": [
+     "uni1EA8 n 42-43"
+    ],
+    "outline": "e6229860399291e9"
+   },
+   "uni1EBB": {
+    "lines": [
+     "uni1EBB n 51-53"
+    ],
+    "outline": "494aa8f8870c683d"
+   },
+   "uni2070": {
+    "lines": [
+     "uni2070 r 10-12"
+    ],
+    "outline": "d9947e4956405937"
+   },
+   "uni2080": {
+    "lines": [
+     "uni2080 r 10-12"
+    ],
+    "outline": "66e9708facdca129"
    }
   },
   "ArboryxMono-Italic": {
+   "aringacute": {
+    "lines": [
+     "aringacute r 57-59"
+    ],
+    "outline": "2fea8a14205ad988"
+   },
    "g": {
     "lines": [
-     "g r 1-3",
-     "g n 9-11",
-     "g n 22-25",
-     "g n 58-60",
-     "g l 62-63, 77"
+     "g r 5-7",
+     "g n 11-14",
+     "g n 28-31",
+     "g n 0",
+     "g l 75-76, 90"
     ],
-    "outline": "327c4603c5a25914"
+    "outline": "6a4639b9d8850ba7"
    },
    "gbreve": {
     "lines": [
-     "gbreve r 1-3",
-     "gbreve n 9-11",
-     "gbreve n 22-25",
-     "gbreve n 58-60",
-     "gbreve l 62-63, 77"
+     "gbreve r 5-7",
+     "gbreve n 11-14",
+     "gbreve n 28-31",
+     "gbreve n 0",
+     "gbreve l 75-76, 90"
     ],
-    "outline": "88aff425ca95d5cb"
+    "outline": "99113931febb41c4"
    },
    "gcaron": {
     "lines": [
-     "gcaron r 1-3",
-     "gcaron n 9-11",
-     "gcaron n 22-25",
-     "gcaron n 58-60",
-     "gcaron l 62-63, 77"
+     "gcaron r 5-7",
+     "gcaron n 11-14",
+     "gcaron n 28-31",
+     "gcaron n 0",
+     "gcaron l 75-76, 90"
     ],
-    "outline": "ea912838e944cc1c"
+    "outline": "7ee1039c8608929e"
    },
    "gcircumflex": {
     "lines": [
-     "gcircumflex r 1-3",
-     "gcircumflex n 9-11",
-     "gcircumflex n 22-25",
-     "gcircumflex n 58-60",
-     "gcircumflex l 62-63, 77"
+     "gcircumflex r 5-7",
+     "gcircumflex n 11-14",
+     "gcircumflex n 28-31",
+     "gcircumflex n 0",
+     "gcircumflex l 75-76, 90"
     ],
-    "outline": "58c9842b0f860346"
+    "outline": "26d205790339bbcf"
    },
    "gdotaccent": {
     "lines": [
-     "gdotaccent r 1-3",
-     "gdotaccent n 9-11",
-     "gdotaccent n 22-25",
-     "gdotaccent n 58-60",
-     "gdotaccent l 62-63, 77"
+     "gdotaccent r 5-7",
+     "gdotaccent n 11-14",
+     "gdotaccent n 28-31",
+     "gdotaccent n 0",
+     "gdotaccent l 75-76, 90"
     ],
-    "outline": "671a409ebffe8b5c"
+    "outline": "11942915b1001e78"
+   },
+   "oslash": {
+    "lines": [
+     "oslash l 0-1, 31"
+    ],
+    "outline": "f41f339b6567f206"
+   },
+   "oslashacute": {
+    "lines": [
+     "oslashacute l 0-1, 31"
+    ],
+    "outline": "a3a38795122f70ab"
    },
    "percent": {
     "lines": [
-     "percent l 49-51",
-     "percent r 55-57"
+     "percent l 40-41, 59",
+     "percent r 69-71"
     ],
-    "outline": "182d4e0fef3c787e"
+    "outline": "ecffbfc85215c6e0"
+   },
+   "racute": {
+    "lines": [
+     "racute r 59-61"
+    ],
+    "outline": "5cf0efcc2142e6a8"
+   },
+   "threequarters": {
+    "lines": [
+     "threequarters r 68-70"
+    ],
+    "outline": "c618480d79e90409"
+   },
+   "twothirds": {
+    "lines": [
+     "twothirds l 28-30"
+    ],
+    "outline": "8fbb60d9251f662f"
    },
    "uni0123": {
     "lines": [
-     "uni0123 r 1-3",
-     "uni0123 n 9-11",
-     "uni0123 n 22-25",
-     "uni0123 n 58-60",
-     "uni0123 l 62-63, 77"
+     "uni0123 r 5-7",
+     "uni0123 n 11-14",
+     "uni0123 n 28-31",
+     "uni0123 n 0",
+     "uni0123 l 75-76, 90"
     ],
-    "outline": "3205142b38fe7798"
+    "outline": "30180bdf80873f23"
    },
    "uni01F5": {
     "lines": [
-     "uni01F5 r 1-3",
-     "uni01F5 n 9-11",
-     "uni01F5 n 22-25",
-     "uni01F5 n 58-60",
-     "uni01F5 l 62-63, 77"
+     "uni01F5 r 5-7",
+     "uni01F5 n 11-14",
+     "uni01F5 n 28-31",
+     "uni01F5 n 0",
+     "uni01F5 l 75-76, 90"
     ],
-    "outline": "422c294bfc818998"
+    "outline": "cd1e54a163df608b"
    },
    "uni1E21": {
     "lines": [
-     "uni1E21 r 1-3",
-     "uni1E21 n 9-11",
-     "uni1E21 n 22-25",
-     "uni1E21 n 58-60",
-     "uni1E21 l 62-63, 77"
+     "uni1E21 r 5-7",
+     "uni1E21 n 11-14",
+     "uni1E21 n 28-31",
+     "uni1E21 n 0",
+     "uni1E21 l 75-76, 90"
     ],
-    "outline": "5839dd5b70662068"
+    "outline": "69c00b82243b979a"
+   },
+   "uni1E2F": {
+    "lines": [
+     "uni1E2F n 40-42"
+    ],
+    "outline": "c9dc00c42ec635b1"
    }
   },
   "ArboryxMono-Regular": {
@@ -734,6 +900,13 @@
     ],
     "outline": "0f8f98221139a512"
    },
+   "uogonek": {
+    "lines": [
+     "uogonek n 61-62",
+     "uogonek r 43-47"
+    ],
+    "outline": "d6c59419736151e1"
+   },
    "wcircumflex": {
     "lines": [
      "wcircumflex n 0, 25",
@@ -764,6 +937,7 @@
    "hbar.sc": 1,
    "iacute": 1,
    "iotatonos": 1,
+   "onequarter": 1,
    "registered": 1,
    "uni0202": 1,
    "uni0206": 1,
@@ -782,7 +956,7 @@
    "uni1E79": 2,
    "uni1E99": 1,
    "uni1EA2": 1,
-   "uni1EA3": 2,
+   "uni1EA3": 1,
    "uni1EA4": 1,
    "uni1EA8": 1,
    "uni1EA9": 1,
@@ -820,6 +994,7 @@
    "uni1FD7": 1,
    "uni1FF2": 2,
    "uni1FF7": 1,
+   "uni2084": 1,
    "uni212B": 2,
    "uni215A": 1,
    "uni24D0": 1,
@@ -834,19 +1009,12 @@
    "acircumflex.sc": 1,
    "agrave.sc": 1,
    "cedilla": 1,
+   "copyright": 1,
    "edieresis.sc": 1,
    "gcaron.sc": 1,
    "idieresis.sc": 1,
    "iotatonos": 1,
-   "ucircumflex": 1,
-   "udieresis": 1,
-   "ugrave": 1,
-   "uhungarumlaut": 1,
    "uni0199.sc": 1,
-   "uni01D6": 1,
-   "uni01D8": 1,
-   "uni01DA": 1,
-   "uni01DC": 1,
    "uni01F5.sc": 1,
    "uni01F9": 1,
    "uni0204": 1,
@@ -867,7 +1035,6 @@
    "uni1E2F.sc": 1,
    "uni1E57.sc": 1,
    "uni1E59.sc": 1,
-   "uni1E73": 1,
    "uni1E8D.sc": 1,
    "uni1EA2": 1,
    "uni1EA5.sc": 1,
@@ -928,7 +1095,6 @@
    "Ygrave": 1,
    "aeacute": 1,
    "alphatonos": 1,
-   "ampersand": 1,
    "aogonek": 2,
    "approxequal": 1,
    "aringacute": 1,
@@ -939,13 +1105,18 @@
    "copyright": 2,
    "divide": 1,
    "eacute": 1,
+   "g": 1,
    "gbreve": 1,
+   "gcaron": 1,
+   "gcircumflex": 1,
+   "gdotaccent": 1,
    "hbar.sc": 2,
    "imacron.sc": 1,
    "notequal": 1,
    "omegatonos": 1,
+   "onethird": 2,
    "racute": 1,
-   "registered": 3,
+   "registered": 2,
    "s.sc": 3,
    "sacute.sc": 3,
    "scaron.sc": 3,
@@ -954,13 +1125,15 @@
    "scircumflex.sc": 3,
    "thorn.sc": 2,
    "threequarters": 1,
+   "twothirds": 1,
    "uni00B2": 3,
-   "uni00B3": 1,
+   "uni0123": 1,
    "uni01EA": 1,
    "uni01EB": 1,
    "uni01EB.sc": 1,
    "uni01ED.sc": 1,
    "uni01EF": 1,
+   "uni01F5": 1,
    "uni0204": 1,
    "uni0208": 1,
    "uni0209": 1,
@@ -986,9 +1159,11 @@
    "uni045C": 1,
    "uni1D4B": 1,
    "uni1E00": 1,
+   "uni1E10": 1,
    "uni1E1C": 1,
    "uni1E1D": 2,
    "uni1E1D.sc": 1,
+   "uni1E21": 1,
    "uni1E39.sc": 1,
    "uni1E4D.sc": 2,
    "uni1E54": 1,
@@ -1103,7 +1278,7 @@
    "scaron.sc": 1,
    "scircumflex.sc": 1,
    "thorn.sc": 1,
-   "udieresis": 3,
+   "udieresis": 1,
    "uhungarumlaut": 1,
    "uni0199.sc": 1,
    "uni01D9": 2,
@@ -1232,7 +1407,6 @@
    "uni1E2F.sc": 1,
    "uni1E31": 1,
    "uni1E64": 1,
-   "uni1E79": 1,
    "uni1E79.sc": 1,
    "uni1E7D.sc": 1,
    "uni1E8B.sc": 1,
@@ -1278,20 +1452,16 @@
    "uni2189": 1,
    "upsilontonos": 1,
    "uring.sc": 1,
-   "utilde": 1,
    "utilde.sc": 1,
    "ydieresis.sc": 1
   },
   "ArboryxMono-BoldItalic": {
    "Atilde": 1,
    "Egrave": 2,
-   "IJ": 1,
    "Nacute": 2,
    "Uhungarumlaut": 1,
-   "aeacute": 1,
    "agrave": 1,
    "aring.sc": 1,
-   "aringacute": 1,
    "aringacute.sc": 2,
    "at": 1,
    "cedilla": 1,
@@ -1299,12 +1469,8 @@
    "edotaccent.sc": 1,
    "idieresis.sc": 1,
    "iotatonos": 1,
+   "onequarter": 1,
    "phi.sc": 1,
-   "udieresis": 1,
-   "uni01D6": 1,
-   "uni01D8": 2,
-   "uni01DA": 2,
-   "uni01DC": 1,
    "uni01F9": 1,
    "uni0204": 1,
    "uni0208": 1,
@@ -1323,11 +1489,11 @@
    "uni1E24": 3,
    "uni1E27.sc": 1,
    "uni1E2F.sc": 1,
-   "uni1E79": 1,
    "uni1E87.sc": 3,
    "uni1E89.sc": 3,
    "uni1E8D.sc": 1,
    "uni1EA2": 1,
+   "uni1EA4": 1,
    "uni1EA6": 1,
    "uni1EA9": 1,
    "uni1EAB": 1,
@@ -1391,7 +1557,6 @@
    "Ygrave": 1,
    "Zacute": 1,
    "alphatonos": 1,
-   "ampersand": 1,
    "aogonek": 1,
    "approxequal": 1,
    "at": 1,
@@ -1415,6 +1580,8 @@
    "scedilla": 1,
    "scircumflex.sc": 1,
    "thorn.sc": 2,
+   "threequarters": 1,
+   "twothirds": 2,
    "ugrave": 1,
    "uni00B2": 3,
    "uni00B3": 1,
@@ -1469,7 +1636,7 @@
    "uni1EAA": 2,
    "uni1EAB": 2,
    "uni1EAB.sc": 1,
-   "uni1EAF": 1,
+   "uni1EAF": 2,
    "uni1EB1.sc": 1,
    "uni1EBA": 2,
    "uni1EBD.sc": 1,
@@ -1584,7 +1751,7 @@
    "scedilla.sc": 1,
    "scircumflex.sc": 1,
    "threequarters": 2,
-   "udieresis": 3,
+   "udieresis": 1,
    "uni01CE.sc": 2,
    "uni01D1": 1,
    "uni01D3": 1,
@@ -1604,7 +1771,6 @@
    "uni020C": 1,
    "uni020D": 3,
    "uni0211": 2,
-   "uni0215": 1,
    "uni0219.sc": 1,
    "uni021E": 1,
    "uni0227.sc": 1,
@@ -1706,7 +1872,6 @@
    "uni215A": 1,
    "uni24B6": 1,
    "upsilondieresis": 1,
-   "wcircumflex": 1,
    "ydieresis.sc": 1
   }
  }

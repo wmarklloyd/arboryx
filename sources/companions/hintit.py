@@ -86,10 +86,16 @@ def kinned(path, base, mono, italic):
 
 
 def redraw(path, label):
-    """Clean points for every outline of the unhinted face, shapes kept (fit.py)."""
+    """Clean points for every outline of the unhinted face, shapes kept (fit.py). The letters drawn from the sources
+    (the build's status file) keep their curves as drawn."""
+    import json
     import fit
+    style = next(s for s in ('BoldItalic', 'Italic', 'Bold') if s in os.path.basename(path))
+    tag = style + ('-Mono' if 'Mono' in os.path.basename(path) else '')
+    with open(os.path.join(VDIR, f'status-{tag}.json'), encoding='utf8') as f:
+        drawn = [n for n, how in json.load(f).items() if how == 'redrawn']
     font = TTFont(path)
-    fit.redraw(font, label)
+    fit.redraw(font, label, drawn=drawn)
     font.save(path)
     font.close()
 

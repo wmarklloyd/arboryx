@@ -3,6 +3,19 @@
 Dates are the days the work was done. The family was named Arbor, Jaspera and Jaspara before Arboryx; older entries use
 the name of the day. Every release is installed from a build the owner has reviewed; the sources are in `sources/`.
 
+## Version 3.103 (2026-12-25): smoother Bold and italics
+
+- Bold, Italic and Bold Italic keep the curves of their hand-drawn letters; a clean-up step had flattened some of them.
+- Bold Italic: the thin joins where curves meet the stems of a b d h m n p q u are heavier.
+- Regular: the bottom right of the u is heavier.
+- Arboryx Mono Italic and Bold Italic: i and l are wider and sit centred in their cells.
+- Hinting repairs moved to the new outlines. 18 characters (among them the g of Arboryx Italic and some fractions) lose a
+  stroke at one to three small sizes where 3.102 did not.
+
+## Version 3.102 (2026-12-24): Mono w and v
+
+- Arboryx Mono Regular and Bold: w and v redrawn with wider feet and a new vertex.
+
 ## Version 3.101 (2026-12-22): sharper at small sizes
 
 - Hinting repaired where strokes vanished or gaps closed at 9-36 px: %, g and its accented forms, ©, ®, ¥, €, fractions,

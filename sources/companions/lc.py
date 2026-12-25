@@ -3,6 +3,8 @@
 Each function returns (shape, left_sidebearing, right_reference, right_sidebearing): the glyph is
 shifted right by the left sidebearing and advances right_reference + both sidebearings.
 """
+import copy
+
 from kit import (K, Shape, arch, ball, bowl, drop, dserif, flag, foot, ln, meet, move, on, oval, poly, rect, turn, spring_from)
 
 LC = {}
@@ -82,7 +84,8 @@ def m(p):
 def u(p):
     S, cn = p.S, p.cn
     x2 = 2 * S + cn
-    a = arch(p, S, S + cn, x2, base=200, apex=p.v(.43, .43, .50, .50), drop=p.v(232, 230, 256, 250))
+    # draft 43: the bowl's bottom is 110 thick in the Bold Italic (its thin weight, 66, made a sliver at the stem)
+    a = arch(p, S, S + cn, x2, thin=110 if p.style == 'BI' else None, base=200, apex=p.v(.43, .43, .50, .50), drop=p.v(232, 230, 256, 250))
     s = Shape(turn(a, x2 / 2, 260))
     s.add(rect(0, 290, S, 440), head(p, 0))
     s.add(rect(S + cn, 0, x2, 440), head(p, S + cn))
@@ -124,10 +127,10 @@ def _dot(p, cx):
     return ball(cx, p.v(692, 684, 692, 684), r)
 
 
-def _tail(p, top):
-    """A stem that turns into a short tail, as the l of the Mono Regular does."""
+def _tail(p, top, more=0):
+    """A stem that turns into a short tail, as the l of the Mono Regular does. more: extra reach of the tail."""
     S = p.S
-    e = p.v(196, 180, 190, 176)
+    e = p.v(196, 180, 190, 176) + more
     ib = -12 + p.v(64, 70, 58, 66)
     tx = S + e
     return [(0, top), (S, top), (S, 216),
@@ -139,9 +142,11 @@ def _tail(p, top):
 
 
 @glyph('ı')
-def dotlessi(p):
+def dotlessi(p, wide=True):
     if p.mono and p.italic:
-        s = Shape(_tail(p, 440), flag(p, 0, p.S, 532, reach=p.v(62, 56, 52, 50)))
+        # draft 45 (owner, width "B"): tail 40 and top flag 32 longer, so the narrow italic i fills its cell
+        # wide=False keeps the narrower i, for ĳ, where two letters share the cell
+        s = Shape(_tail(p, 440, more=40 if wide else 0), flag(p, 0, p.S, 532, reach=p.v(62, 56, 52, 50) + (32 if wide else 0)))
         return s, p.sb_st, p.S, p.sb_st - p.v(2, 2, 2, 2)
     s = Shape(rect(0, 0, p.S, 440), flag(p, 0, p.S, 532, reach=p.v(62, 56, 52, 50)))
     if p.italic and not p.mono:
@@ -152,8 +157,8 @@ def dotlessi(p):
 
 
 @glyph('i')
-def i(p):
-    s, l, ref, rr = dotlessi(p)
+def i(p, wide=True):
+    s, l, ref, rr = dotlessi(p, wide)
     s.add(_dot(p, p.S / 2 - p.v(6, 6, 0, 0)))
     return s, l, ref, rr
 
@@ -193,7 +198,11 @@ def j(p):
 @glyph('l')
 def l(p):
     if p.mono:
-        s = Shape(_tail(p, 690), head(p, 0, 758))
+        if p.italic:                # width "B" (owner, 2026-12-24): tail 40 and top flag 32 longer, as the i
+            top = flag(p, 0, p.S, 758, reach=p.fr + 32, rise=p.v(42, 40, 40, 38), th=p.fth + 2)
+            s = Shape(_tail(p, 690, more=40), top)
+        else:
+            s = Shape(_tail(p, 690), head(p, 0, 758))
         return s, p.sb_st, p.S, p.sb_st - p.v(4, 4, 2, 2)
     s = Shape(*ascender(p))
     if p.italic:
@@ -217,10 +226,20 @@ def _heel(p, x0=0):
             (low, 22), (x0 + S, 78), (x0 + S, 140)]
 
 
+def _join_bowl(p, S, right):
+    """bowl(), with the Bold Italic's join "B" (owner, 2026-12-24): top and bottom 110 instead of 66, and the inner
+    joins on the stem moved with them so that the counter stays round."""
+    if p.style != 'BI':
+        return bowl(p, S, right)
+    q = copy.copy(p)
+    q.A = 110
+    return bowl(q, S, right, yi=-12 + 384 - 44, ye=-12 + 98 + 44)
+
+
 def _bowl_b(p, extra=0):
     S = p.S
     right = S + p.co + p.O + extra
-    return bowl(p, S, right), right
+    return _join_bowl(p, S, right), right
 
 
 @glyph('b')
@@ -402,7 +421,7 @@ def a_italic(p):
     """Single-storey: the d bowl against an x-height stem with a plain foot."""
     S = p.S
     right = S + p.co + p.O - p.v(0, 0, 6, 6)
-    outer, inner = bowl(p, S, right)
+    outer, inner = _join_bowl(p, S, right)
     s = Shape(turn(outer, right / 2, 260))
     s.cut(turn(inner, right / 2, 260))
     s.add(poly((right - S, 0), (right, 0), (right, 534), (right - S, 508)))
@@ -734,7 +753,8 @@ def _barred(p, ch, y, over):
 @glyph('ɨ')
 def i_bar(p):
     """ɨ (2026-12-16): the i crossed at the middle of the x-height."""
-    return _barred(p, 'i', 300, p.v(46, 50, 44, 48))
+    # the wider Mono italic i (flag +32, tail +40) takes 36 off each end, so the bar keeps its length
+    return _barred(p, 'i', 300, p.v(46, 50, 44, 48) - (36 if p.mono and p.italic else 0))
 
 
 @glyph('ʉ')

@@ -396,11 +396,61 @@ def hard(cons):
     return sum(v for k, v in chk.check(cons).items() if k in chk.HARD)
 
 
-def best_contour(c):
-    """The redrawn contour, or the old one where no redraw is good enough."""
+def own_faults(c):
+    """Hard faults of one contour by itself (a counter alone always reads as running the wrong way)."""
+    return sum(v for k, v in chk.check([c]).items() if k in chk.HARD and k != 'contour direction')
+
+
+def touch_up(c):
+    """The same curves with a point put at each x or y extreme that lacks one, and spare points removed."""
+    out = []
+    for p0, ctrl, p1 in segments(c):
+        cuts = []
+        if ctrl is not None:
+            for ax in (0, 1):
+                den = p0[ax] - 2 * ctrl[ax] + p1[ax]
+                if abs(den) > 1e-9:
+                    t = (p0[ax] - ctrl[ax]) / den
+                    top = (1 - t) ** 2 * p0[ax] + 2 * t * (1 - t) * ctrl[ax] + t * t * p1[ax]
+                    if .02 < t < .98 and abs(top - (p1[ax] if t > .5 else p0[ax])) > .7:
+                        cuts.append(t)
+        start, done = p0, 0.0
+        for t in sorted(cuts):
+            u = (t - done) / (1 - done)
+            a, b = start + (ctrl - start) * u, ctrl + (p1 - ctrl) * u
+            mid = a + (b - a) * u
+            out.append((a, mid))
+            start, ctrl, done = mid, b, t
+        out.append((ctrl, p1))
+    pts = []
+    for ctrl, end in out:
+        if ctrl is not None:
+            pts.append((int(round(ctrl[0])), int(round(ctrl[1])), False))
+        pts.append((int(round(end[0])), int(round(end[1])), True))
+    return tidy(pts)
+
+
+def shape_of(c):
+    """A contour wherever it stands: its points from the first one."""
+    x0, y0 = c[0][0], c[0][1]
+    return tuple((x - x0, y - y0, on) for x, y, on in c)
+
+
+def best_contour(c, drawn=False):
+    """The redrawn contour, or the old one where no redraw is good enough.
+    drawn: a curve of the hand-drawn letters (Bold, Italic, Bold Italic). A clean one stays as drawn, a faulty one
+    first gets the smallest repair; refitting it turns its curves into flats and corners."""
     if len(c) < 5:
         return c, 0.0
     old = polyline(segments(c))
+    if drawn:
+        if not own_faults(c):
+            return c, 0.0
+        light = touch_up(c)
+        if len(light) >= 3 and not own_faults(light):
+            dev = deviation(old, polyline(segments(light)))
+            if dev <= MAX_DEV:
+                return light, dev
     before = hard([c])
     best = None
     for tol, least in ((1.3, 55), (0.9, 70), (0.6, 90), (1.3, 30)):
@@ -464,8 +514,9 @@ def _hard(cons, font):
     return sum(v for k, v in bad.items() if k in check_outline.HARD)
 
 
-def fit_font(font, label='', keep=()):
-    """Redraw the simple glyphs of an open, unhinted TTFont in place. Returns {name: largest move}."""
+def fit_font(font, label='', keep=(), drawn=()):
+    """Redraw the simple glyphs of an open, unhinted TTFont in place. Returns {name: largest move}.
+    drawn: names of the hand-drawn glyphs; their curves, wherever they recur (accented letters), are kept."""
     glyf, hmtx = font['glyf'], font['hmtx']
     skip = skipped(font, keep)
     strict = _remade(font)
@@ -476,7 +527,8 @@ def fit_font(font, label='', keep=()):
             todo[name] = read(g)
     keys = sorted({tuple(c) for cons in todo.values() for c in cons})   # many contours recur
     with multiprocessing.Pool(int(os.environ.get('ARBORYX_FIT_WORKERS') or min(os.cpu_count() or 4, 14))) as pool:   # fewer when memory is short
-        cache = dict(zip(keys, pool.map(best_contour, [list(k) for k in keys], chunksize=6)))
+        mine = {shape_of(c) for name in drawn for c in todo.get(name, ())}
+        cache = dict(zip(keys, pool.starmap(best_contour, [(list(k), shape_of(k) in mine) for k in keys], chunksize=6)))
     for name, cons in todo.items():
         g = glyf[name]
         new, worst, changed = [], 0.0, False
@@ -518,12 +570,12 @@ def fit_font(font, label='', keep=()):
     return moved
 
 
-def redraw(font, label, keep=()):
+def redraw(font, label, keep=(), drawn=()):
     """fit_font, then flatten any hump the moved points made. Returns the names of the changed glyphs.
     keep: glyphs drawn by hand with clean points already (handlc.py), left exactly as drawn."""
     import humps
     import repair
-    moved = fit_font(font, label, keep)
+    moved = fit_font(font, label, keep, drawn)
     stepped = repair.clean_font(font, set(skipped(font, keep)), label)    # steps and combs at the joins of parts
     humps.flatten(font, list(moved) + stepped)
     return list(dict.fromkeys(list(moved) + stepped))

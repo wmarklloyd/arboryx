@@ -42,11 +42,12 @@ SOFT = 12.0
 #   figures and capital-height signs sat 16 units right of the capitals: brought onto them;
 #   the underscore sat 64 units left, under the letter before: centred;
 #   raised marks sat far right and the period and comma far left: half the lean taken back;
-#   a d h m n u had less white on the left of their stems than on the right, i the reverse.
+#   a d h m n u had less white on the left of their stems than on the right, i the reverse
+#   (i: 13 since 2026-12-24, centred in its cell with its longer flag and tail; l and ł -17 with theirs).
 ITALIC_NUDGE = {**dict.fromkeys('0123456789!?%#$&', -16), '_': 64, '‗': 64,
                 **dict.fromkeys(chr(34) + chr(39) + '“”‘’`', -30), '^': -26, '*': -24,
                 '.': 18, ',': 20, '‚': 20, '„': 20, '@': -8,
-                'a': -14, 'd': -14, 'h': -12, 'm': -12, 'n': -12, 'u': -10, 'i': 8, 'ı': 8,
+                'a': -14, 'd': -14, 'h': -12, 'm': -12, 'n': -12, 'u': -10, 'i': 13, 'ı': 13, 'l': -17, 'ł': -17,
                 **dict.fromkeys('нң', -12), **dict.fromkeys('цшщџчҷ', -10)}
 
 
