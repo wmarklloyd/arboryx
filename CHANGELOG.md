@@ -3,6 +3,22 @@
 Dates are the days the work was done. The family was named Arbor, Jaspera and Jaspara before Arboryx; older entries use
 the name of the day. Every release is installed from a build the owner has reviewed; the sources are in `sources/`.
 
+## Version 3.105 (2026-12-26): a more even Bold Italic, cleaner Greek and hooks
+
+- Arboryx Bold Italic and Arboryx Mono Bold Italic: a b c d f h j m n p q s u y and N W Z redrawn as one set. The bowls
+  are more open and lighter at top and bottom, so a, b, d, p and q no longer stand out as dark spots in words. The Mono
+  letters are drawn for their own cell.
+- The s has a heavier middle stroke and the upright cut ends of the capital S.
+- The accented letters, small capitals, Cyrillic letters and ligatures built on these letters follow. Text in Arboryx Bold
+  Italic runs about 2% wider; Arboryx Mono keeps its width.
+- Bold and Italic, both families: s, j, y and f with the same round hooks and cut ends. The y of the two Regulars has a round
+  hook too. In Arboryx Italic and Bold Italic, i and l end plain at the foot, like n, h and m.
+- Greek lowercase, all eight faces: α β δ ζ θ ι ν ξ π ρ σ ς τ υ φ ψ ω redrawn as clean pen strokes in place of traced
+  outlines, with every accented letter made from them. λ has a smoother head, and the small iota below ᾳ ῃ ῳ is redrawn.
+- Letters with hooks and tails (ɖ Ƒ Ɠ ɠ ɡ ǥ ɑ Ƈ ƈ ɽ Ɽ ʈ Ʈ Ɲ ɲ Ŋ ƴ Ƴ ⱳ Ⱳ), ogoneks and cedillas drawn from the fonts' own letters.
+- Notches and hairs removed from angle brackets, arrows, ☆, ℍ, ₱, some fractions and small capitals.
+- Hinting repairs moved to the new outlines.
+
 ## Version 3.104 (2026-12-25): lighter Mono Bold Italic bowls
 
 - Arboryx Mono Bold Italic: the bowls of a, b, d, p and q are a little lighter at their top and bottom, so they sit

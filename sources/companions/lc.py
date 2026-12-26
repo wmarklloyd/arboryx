@@ -37,8 +37,8 @@ def feet(p, s, *stems, y=0, rl=None, rr=None):
 
 
 def italic_baseline_foot(p, x0=0):
-    """Small, asymmetric baseline serif for proportional italic lowercase stems."""
-    return foot(p, x0, x0 + p.S, p.reach * .60, p.reach * .70)
+    """The foot of i and l in the proportional italics: cut plain, like n h m k r (owner, 2026-12-26)."""
+    return rect(x0, 0, x0 + p.S, 20)
 
 
 # ---------------------------------------------------------------- arches

@@ -8,8 +8,10 @@ points; otherwise it keeps its old outline. Box drawing, blocks and the pinned f
     python fit.py IN.ttf OUT.ttf        (try it on a font; the build calls fit_font on its drafts)
 """
 import math
+import hashlib
 import multiprocessing
 import os
+import pickle
 import sys
 from array import array
 
@@ -514,6 +516,22 @@ def _hard(cons, font):
     return sum(v for k, v in bad.items() if k in check_outline.HARD)
 
 
+def _remembered(label):
+    """(file, {(contour, drawn): result}) from earlier builds, when ARBORYX_FIT_CACHE names a folder: a contour always gives the
+    same result, so only new ones are worked out. The file belongs to this version of fit.py and check_outline.py."""
+    folder = os.environ.get('ARBORYX_FIT_CACHE')
+    if not folder:
+        return None, {}
+    here = os.path.dirname(os.path.abspath(__file__))
+    code = b''.join(open(os.path.join(here, f), 'rb').read() for f in ('fit.py', 'check_outline.py'))
+    os.makedirs(folder, exist_ok=True)
+    store = os.path.join(folder, f'{os.path.basename(label)}-{hashlib.sha256(code).hexdigest()[:12]}.pkl')
+    if not os.path.exists(store):
+        return store, {}
+    with open(store, 'rb') as f:
+        return store, pickle.load(f)
+
+
 def fit_font(font, label='', keep=(), drawn=()):
     """Redraw the simple glyphs of an open, unhinted TTFont in place. Returns {name: largest move}.
     drawn: names of the hand-drawn glyphs; their curves, wherever they recur (accented letters), are kept."""
@@ -526,9 +544,17 @@ def fit_font(font, label='', keep=(), drawn=()):
         if name not in skip and not g.isComposite() and g.numberOfContours > 0:
             todo[name] = read(g)
     keys = sorted({tuple(c) for cons in todo.values() for c in cons})   # many contours recur
-    with multiprocessing.Pool(int(os.environ.get('ARBORYX_FIT_WORKERS') or min(os.cpu_count() or 4, 14))) as pool:   # fewer when memory is short
-        mine = {shape_of(c) for name in drawn for c in todo.get(name, ())}
-        cache = dict(zip(keys, pool.starmap(best_contour, [(list(k), shape_of(k) in mine) for k in keys], chunksize=6)))
+    mine = {shape_of(c) for name in drawn for c in todo.get(name, ())}
+    asked = [(k, shape_of(k) in mine) for k in keys]
+    store, known = _remembered(label)
+    new = [a for a in asked if a not in known]
+    if new:
+        with multiprocessing.Pool(int(os.environ.get('ARBORYX_FIT_WORKERS') or min(os.cpu_count() or 4, 14))) as pool:   # fewer when memory is short
+            known.update(zip(new, pool.starmap(best_contour, [(list(k), d) for k, d in new], chunksize=6)))
+        if store:
+            with open(store, 'wb') as f:
+                pickle.dump(known, f)
+    cache = {k: known[k, d] for k, d in asked}
     for name, cons in todo.items():
         g = glyf[name]
         new, worst, changed = [], 0.0, False

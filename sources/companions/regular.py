@@ -316,6 +316,11 @@ def draft_glyphs(family, plain, lowercase=True):
         names += [n for n in more if n not in names]
         advances.update(widths)
         centre.update(shifts)
+        import hooks                                                # hooks, tails, ogoneks, cedillas (2026-12-26)
+        more, shifts = hooks.moved(draft, f'{family}-Regular')
+        names += [n for n in more if n not in names]
+        advances.update({n: draft['hmtx'][n][0] for n in more})
+        centre.update(shifts)
     pinned = sevens.apply(draft, name[:-4])            # the 7 and its four dependents, as agreed 2026-12-03
     names += pinned
     advances.update({n: draft['hmtx'][n][0] for n in pinned})
@@ -416,7 +421,14 @@ def build(family):
         for g in smallr.apply(draft):
             names += [g] if g not in names else []
             advances[g] = draft['hmtx'][g][0]
-    refitted = fit.redraw(draft, name, [draft.getBestCmap()[ord(ch)] for ch in [*handlc.DRAWN, *handuc.APPROVED, *handuc.DRAFT]])   # drawn clean
+    import agreed
+    refitted = fit.redraw(draft, name, [draft.getBestCmap()[ord(ch)] for ch in [*handlc.DRAWN, *handuc.APPROVED, *handuc.DRAFT]],   # drawn clean
+                          drawn=agreed.glyphs(draft, name[:-4]))
+    import symbols
+    late = symbols.apply(draft, name[:-4]) + agreed.settle(draft, name[:-4])      # symbols; the drawings agreed 2026-12-26
+    names += [n for n in dict.fromkeys(late) if n not in names]
+    advances.update({n: draft['hmtx'][n][0] for n in late})
+    redrawn.update(late)
     draft.save(src)
     hint.make_controls(src, src, hintedges.lines(src), hintedges.finish(src))
     tmp = tempfile.NamedTemporaryFile(suffix='.ttf', delete=False).name

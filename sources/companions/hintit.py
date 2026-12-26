@@ -78,6 +78,8 @@ def kinned(path, base, mono, italic):
     import phonetic                              # the full-size epsilon, gamma and glottal stops (2026-12-19)
     import regular
     centre.update(phonetic.apply(font, code, mono, regular.assemble)[2])
+    import hooks                                 # hooks, tails, ogoneks on the redrawn letters (2026-12-26)
+    centre.update(hooks.moved(font, ('ArboryxMono-' if mono else 'Arboryx-') + style)[1])
     letters.move_anchors(font, centre)
     font.save(path)
     font.close()
@@ -95,7 +97,17 @@ def redraw(path, label):
     with open(os.path.join(VDIR, f'status-{tag}.json'), encoding='utf8') as f:
         drawn = [n for n, how in json.load(f).items() if how == 'redrawn']
     font = TTFont(path)
+    if tag in ('BoldItalic', 'BoldItalic-Mono'):         # made from the agreed s: its curves, not straightened ones
+        drawn += [font.getBestCmap()[ord(c)] for c in 'şг']
+    import agreed
+    face = ('ArboryxMono-' if 'Mono' in tag else 'Arboryx-') + style
+    drawn += agreed.glyphs(font, face)                   # and the letters agreed on 2026-12-26, in every accented form
     fit.redraw(font, label, drawn=drawn)
+    if tag in ('BoldItalic', 'BoldItalic-Mono'):         # the agreed letters exactly as pinned (bi_set.py)
+        import bi_set
+        print(f'agreed Bold Italic letters put in {bi_set.settle(font, tag != 'BoldItalic')} glyphs', flush=True)
+    import symbols
+    print(f'symbols cleaned in {face}: {len(symbols.apply(font, face))}; agreed drawings: {len(agreed.settle(font, face))}', flush=True)
     font.save(path)
     font.close()
 

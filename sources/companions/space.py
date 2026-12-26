@@ -103,8 +103,11 @@ def spaced(drawn, regular=None, report=None, extra=None):
     anchors = {}
     out = dict(drawn)
 
-    def hand(p, ch):
-        shape, lsb, ref, rsb = drawn[ch](p)
+    def hand(p, ch, released=False):
+        fn = drawn[ch]
+        if released:                    # the letters spaced against n stay where they are when n is redrawn (bi_set.py)
+            fn = getattr(fn, 'old', fn)
+        shape, lsb, ref, rsb = fn(p)
         zl, zr, dl, dr = measure(shape_edges(shape), ch.isupper())
         return shape, lsb, ref, rsb, zl, zr, dl, dr, lsb + zl, ref + rsb - zr
 
@@ -114,7 +117,7 @@ def spaced(drawn, regular=None, report=None, extra=None):
             model = 'H' if ch.isupper() else 'n'
             key = (p.style, p.mono, model)
             if key not in anchors:
-                h = hand(p, model)
+                h = hand(p, model, released=True)
                 anchors[key] = (h[8] + h[6], h[9] + h[7])
             tl, tr = anchors[key]
             ml, mr = ITALIC_AS.get(ch, (ch, ch)) if p.italic else (ch, ch)
@@ -156,7 +159,7 @@ def spaced(drawn, regular=None, report=None, extra=None):
             else:
                 key = (p.style, p.mono, model)
                 if key not in anchors:
-                    h = hand(p, model)
+                    h = hand(p, model, released=True)
                     anchors[key] = (h[8] + h[6], h[9] + h[7])
                 target, blend = anchors[key], BLEND
             new = list(ink)

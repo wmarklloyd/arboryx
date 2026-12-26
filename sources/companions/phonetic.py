@@ -139,6 +139,8 @@ def apply(font, style, mono, assemble):
     names, advances, centre = [], {}, {}
     cmap = font.getBestCmap()
     glyphs = {ch: draw(font, ch, style, mono) for ch in DRAW if ord(ch) in cmap}      # widths read before any change
+    import greeklc                                       # the rest of the Greek lowercase (2026-12-26)
+    glyphs.update({ch: greeklc.draw(font, ch, style, mono) for ch in greeklc.DRAW if ord(ch) in cmap})
     for ch, g in glyphs.items():
         got, adv, shift = handr.replace_letter(font, ch, g, mono, assemble, follow=True)
         names += [n for n in got if n not in names]

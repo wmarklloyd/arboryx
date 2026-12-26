@@ -29,6 +29,8 @@ from fontTools.ttLib import TTFont  # noqa: E402
 import polish  # noqa: E402
 import capital_w  # noqa: E402
 import rhythm  # noqa: E402
+import bi_set  # noqa: E402
+import agreed  # noqa: E402
 import capkern  # noqa: E402
 from paths import BASE, ROOT  # noqa: E402
 
@@ -66,6 +68,8 @@ def package():
             print(family, style, polish.polish(font, summary=True))
             if family == 'Arboryx':
                 capital_w.apply(font)
+                if style == 'BoldItalic':
+                    bi_set.finish(font)
             font.save(os.path.join(ttf, f'{family}-{style}.ttf'))
         font = TTFont(os.path.join(OUT, 'hinted', f'{family}-Regular.ttf'), recalcTimestamp=False)
         print(family, 'Regular', polish.polish(font, summary=True))
@@ -80,7 +84,7 @@ def package():
 
 def outline_checks(ttf):
     """Release gate: no serif humps on flat edges in any face (humps.py; they came from the traced Regulars'
-    smooth-union brackets, 2026-12-11) the agreed 7 and the redrawn 9 in every face (sevens.py, nines.py) and the agreed
+    smooth-union brackets, 2026-12-11) the agreed 7 and the redrawn 9 in every face (sevens.py, nines.py), the agreed Bold Italic letters (bi_set.py) and the agreed
     letter spacing in the proportional faces (rhythm.py), and no glyph with more strokes broken by hinting
     than recorded (hintedges.py). Returns the number of failures."""
     import humps
@@ -103,6 +107,13 @@ def outline_checks(ttf):
             if off is None or off > nines.TOLERANCE:
                 bad += 1
                 print(f'{name}: the 9 forms are not the pinned drawing (nines.py; off by {off})')
+            off = agreed.check(TTFont(os.path.join(ttf, name)), f'{family}-{style}')
+            bad += len(off)
+            print('\n'.join(off) or f'{name}: the letters and symbols of 2026-12-26 are as agreed (agreed.py)')
+            if style == 'BoldItalic':
+                off = bi_set.check(TTFont(os.path.join(ttf, name)), family != 'Arboryx')
+                bad += len(off)
+                print('\n'.join(off) or f'{name}: the agreed letters are as pinned (bi_set.py)')
             if family == 'Arboryx':
                 loose = rhythm.check(os.path.join(ttf, name), f'{family}-{style}')
                 bad += len(loose)

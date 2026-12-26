@@ -462,6 +462,10 @@ def _f_plain(p, hr, x0=0, ball=True, into=None):
     if ball:
         bx, by = x0 + hr - br, p.v(668, 674, 668, 674)
         cr = on(bx, by, br, 160)
+        if p.style != 'R' and not p.mono:            # the agreed f's hook, one arch into the ball (bi_set._f, bi_soft.f)
+            return [(x0, 480), (x0, 556), (x0, 690, x0 + hr * .21, 762, x0 + hr * .60, 762),
+                    (x0 + hr * .80, 762, x0 + hr, 742, x0 + hr, by), *drop(bx, by, br, 0, -2.0 - 20 / 90),
+                    meet(cr, (-1, .28), (x0 + S, 570), (0, -1)), (x0 + S, 480)]
         return [(x0, 480), (x0, 556), (x0, 690, x0 + hr * .22, 762, x0 + hr * .575, 762),
                 (x0 + hr * .83, 762, bx + br, by + br * 1.25, bx + br, by),
                 *drop(bx, by, br, 0, -2.0 - 20 / 90),

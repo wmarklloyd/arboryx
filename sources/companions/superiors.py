@@ -170,7 +170,8 @@ TABULAR = 560                                           # ⁱ ⁿ and the U+209x
 def drawn(style, letter, mono=False):
     """(shape, left sidebearing, reference width, right sidebearing), upright, before the reduction."""
     p = params(style, mono, HEAVIER.get(letter, {}).get(style))
-    return (OWN.get(letter) or lc.LC[letter])(p)
+    fn = OWN.get(letter) or lc.LC[letter]
+    return getattr(fn, 'old', fn)(p)                    # never the Bold Italic set (bi_set.py), drawn for the full size
 
 
 def _line(font, o):

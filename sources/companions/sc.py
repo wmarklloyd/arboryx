@@ -18,6 +18,8 @@ sys.path.insert(0, HERE)
 import kit  # noqa: E402,F401
 import latin  # noqa: E402
 import uc  # noqa: E402
+import bi_set  # noqa: E402
+bi_set.install(uc.UC)                            # the Bold Italic's N W Z
 from space import shape_edges  # noqa: E402
 
 CAP_H = 700.0

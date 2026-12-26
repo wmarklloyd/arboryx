@@ -96,6 +96,11 @@ class Mono:
         return q
 
     def fit(self, p, ch):
+        import bi_set
+        agreed = bi_set.in_cell(p, ch)       # Mono Bold Italic: the letters drawn for the cell (2026-12-26)
+        if agreed:
+            self.report[(p.style, ch)] = 1.0
+            return agreed
         key = SAME_AS.get(ch)
         if key and key in self.drawn:
             fitted = self.fit(p, key)

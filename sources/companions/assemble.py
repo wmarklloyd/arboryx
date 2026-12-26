@@ -26,6 +26,12 @@ from punct import PUNCT  # noqa: E402
 from uc import UC  # noqa: E402
 
 STYLES = {'Bold': 'B', 'Italic': 'I', 'BoldItalic': 'BI'}
+import bi_set  # noqa: E402
+import cyrillic  # noqa: E402
+import latin  # noqa: E402
+bi_set.install(LC, UC, latin.LATIN, cyrillic.CYR, cyrillic.LOCL)      # the Bold Italic's agreed letters (2026-12-26)
+import bi_soft  # noqa: E402
+bi_soft.install(LC, latin.LATIN)                                       # s j y f of the Bold and the Italic
 DRAWN = {**LC, **UC, **NUM, **PUNCT}
 from latin import LATIN, LIGATURES  # noqa: E402
 DRAWN.update(LATIN)
