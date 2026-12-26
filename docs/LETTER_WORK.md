@@ -21,7 +21,8 @@ A question from the owner gets an answer. It is not a request to start work.
 
 ## Where the Bold Italic stands (2026-12-26)
 
-- 3.105 is installed in `fonts/ttf` (2026-12-26).
+- 3.106 is installed in `fonts/ttf` (2026-12-26): 3.105 with a new c in the four bold faces. Its turns carry weight halfway between the o's and those of b
+  and d (`bi_set._c`, `bi_soft.c`). Compare a round letter with its neighbours at the turns, not only at the middle of the side.
 - a b c d f h j m n p q s u y and N W Z are redrawn as one set with the released e and o, for Arboryx and for Arboryx Mono:
   `sources/companions/bi_set.py`, pinned in `bi_set.json` and `bi_set_mono.json`. The owner approved all of them; the rest of Basic Latin was
   checked and stays as released. Installed with 3.105. Rule, failed attempts and next

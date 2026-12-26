@@ -3,6 +3,15 @@
 Dates are the days the work was done. The family was named Arbor, Jaspera and Jaspara before Arboryx; older entries use
 the name of the day. Every release is installed from a build the owner has reviewed; the sources are in `sources/`.
 
+## Version 3.106 (2026-12-26): a c that matches b and d in the bold faces
+
+- Bold and Bold Italic, both families: the c carries more weight where its curve turns, so it no longer looks thin between b
+  and d. ç ć ĉ ċ č ḉ ¢ ɔ ƈ and the Cyrillic с э є follow.
+- Arboryx Bold Italic and Arboryx Mono Bold Italic: the c also has a smaller, higher ball on a slightly thinner arm and a wider
+  opening.
+- ¢ keeps its top and bottom strokes at 9 to 12 pixels in these faces.
+- Everything else is as in 3.105.
+
 ## Version 3.105 (2026-12-26): a more even Bold Italic, cleaner Greek and hooks
 
 - Arboryx Bold Italic and Arboryx Mono Bold Italic: a b c d f h j m n p q s u y and N W Z redrawn as one set. The bowls

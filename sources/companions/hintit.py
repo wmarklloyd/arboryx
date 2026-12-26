@@ -97,8 +97,10 @@ def redraw(path, label):
     with open(os.path.join(VDIR, f'status-{tag}.json'), encoding='utf8') as f:
         drawn = [n for n, how in json.load(f).items() if how == 'redrawn']
     font = TTFont(path)
-    if tag in ('BoldItalic', 'BoldItalic-Mono'):         # made from the agreed s: its curves, not straightened ones
-        drawn += [font.getBestCmap()[ord(c)] for c in 'şг']
+    if tag in ('BoldItalic', 'BoldItalic-Mono'):         # made from the agreed s and c: their curves, not straightened ones
+        drawn += [font.getBestCmap()[ord(c)] for c in 'şгçɔ']
+    if tag in ('Bold', 'Bold-Mono'):                     # made from the agreed c
+        drawn += [font.getBestCmap()[ord(c)] for c in 'çɔ']
     import agreed
     face = ('ArboryxMono-' if 'Mono' in tag else 'Arboryx-') + style
     drawn += agreed.glyphs(font, face)                   # and the letters agreed on 2026-12-26, in every accented form

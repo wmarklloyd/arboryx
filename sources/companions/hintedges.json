@@ -136,6 +136,24 @@
      "uni2084 l 0-1"
     ],
     "outline": "0ca57c29d7d86782"
+   },
+   "ccedilla": {
+    "lines": [
+     "ccedilla l 30 (-40,40)"
+    ],
+    "outline": "b1066d664a3308cf"
+   },
+   "uni1E09": {
+    "lines": [
+     "uni1E09 l 30 (-40,40)"
+    ],
+    "outline": "c843bb3c342905c9"
+   },
+   "cent": {
+    "lines": [
+     "cent l 30 (-40,40)"
+    ],
+    "outline": "e166e84e789e33cc"
    }
   },
   "Arboryx-BoldItalic": {
@@ -234,6 +252,24 @@
      "uni1EA3 n 41-42"
     ],
     "outline": "4fb8d023d1049c0a"
+   },
+   "ccedilla": {
+    "lines": [
+     "ccedilla l 40 (-40,40)"
+    ],
+    "outline": "9adc3dc9012f7f20"
+   },
+   "uni1E09": {
+    "lines": [
+     "uni1E09 l 40 (-40,40)"
+    ],
+    "outline": "11bb2ab648e08948"
+   },
+   "cent": {
+    "lines": [
+     "cent l 29 (-40,40)"
+    ],
+    "outline": "b4c44da7ebaccf35"
    }
   },
   "Arboryx-Italic": {
@@ -550,6 +586,24 @@
      "utilde l 39-41"
     ],
     "outline": "713de88ce1fbb9b0"
+   },
+   "ccedilla": {
+    "lines": [
+     "ccedilla l 30 (-40,40)"
+    ],
+    "outline": "866225a3387a3bdc"
+   },
+   "uni1E09": {
+    "lines": [
+     "uni1E09 l 30 (-40,40)"
+    ],
+    "outline": "74920ccd6dc80a2c"
+   },
+   "cent": {
+    "lines": [
+     "cent l 30 (-40,40)"
+    ],
+    "outline": "06747e7690acdebe"
    }
   },
   "ArboryxMono-BoldItalic": {
@@ -684,6 +738,24 @@
      "uni2080 r 10-12"
     ],
     "outline": "66e9708facdca129"
+   },
+   "ccedilla": {
+    "lines": [
+     "ccedilla l 31 (-40,40)"
+    ],
+    "outline": "f30498d847bc0e18"
+   },
+   "uni1E09": {
+    "lines": [
+     "uni1E09 l 31 (-40,40)"
+    ],
+    "outline": "157058831323025f"
+   },
+   "cent": {
+    "lines": [
+     "cent l 31 (-40,40)"
+    ],
+    "outline": "6cfa9858685ef4ea"
    }
   },
   "ArboryxMono-Italic": {

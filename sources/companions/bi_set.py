@@ -46,16 +46,16 @@ SET = 'abdpqnmhucfjysNWZ'
 THIN = 72                       # top and bottom of a bowl; an arch is 4 heavier
 BOWL, ARCH, EM = 22, 20, 14     # counters wider than the released ones: bowls, n h u, each of the m's
 UP, LOW, SPRING = 100, 372, 262  # where the counter meets the stem: bowl (as a b, two ends), arch
-C_WIDTH = 434
+C_WIDTH = 434                   # the c's reference width for its advance; it is drawn 440 wide
 HOOKS = {'f': 93, 'j': 126, 'y': 38}      # shift from the drawing's zero to the letter's place
 W_FIT = .97                     # capital_w.py narrows the W this much after hinting: it is drawn that much wider before
 S_WIDTH, S_ADVANCE, S_LEFT = 404, 24, -7    # the s's width, what its advance grows by, its shift (same optical gaps)
 MONO_BOWL, MONO_ARCH = 12, 8                # the 573 cell: at the widths above neighbours crowd each other
 MONO_M = 92, 90                             # stems and halves of the Mono m
-MONO_C, MONO_S = 444, 424
+MONO_C, MONO_S = 450, 424
 MONO_EXT = {'f': 50.25, 'j': 28.3, 'ȷ': 28.3}                                  # reach of the hooks, as mono.py gave them
 # where each drawing's zero stands in the cell
-MONO_AT = {'a': 50, 'b': 63, 'd': 44, 'p': 63, 'q': 39, 'n': 75, 'h': 76, 'u': 65, 'm': 71, 'c': 70, 'f': 149, 'j': 272, 'y': 82, 's': 68, 'ȷ': 272}
+MONO_AT = {'a': 50, 'b': 63, 'd': 44, 'p': 63, 'q': 39, 'n': 75, 'h': 76, 'u': 65, 'm': 71, 'c': 66, 'f': 149, 'j': 272, 'y': 82, 's': 68, 'ȷ': 272}
 LIFT, NECK = 13, 238            # j y: the ball stands this much above the hook's lowest point; the sole joins it at this angle
 
 
@@ -68,17 +68,20 @@ def _bowl(p, S, right):
     return outer, inner
 
 
-def _c(w=C_WIDTH, O=146, br=70, by=402, it=466, ib=52):
-    """The released c's construction (ball terminal, cut tail like the e's), side and ball heavier."""
-    bx = w - br - 4
+def _c(w=440, top=(.40, 390, 132), O=145.5, br=60, by=414, out=16, it=469, ib=52, tail=(100, 140, 92), foot=.40, sh=1.32):
+    """The c of the four bold faces (the upright Bold's figures are in bi_soft.py). The ball is small, high and set in from
+    the edge; the turns of the left side carry weight halfway between the o's and those of b and d, or the c looks thin
+    beside them (owner, 2026-12-26: "Use halfway"). The cut tail is the e's. top, foot: the counter's left side."""
+    (il, up, down), (tx, ty, end) = top, tail
+    bx = w - br - out
     cr = kit.on(bx, by, br, 145)
     return kit.Shape([(bx + br, by), *kit.drop(bx, by, br, 0, -2.0 - 215 / 90 + 180 / 90),
-                      kit.meet(cr, (-.75, .66), (w * .55, it), (-1, 0)),
-                      (w * .40, it, O, 392, O, 258), (O, 130, w * .40, ib, w * .57, ib),
-                      (w * .68, ib, w - 100, ib + 24, w - 54, 140), (w, 92),
-                      (w * .895, 30, w * .76, -12, w * .555, -12), (w * .23, -12, 0, 108, 0, 258),
-                      (0, 408, w * .205, 532, w * .535, 532),
-                      (w * .765, 532, bx + br, by + br * 1.32, bx + br, by)])
+                      kit.meet(cr, (-.75, .66), (w * .545, it), (-1, 0)),
+                      (w * il, it, O, up, O, 258), (O, down, w * foot, ib, w * .56, ib),
+                      (w * .67, ib, w - tx, ib + 23, w - tx / 2 - 2, ty), (w, end),
+                      (w * .895, 25.5, w * .7425, -12, w * .52, -12), (w * .1975, -12, 0, 100, 0, 258),
+                      (0, 413, w * .185, 532, w * .51, 532),
+                      (w * .76, 532, bx + br, by + br * sh, bx + br, by)])
 
 
 def _sole(x, bx, by, br):
@@ -290,7 +293,7 @@ def _mono(ch, p):
         with rule(q) as q:
             return PLAIN[ch](q)
     if ch == 'c':
-        return _c(w=MONO_C), 0, MONO_C, 0
+        return _c(MONO_C, (.385, 378, 140)), 0, MONO_C, 0
     if ch == 's':
         return _s(MONO_S), 0, MONO_S, 0
     q = copy.copy(p)

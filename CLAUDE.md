@@ -296,6 +296,10 @@ both families (`bi_set.py`), and in all faces the approved s j y f i l, hooks, t
 pinned in `agreed.json` (`agreed.py`; modules in `docs/LETTER_WORK.md`). `fit.py` remembers its results in the folder named by `ARBORYX_FIT_CACHE`: a full build
 takes about 5 minutes. All checks passed (fontspector 0 FAIL, 24 / 27 WARN; pedantic 0). Accepted: 97 glyphs, mostly accented Greek, above the earlier count of lost
 strokes at small sizes (new counts in `hintedges.json`); ύ of the bold faces keeps a flatter accent at one to four sizes. The Greek has not been seen by a Greek reader.
+**Version 3.106** (2026-12-26, owner: "Use halfway", then "Install 3.106"; built by `build/bi-build/full106b.py` into `build/bi-build/v3106b/ttf`; installed by
+`build/bi-build/install106.py`, 3.105 files in `build/bi-build/replaced-3106/20261226-154351/`): the **c** of the four bold faces carries weight in its turns halfway between the o's
+and those of b and d (`bi_set._c`, `bi_soft.c`); in the Bold Italics also the smaller, higher ball. ç ć ĉ ċ č ḉ ¢ ɔ ƈ с э є follow; ƈ (four faces), the Bold Italics' ɔ and the Bolds' c are
+pinned in `agreed.json`, because the fitting step roughened them. In ç ḉ ¢ the c's lowest point falls inside the cut, so `hintedges.json` marks that edge. All checks passed (fontspector 0 FAIL, 24 / 27 WARN; pedantic 0).
 **Known, for one later batch** (owner's word needed): the proportional Bold Italic a b d p q still look darker than c e n o (join weight 110; study with a lighter option: `build/bi-review-2026-12-24/bowls.py`); in Mono Bold Italic c and s look light beside their neighbours (their weights match the Bold's); in the Mono, "fg" looks open because the f is empty at its lower right and the g's top bowl is small with a long ear (`build/v3103/fg.py`; needs wider drawings, not a shift). Choose shapes from drawn pictures first, then build and repair hinting once. **Cheap hint repair after a small outline change:** move the old lines and nudges onto the new points (`build/v3103/carry53.py`) instead of searching again.
 **Finishing the open items** (2026-12-17, owner: "Finish them all"; scratch build `build/harmonize-2026-12-16/draft21/ttf`):
 the Mono IJ drawn in the hand style (`handkit.narrow_IJ`, via `latin.ij`; approved by the owner); the Mono italic ĳ keeps its i clear of the j;
@@ -901,4 +905,5 @@ FAIL under the same profile. Reuse its practice:
 - **v3.102** (2026-12-24, installed) — Mono Regular and Bold w and v redrawn (wider feet, new vertex); edge repairs for ŵ and ẁ.
 - **v3.103** (2026-12-25, installed) — drawn curves kept in Bold and the italics; heavier Bold Italic joins; Regular u; wider Mono italic i and l.
 - **v3.104** (2026-12-25, installed) — lighter Mono Bold Italic a b d p q bowls.
+- **v3.106** (2026-12-26, installed) — the c of the four bold faces heavier in its turns, to match b and d.
 - **v3.105** (2026-12-26, installed) — coherent Bold Italic set; round hooks and Greek lowercase redrawn in all faces.

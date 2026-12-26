@@ -32,7 +32,13 @@ def dotless(p):
     return j(p, dot=False)
 
 
-NEW = {'s': s, 'j': j, 'ȷ': dotless, 'y': y, 'f': f}
+def c(p):
+    """The upright Bold's c, its turns halfway between the o's and those of b and d (bi_set._c)."""
+    return bi_set._c(464, (.355, 386, 134), p.O - 2, p.ball, 406, 6, 532 - p.tt, -12 + p.tb, (104, 128, 82), .36, 1.35), p.sb_rd, 464, 18
+
+
+NEW = {'s': s, 'j': j, 'ȷ': dotless, 'y': y, 'f': f, 'c': c}
+STYLES = {'c': 'B'}                     # the Italic's c stays
 
 
 def install(*registries):
@@ -41,7 +47,7 @@ def install(*registries):
             if ch in table and not hasattr(table[ch], 'soft'):
                 now = table[ch]
 
-                def draw(p, now=now, new=new):
-                    return new(p) if p.style in ('B', 'I') else now(p)
+                def draw(p, now=now, new=new, styles=STYLES.get(ch, ('B', 'I'))):
+                    return new(p) if p.style in styles else now(p)
                 draw.old, draw.soft = getattr(now, 'old', now), True
                 table[ch] = draw

@@ -10,7 +10,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PINS = os.path.join(HERE, 'agreed.json')
-SPACED = 'sjyfilŊŋ'             # their place comes from the spacing step (rhythm): only the outline is pinned
+SPACED = 'sjyfilcŊŋ'            # their place comes from the spacing step (rhythm): only the outline is pinned
 
 
 def load(face):
