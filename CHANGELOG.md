@@ -3,6 +3,13 @@
 Dates are the days the work was done. The family was named Arbor, Jaspera and Jaspara before Arboryx; older entries use
 the name of the day. Every release is installed from a build the owner has reviewed; the sources are in `sources/`.
 
+## Version 3.108 (2026-12-27): cleaner small sizes
+
+- Hinting only, all eight fonts: 439 characters repaired at single pixel sizes, where a stroke or a gap was lost. Most are
+  accented letters, Greek, small capitals and symbols such as © and ≈. Lost strokes and gaps at 9 to 36 pixels fall
+  from 1,321 to 749, and no size that was sound is worse.
+- Letter shapes, widths and kerning are as in 3.107.
+
 ## Version 3.107 (2026-12-26): a smoother y
 
 - All eight fonts: the tail of the lowercase y now sweeps down in one curve from just below where the strokes meet, and the

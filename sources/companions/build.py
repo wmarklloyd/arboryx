@@ -32,6 +32,7 @@ import rhythm  # noqa: E402
 import bi_set  # noqa: E402
 import agreed  # noqa: E402
 import capkern  # noqa: E402
+import hintpatch  # noqa: E402
 from paths import BASE, ROOT  # noqa: E402
 
 OUT = os.path.abspath(os.environ.get('ARBORYX_COMPANION_DIR') or os.path.join(ROOT, 'build', 'companions'))
@@ -79,6 +80,9 @@ def package():
     for style in ('Regular',) + STYLES:          # the spacing of the Latin letters, as agreed 2026-12-11
         rhythm.apply(os.path.join(ttf, f'Arboryx-{style}.ttf'), f'Arboryx-{style}')
         capkern.apply(os.path.join(ttf, f'Arboryx-{style}.ttf'), f'Arboryx-{style}')   # the drawn capitals
+    for family in FAMILIES:                      # last: the hint repairs of the finished fonts (hintpatch.py)
+        for style in ('Regular',) + STYLES:
+            hintpatch.apply(os.path.join(ttf, f'{family}-{style}.ttf'))
     return ttf
 
 

@@ -307,6 +307,11 @@ pinned in `agreed.json`, because the fitting step roughened them. In ç ḉ ¢ t
 eight faces (`ytail.py`: a swept tail ending in a ball, bottom 180 below the line, above the g's; owner's choice B), with the 16 letters built on it (y ý ÿ ŷ ƴ ȳ ʎ ẏ ẙ ỳ ỵ ỷ ỹ у ў ӯ).
 All checks passed (fontspector 0 FAIL, 24 / 27 WARN; pedantic 0; no new broken strokes). A hint repair may lower a count of broken strokes by moving a serif: after any repair, compare the serif rows
 with the release (`build/y-tail/rows.py`); the checks do not see it.
+**Version 3.108** (2026-12-27, owner: "Install 3.108"; built by `build/bi-build/check108.sh` into `build/bi-build/v3108/ttf`; installed by
+`build/bi-build/install108.py`, 3.107 files in `build/bi-build/replaced-3108/20261227-141653/`; zip and readme picture refreshed): hinting only, 439 glyph repairs written into the
+finished fonts by `hintpatch.py` (last step of `build.package()`), from `hintpatches.json`; broken glyph-sizes 1,321 -> 749, recorded in `hintedges.json`. The repairs come from the
+skill `truetype-hinting` (`patch.py` on the release, with the owner's earlier rejections). A glyph that is redrawn or hinted otherwise loses its repair with a message in the build log:
+run `patch.py` on the new build and take over its reports (`hintpatch.py --take DIR`). All checks passed (fontspector 0 FAIL, 24 / 27 WARN; pedantic 0).
 **Known, for one later batch** (owner's word needed): the proportional Bold Italic a b d p q still look darker than c e n o (join weight 110; study with a lighter option: `build/bi-review-2026-12-24/bowls.py`); in Mono Bold Italic c and s look light beside their neighbours (their weights match the Bold's); in the Mono, "fg" looks open because the f is empty at its lower right and the g's top bowl is small with a long ear (`build/v3103/fg.py`; needs wider drawings, not a shift). Choose shapes from drawn pictures first, then build and repair hinting once. **Cheap hint repair after a small outline change:** move the old lines and nudges onto the new points (`build/v3103/carry53.py`) instead of searching again.
 **Finishing the open items** (2026-12-17, owner: "Finish them all"; scratch build `build/harmonize-2026-12-16/draft21/ttf`):
 the Mono IJ drawn in the hand style (`handkit.narrow_IJ`, via `latin.ij`; approved by the owner); the Mono italic ĳ keeps its i clear of the j;
@@ -912,6 +917,7 @@ FAIL under the same profile. Reuse its practice:
 - **v3.102** (2026-12-24, installed) — Mono Regular and Bold w and v redrawn (wider feet, new vertex); edge repairs for ŵ and ẁ.
 - **v3.103** (2026-12-25, installed) — drawn curves kept in Bold and the italics; heavier Bold Italic joins; Regular u; wider Mono italic i and l.
 - **v3.104** (2026-12-25, installed) — lighter Mono Bold Italic a b d p q bowls.
+- **v3.108** (2026-12-27, installed) — hint repairs for 439 glyphs, written into the finished fonts (`hintpatch.py`).
 - **v3.107** (2026-12-27, installed) — smoother, shorter y.
 - **v3.106** (2026-12-26, installed) — the c of the four bold faces heavier in its turns, to match b and d.
 - **v3.105** (2026-12-26, installed) — coherent Bold Italic set; round hooks and Greek lowercase redrawn in all faces.
