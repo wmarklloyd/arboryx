@@ -9,12 +9,12 @@ Arboryx is a serifed typeface family designed to be clear and elegant in documen
 | **Arboryx** | Proportional, with class kerning, f-ligatures and tabular figures | Regular, Italic, Bold, Bold Italic |
 | **Arboryx Mono** | Monospaced on a 573-unit cell (UPM 1000), for code and terminals | Regular, Italic, Bold, Bold Italic |
 
-The fonts are in [`fonts/ttf/`](fonts/ttf), as static, hinted TrueType files.
-
 ## Download
 
 [Arboryx-fonts.zip](https://github.com/wmarklloyd/arboryx/raw/main/dist/Arboryx-fonts.zip) holds
 all eight faces (Arboryx and Arboryx Mono, four styles each) and the licence.
+
+The fonts are in [fonts/ttf/](https://github.com/wmarklloyd/arboryx/blob/main/fonts/ttf), as static, hinted TrueType files.
 
 ## What they cover
 
