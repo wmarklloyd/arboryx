@@ -116,6 +116,8 @@ monoserif/
     └── academic_specimen.py  ← the academic specimen (uses Raqm shaping)
 ```
 
+Coloured version (Scheme B, light and dark): `docs/repo-tree-colours.html`. Each folder takes the colour of what it mainly holds: sources and companions green, docs amber, fonts teal, specimens magenta, build/ and hinting/ grey and italic (generated), project root red.
+
 ---
 
 ## 4. Setup and commands

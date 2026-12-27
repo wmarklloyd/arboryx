@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>monoserif repository tree, colours by contents</title><style>
+*{box-sizing:border-box}body{margin:0;background:#e9ebee;color:#222;font:16px system-ui}
+header{padding:24px 30px 0;max-width:1100px}h1{font-size:25px;margin:0}header p{margin:.5em 0 0;line-height:1.45}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;padding:20px 30px 40px}
+@media (max-width:1000px){main{grid-template-columns:1fr}}
+section{border-radius:8px;overflow:hidden;box-shadow:0 2px 8px #0002;background:var(--bg)}
+h2{font:600 17px system-ui;margin:0;padding:11px 16px;color:var(--fg);background:var(--bar)}
+h2 small{font-weight:400;font-size:14px;opacity:.8;margin-left:8px}
+.body{padding:18px 22px 22px;color:var(--fg)}
+pre.tree{margin:0;font:14px/1.5 Consolas,"Cascadia Mono",monospace;white-space:pre;color:var(--fg);overflow-x:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font:13px system-ui;margin:0 0 14px}
+.legend span{white-space:nowrap}
+.note-line{margin-top:18px;padding-top:14px;border-top:1px solid var(--rule);font:14px/1.5 system-ui;color:var(--note)}
+.root{color:var(--root);font-weight:700}
+.folder{font-weight:700}
+.py{color:var(--py)}.doc{color:var(--doc)}.data{color:var(--data)}.font{color:var(--font)}.img{color:var(--img)}
+.gen{color:var(--gen);font-style:italic}
+.note{color:var(--note)}
+.box{color:var(--rule)}
+/* Scheme B: Warm paper (light) and Night (dark) */
+.light{--bg:#fdf8f0;--bar:#f3ead8;--fg:#2a2118;--rule:#cdbfa6;--root:#b42318;--py:#15803d;--doc:#a16207;--data:#7e22ce;--font:#0e7490;--img:#be185d;--gen:#6b6358;--note:#6b6358}
+.dark{--bg:#1e2127;--bar:#2a2f38;--fg:#d6dae2;--rule:#444b57;--root:#ff7b72;--py:#7ee787;--doc:#e3b341;--data:#d2a8ff;--font:#56d4dd;--img:#ff9bce;--gen:#7d8590;--note:#8b949e}
+</style>
+<header>
+<h1>monoserif repository tree, coloured by contents</h1>
+<p>Same tree as CLAUDE.md §3. Each folder takes the colour of what it mainly holds. Folders are bold. Light and dark, Scheme B.</p>
+</header>
+<main>
+<section class="light">
+<h2>Light <small>warm paper</small></h2>
+<div class="body">
+<div class="legend"><span class="root">■ project root</span><span class="py">■ Python source</span><span class="doc">■ docs</span><span class="data">■ data</span><span class="font">■ fonts</span><span class="img">■ images</span><span class="gen">■ generated</span></div>
+<pre class="tree" id="t1"></pre>
+<div class="note-line">Generated output (build/, hinting/) is grey and italic: do not edit it.</div>
+</div>
+</section>
+<section class="dark">
+<h2>Dark <small>night</small></h2>
+<div class="body">
+<div class="legend"><span class="root">■ project root</span><span class="py">■ Python source</span><span class="doc">■ docs</span><span class="data">■ data</span><span class="font">■ fonts</span><span class="img">■ images</span><span class="gen">■ generated</span></div>
+<pre class="tree" id="t2"></pre>
+<div class="note-line">Generated output (build/, hinting/) is grey and italic: do not edit it.</div>
+</div>
+</section>
+</main>
+<script>
+const TREE = `<span class="root">monoserif/</span>
+<span class="box">├── </span><span class="doc">CLAUDE.md</span>                 <span class="note">← project guide</span>
+<span class="box">├── </span><span class="doc">README.md</span>
+<span class="box">├── </span><span class="doc">OFL.txt</span>
+<span class="box">├── </span><span class="gen">Makefile</span>
+<span class="box">├── </span><span class="data">requirements.txt</span>
+<span class="box">├── </span><span class="font folder">fonts/ttf/</span>                <span class="font">fonts</span> <span class="note">the released fonts, eight faces</span>
+<span class="box">├── </span><span class="img folder">specimens/</span>
+<span class="box">├── </span><span class="gen folder">build/</span>                    <span class="gen">generated, git-ignored</span>
+<span class="box">├── </span><span class="doc folder">docs/</span>
+<span class="box">│   ├── </span><span class="doc">COVERAGE.md</span>
+<span class="box">│   ├── </span><span class="data">gf_latin_core.txt</span>
+<span class="box">│   ├── </span><span class="data">case_mapping_gaps.txt</span>
+<span class="box">│   ├── </span><span class="doc">original-brief.txt</span>
+<span class="box">│   └── </span><span class="doc folder">google-fonts-drafts/</span>
+<span class="box">└── </span><span class="py folder">sources/</span>                  <span class="note">all Python, run from here</span>
+<span class="box">    ├── </span><span class="py folder">companions/</span>           <span class="note">THE source of the released Bold, Italic, Bold Italic</span>
+<span class="box">    ├── </span><span class="py">engine.py</span>
+<span class="box">    ├── </span><span class="py">glyphs.py</span>
+<span class="box">    ├── </span><span class="py">buildx.py</span>             <span class="note">distance-field build</span>
+<span class="box">    ├── </span><span class="py">hint.py</span>
+<span class="box">    ├── </span><span class="py">hintqa.py</span>
+<span class="box">    ├── </span><span class="gen folder">hinting/</span>               <span class="gen">generated ttfautohint control files</span>
+<span class="box">    └── </span><span class="py">academic_specimen.py</span>`;
+document.getElementById('t1').innerHTML = TREE;
+document.getElementById('t2').innerHTML = TREE;
+</script>
+</main>
