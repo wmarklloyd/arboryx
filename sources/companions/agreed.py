@@ -13,6 +13,9 @@ PINS = os.path.join(HERE, 'agreed.json')
 SPACED = 'sjyfilcŊŋ'            # their place comes from the spacing step (rhythm): only the outline is pinned
 
 
+MADE = 'ʎƴ'                     # made from the agreed y: fit.py keeps their curves as drawn
+
+
 def load(face):
     with open(PINS, encoding='utf-8') as f:
         return json.load(f)[face]
@@ -20,7 +23,7 @@ def load(face):
 
 def glyphs(font, face):
     cmap = font.getBestCmap()
-    return [cmap[ord(ch)] for ch in load(face)]
+    return [cmap[ord(ch)] for ch in dict.fromkeys([*load(face), *MADE])]
 
 
 def _outline(g, glyf):

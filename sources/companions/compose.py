@@ -52,7 +52,7 @@ def anchors(p, ch, shape, ref):
         ogonek = S * .95
     horn = {'o': (x1 - 34, 452), 'O': (x1 - 54, 628), 'u': (ref - 22, 486), 'U': (ref - 18, 664)}.get(
         ch, (x1 - 30, 460))
-    below_x = below + (96 if ch == 'y' else 0)
+    below_x = below + (96 + p.v(4, 4, 8, 20) if ch == 'y' else 0)
     return {'top': (top, ty), 'dot': (top, ty), 'below': (below, 0), 'dotbelow': (below_x, 0),
             'cedilla': (cedilla, 0), 'ogonek': (ogonek, 0), 'horn': horn}
 

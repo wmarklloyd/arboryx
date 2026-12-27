@@ -49,6 +49,7 @@ All of o e g s are the same drawing in Mono.
 """
 import handr
 import penkit
+import ytail
 from serif import W, XH, OV, ASC, T, BALL, flag, foot, ball
 
 L, R = 99, 415              # left edges of the n's two stems
@@ -324,18 +325,15 @@ def _f(sx=114, bl=22, br=308, fl=50, fr=66, cx=340):
 
 
 def _y():
-    cx, cy = 76, -146                                     # the tail's ball; its underside round, as the j's (2026-12-26)
+    tail = ytail.segments(((438, 466), (225, -136)), ((223, 53), (159, -128)), 'R')       # the swept tail (2026-12-26)
     return ([('M', (-11, XH)), ('L', (171, XH)), ('L', (171, 477)), ('L', (153, 477)),   # left slab
              ('C', (152, 477), (151, 475), (151, 472)),
              ('L', (266, 176)), ('L', (368, 474)),                               # the V
              ('C', (367, 476), (366, 477), (364, 477)), ('L', (346, 477)),
              ('L', (346, XH)), ('L', (499, XH)), ('L', (499, 477)), ('L', (452, 477)),    # right slab
-             ('C', (444, 477), (440, 473), (438, 466)),
-             ('L', (225, -136)), ('C', (211, -178), (182, -230), (136, -230)),   # the tail
-             ('C', (104, -230), (cx - BALL, -194), (cx - BALL, cy))]
-            + ball(cx, cy, sy=-1)
-            + [('C', (134, -181), (150, -155), (159, -128)),
-               ('L', (223, 53)), ('L', (54, 468)),                               # thick diagonal, left edge
+             ('C', (444, 477), (440, 473), (438, 466)), ('L', tail[0])]
+            + [('C', s[:2], s[2:4], s[4:]) for s in tail[1:]]
+            + [('L', (223, 53)), ('L', (54, 468)),                               # thick diagonal, left edge
                ('C', (52, 474), (46, 477), (38, 477)), ('L', (-11, 477))])
 
 

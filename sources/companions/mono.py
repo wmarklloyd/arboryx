@@ -8,6 +8,7 @@ proportional Regular, applied to the new proportional drawing (never wider than 
   then condensed, so that stems come out at the face's weight.
 Placement follows the centre of the same glyph in the live Mono Regular (its optical centring).
 """
+import copy
 import math
 import os
 
@@ -119,6 +120,9 @@ class Mono:
                 off = fitted[1] - ITALIC_NUDGE.get(key, 0) * p.italic + ITALIC_NUDGE.get(ch, 0) * p.italic
                 self.report[(p.style, ch)] = self.report.get((p.style, key))
                 return shape, off, xmap(ref), CELL - xmap(ref) - off
+        if ch == 'y':
+            p = q = copy.copy(p)
+            p.gauge = True
         shape, _, ref, _ = self.drawn[ch](p)
         x0, _, x1, _ = shape.p.bounds
         width = x1 - x0
@@ -174,6 +178,7 @@ class Mono:
                 dens = .98
             for _ in range(24):
                 q = self.compensated(p, k, dens)
+                q.gauge = ch == 'y'
                 if ch in HOOKED:
                     q.bsx = max(1.0, k ** -.8)
                 if open_n:
@@ -211,6 +216,9 @@ class Mono:
             off = CELL / 2 - (x0 + x1) / 2
         if p.italic:
             off += ITALIC_NUDGE.get(ch, 0)
+        if ch == 'y':                    # placed by its earlier tail, so that the letter itself has not moved (2026-12-26)
+            q.gauge = False
+            shape = self.drawn[ch](q)[0].mapped(lambda x, y: x * k, lambda x, y: y)
         self.xmaps[(p.style, ch)] = xmap
         return shape, off, ref, CELL - ref - off
 

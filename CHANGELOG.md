@@ -3,6 +3,14 @@
 Dates are the days the work was done. The family was named Arbor, Jaspera and Jaspara before Arboryx; older entries use
 the name of the day. Every release is installed from a build the owner has reviewed; the sources are in `sources/`.
 
+## Version 3.107 (2026-12-26): a smoother y
+
+- All eight fonts: the tail of the lowercase y now sweeps down in one curve from just below where the strokes meet, and the
+  ball grows out of its end. The tail is shorter than before: it stops 180 units below the line, above the
+  bottom of the g. The letters made from it follow (ý ÿ ŷ ẏ ẙ ỳ ỵ ỷ ỹ ȳ у ў ӯ ƴ ʎ).
+- ỵ: the dot below sits clear of the tail, also in the two Bold Italics where they touched.
+- Everything else is as in 3.106.
+
 ## Version 3.106 (2026-12-26): a c that matches b and d in the bold faces
 
 - Bold and Bold Italic, both families: the c carries more weight where its curve turns, so it no longer looks thin between b

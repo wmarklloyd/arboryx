@@ -120,20 +120,9 @@ def _j(p, dot=True):
 
 
 def _y(p):
-    """lc.y with a wider, round hook."""
-    W, flat, yb = 464, 60, -128
-    hl, hr = lc._hw(p)
-    mx = W * .53
-    slope = (W - (mx + flat / 2)) / 530
-    ax = W - slope * (520 - yb)
-    inner = ax - hr - 18
-    s = kit.Shape(lc._vee(W, hl, hr, flat, mx=mx), kit.poly((W - hr, 520), (W, 520), (ax, yb), (inner, yb)))
-    br = p.ball * .92
-    bx, by = ax - 196, -236 + br + LIFT
-    s.add([(ax, yb), (ax - 34, -200, ax - 76, -236, ax - 136, -236), *_sole(ax - 136, bx, by, br),
-           *lc._hook_inner(p, kit.on(bx, by, br, 25), (inner, yb), (slope, 1))])
-    lc._tops(p, s, lc._varms(W, hl, hr, flat, mx=mx))
-    return s
+    """The swept tail of the other faces (ytail.py, 2026-12-26) on the set's y."""
+    import bi_soft
+    return bi_soft._swept(p, 464, *lc._hw(p), 60)
 
 
 def _s(W=S_WIDTH, a=126, b=132, upper=337, lower=195, cut=88, foot=46, it=478, ib=42):

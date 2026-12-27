@@ -4,6 +4,7 @@ earlier drawing, which space.py and superiors.py keep using. The pinned outlines
 import bi_set
 import kit
 import lc
+import ytail
 
 SP={'B':dict(W=430,a=128,b=136,upper=338,lower=194,cut=90,foot=50,it=474,ib=44),'I':dict(W=372,a=82,b=86,upper=318,lower=228,cut=76,foot=38,it=486,ib=35)}
 def s(p): return bi_set._s(**SP[p.style]),p.v(36,30,32,28),SP[p.style]['W'],p.v(36,30,30,26)
@@ -14,6 +15,15 @@ def j(p,dot=True):
     if dot: h.add(lc._dot(p,S/2-p.v(2,2,0,0)))
     return h,p.v(122,132,122,134)+e,S,p.sb_st-p.v(2,2,2,2)
 def y(p):
+    """The y with the swept tail (ytail.py, 2026-12-26). p.gauge: with the earlier tail, which mono.py places the letter by."""
+    if getattr(p,'gauge',False): return _y_hooked(p)
+    W=p.v(440,490,426,464); hl,hr=lc._hw(p); flat=p.v(40,64,38,60); return _swept(p,W,hl,hr,flat),p.v(48,38,48,36),W,p.v(46,36,28,22)
+def _swept(p,W,hl,hr,flat):
+    mx=W*.53; yb=-128; slope=(W-(mx+flat/2))/530; ax=W-slope*(520-yb); inner=ax-hr-p.v(14,18,14,18); u=(W-hr-hl)/(W-flat); vx=mx-flat/2
+    q=kit.Shape(kit.poly((0,520),(hl,520),(hl+vx*u,520-u*530),(W-slope*494-4,26),(vx,-10)),
+                [(W-hr,520),(W,520),*ytail.segments(((W,520),(ax,yb)),((W-hr,520),(inner,yb)),p.style,p.mono)])
+    lc._tops(p,q,lc._varms(W,hl,hr,flat,mx=mx)); return q
+def _y_hooked(p):
     W=p.v(440,490,426,464); hl,hr=lc._hw(p); flat=p.v(40,64,38,60); mx=W*.53; yb=-128; slope=(W-(mx+flat/2))/530; ax=W-slope*(520-yb); inner=ax-hr-p.v(14,18,14,18); hook=getattr(p,'hook',0)
     q=kit.Shape(lc._vee(W,hl,hr,flat,mx=mx),kit.poly((W-hr,520),(W,520),(ax,yb),(inner,yb))); br=p.ball*.92
     bx,by=ax-p.v(0,204,180,196)-hook,-236+br+p.v(10,14,10,13); low=ax-p.v(0,142,126,136)-hook*.5
