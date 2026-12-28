@@ -3,6 +3,15 @@
 Dates are the days the work was done. The family was named Arbor, Jaspera and Jaspara before Arboryx; older entries use
 the name of the day. Every release is installed from a build the owner has reviewed; the sources are in `sources/`.
 
+## Version 3.300 (2026-12-28): accents clear of their letters
+
+Version 3.3. Only the pictures at small sizes change: letter shapes, widths and kerning are as in 3.200.
+
+- Accents, dots and marks below no longer rest on their letter at small sizes, wherever the line has room for them: about 11,900
+  cases of one character at one size (9 to 36 pixels), among them É Ñ Ä Å at 9 to 15 pixels, and ḵ ṉ ẹ ṣ.
+- 255 of the 257 cases where a character lost strokes or gaps at one size are repaired, among them @ ® ℗ ≈ № at 9 pixels, Ħ at 11 to
+  13, ⊉, Ø, and small capitals. Letters that share a shape share the repair.
+
 ## Version 3.200 (2026-12-28): cleaner small sizes, older characters redrawn
 
 Version 3.2. It also brings everything listed under 3.109, 3.110 and 3.111 below, which were not published separately.

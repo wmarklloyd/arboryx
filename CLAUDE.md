@@ -342,6 +342,11 @@ the outline: a redrawn glyph is named in the build log and needs new ones (`buil
 The count misses gaps under 0.9 px (the bars of a first new ₸ had merged unseen): always look at redrawn characters at 9 to 16 px beside the installed fonts.
 **Version 3.200** (2026-12-28, owner: "Make this version 3.2 commit and push"; `build/bi-build/renumber32.py`, 3.112 files in `build/bi-build/replaced-32/20261228-112555/`): the 3.112 fonts with the number raised
 (`polish.VERSION`); only the name and head tables differ. Committed together with 3.109 to 3.111, which were never pushed on their own.
+**Version 3.300** (2026-12-28, owner: "Start the repairs", "everything", then "Install 3.3"; repairs made on copies in `build/last44/`, packed from the sources by `build/bi-build/pack33.py` into
+`build/bi-build/v33/pack/ttf`; installed by `build/bi-build/install33.py`, 3.200 files in `build/bi-build/replaced-33/`): hinting only. Marks above and below stand a pixel clear of their letter wherever
+the line has room (about 11,900 glyph-sizes; `handclear.json`, rule "clear" in `handhints.py`); `handhints.resting()` finds marks that rest on a letter, and `handhints.check` fails a build that has one with room.
+255 of the last 257 broken glyph-sizes are repaired (`handheights.json`). **The count of broken strokes never saw touching accents: look at accented words at 9 to 15 px, not only at counts.** Tools for hand
+repairs on finished fonts: `build/last44/` (`info.py`, `try.py`, `take.py`, `BRIEF.md`; Sonnet can use them), about a minute per round instead of a build.
 **Known, for one later batch** (owner's word needed): the Mono "fg" is closer since 3.112 (`cellfit.py`). Choose shapes from drawn pictures first, then build and repair hinting once. **Cheap hint repair after a small outline change:** move the old lines and nudges onto the new points (`build/v3103/carry53.py`) instead of searching again.
 **Finishing the open items** (2026-12-17, owner: "Finish them all"; scratch build `build/harmonize-2026-12-16/draft21/ttf`):
 the Mono IJ drawn in the hand style (`handkit.narrow_IJ`, via `latin.ij`; approved by the owner); the Mono italic ĳ keeps its i clear of the j;
@@ -947,6 +952,7 @@ FAIL under the same profile. Reuse its practice:
 - **v3.102** (2026-12-24, installed) — Mono Regular and Bold w and v redrawn (wider feet, new vertex); edge repairs for ŵ and ẁ.
 - **v3.103** (2026-12-25, installed) — drawn curves kept in Bold and the italics; heavier Bold Italic joins; Regular u; wider Mono italic i and l.
 - **v3.104** (2026-12-25, installed) — lighter Mono Bold Italic a b d p q bowls.
+- **v3.300** (2026-12-28, installed) — accents clear of their letters at small sizes, last broken small sizes repaired (hinting only).
 - **v3.200** (2026-12-28, installed) — 3.112 renumbered.
 - **v3.112** (2026-12-28, installed) — 31 older characters redrawn (`copies.py`), Mono fg closer (`cellfit.py`), small-size repairs by hand (`handheights.json`).
 - **v3.111** (2026-12-28, installed) — more even Bold Italic a b d p q (Mono c s); signs, fractions, arrows, double-struck letters.

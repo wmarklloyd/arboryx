@@ -8,6 +8,10 @@ KEEP leaves the part where the hinting puts it, FIT draws it evenly between its 
 HEIGHTS (handheights.json, 2026-12-28): the height of every point at a size, for the sizes the search could not repair: mostly
 accents that stood on their letter. Kept with a mark of the outline's heights, so a redrawn glyph is named, not spoilt.
 
+CLEAR (handclear.json, 2026-12-28): marks above (first number) and below (second) the letter moved away from it by whole pixels,
+at the sizes where they rested on it and the line has room; made by the survey resting(),
+not chosen one by one. check() names a mark that rests on its letter although there is room.
+
 hintpatch.apply leaves these glyphs alone; apply() then writes, in one go, the searched repair of the other sizes and the
 hand repair of the listed ones, measured on the font's own heights. So a new search (hintpatch.py --take) does not wipe
 them. A listed glyph or accent that cannot be found is named. Sizes are pixels per em.
@@ -19,6 +23,7 @@ import json
 import os
 import sys
 import tempfile
+import unicodedata
 
 import freetype
 import numpy as np
@@ -31,38 +36,28 @@ from hintedges import face_key, fingerprint
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, 'handhints.json')
 HEIGHTS = os.path.join(HERE, 'handheights.json')
+CLEAR = os.path.join(HERE, 'handclear.json')
 
 LIFT = {
-    'Arboryx-Regular': {'uni04E5.sc': [17], 'uni04E5': [10]},
-    'Arboryx-Bold': {'uni04DD.sc': [26], 'uni04F5.sc': [26], 'uni1FE0.sc': [17], 'uni1FE1.sc': [26]},
-    'Arboryx-Italic': {'uni04F5.sc': [21], 'uni04D7.sc': [26]},
-    'Arboryx-BoldItalic': {'uni04DD.sc': [26], 'uni04F5.sc': [26], 'uni1FE0.sc': [17], 'uni1FE1.sc': [26]},
-    'ArboryxMono-Regular': {'uni04E5.sc': [17], 'uni04F5.sc': [17], 'uni04DD': [10], 'uni04E5': [10], 'uni04D1.sc': [9, 10]},
-    'ArboryxMono-Bold': {'iotadieresis.sc': [17], 'uni04DD.sc': [26], 'uni04E5.sc': [26], 'uni04F5.sc': [26]},
-    'ArboryxMono-Italic': {'uni1FD0.sc': [19], 'uni1FE0.sc': [17, 19], 'uni04D7.sc': [26]},
-    'ArboryxMono-BoldItalic': {'uni04DD.sc': [26], 'uni04E5.sc': [26], 'uni04F5.sc': [26], 'uni1FD1.sc': [28],
-                               'uni1FE0.sc': [17], 'uni04D0': [9]},
+    'Arboryx-Regular': {'uni04E5': [10]},
+    'ArboryxMono-Regular': {'uni04DD': [10], 'uni04E5': [10]},
 }
 AS_DRAWN = {
     'ArboryxMono-Bold': {'uni215A': [11]},
-    'Arboryx-Italic': {'uni2156': [15, 19, 21], 'fiveeighths': [11]},
 }
-AS_INSTALLED = {
-    'Arboryx-Bold': {'uni1EF9': [20, 21, 28]},
-    'Arboryx-Italic': {'uni1FB7': [14]},
-    'ArboryxMono-Bold': {'uni1FF7': [15]},
-}
+AS_INSTALLED = {}
 KEEP, FIT = 'keep', 'fit'
 PLACED = {
     'Arboryx-Regular': {'uni01EF': {14: (FIT, .75)}, 'uni20B4': {11: (.125,)}, 'uni2157': {13: (.125, .125, .125)},
                         'threeeighths': {13: (.25, .25, .25)}},
     'Arboryx-Italic': {'uni01EF.sc': {10: (.125, .125)}},
     'Arboryx-BoldItalic': {'uni1EAF': {16: (KEEP, .5, .25), 18: (KEEP, .25, .25)}},
-    'ArboryxMono-Regular': {'uni01EF': {14: (FIT, .75)}, 'uni215A': {31: (.125, .25, .125)}, 'fiveeighths': {31: (.375, .25, .375)}},
+    'ArboryxMono-Regular': {'uni01EF': {14: (FIT, .75)}, 'uni215A': {31: (.125, .25, .125)},
+                            'fiveeighths': {31: (.375, .25, .375)}},
     'ArboryxMono-Bold': {'uni2070': {9: (.25,)}},
     'ArboryxMono-Italic': {'uni028F': {9: (.25,)}, 'uni215A': {16: (.125,)}, 'fiveeighths': {16: (.25,)}},
-    'ArboryxMono-BoldItalic': {'uni1EAF': {16: (KEEP, .5, .25), 18: (KEEP, .25, .25)}, 'uni2070': {9: (.25,), 11: (-.125,), 12: (-.25,)},
-                               'uni2080': {11: (-.125,), 12: (-.5,)}},
+    'ArboryxMono-BoldItalic': {'uni1EAF': {16: (KEEP, .5, .25), 18: (KEEP, .25, .25)},
+                               'uni2070': {9: (.25,), 11: (-.125,), 12: (-.25,)}, 'uni2080': {11: (-.125,), 12: (-.5,)}},
 }
 BLOCK = ['SVTCA[0]', 'PUSHB[ ]', '1', 'SZPS[ ]', 'PUSHB[ ]', '0']      # how hintpatch.with_moves starts its code
 
@@ -74,7 +69,15 @@ def table(key):
     for g, d in _heights().get(key, {}).items():
         assert g not in mine, f'{key} {g}: two hand repairs'
         mine[g] = ('heights', {int(px): (d['mark'], h) for px, h in d['sizes'].items()})
+    for g, sizes in _clear().get(key, {}).items():
+        assert g not in mine, f'{key} {g}: two hand repairs'
+        mine[g] = ('clear', {int(px): tuple(v) for px, v in sizes.items()})
     return mine
+
+
+@functools.lru_cache(None)
+def _clear():
+    return json.load(open(CLEAR, encoding='utf-8')) if os.path.exists(CLEAR) else {}
 
 
 @functools.lru_cache(None)
@@ -141,6 +144,13 @@ def parts(c, xy):
     return [np.concatenate(g) for g in out]
 
 
+def around(c, xy):
+    """the parts wholly above and wholly below the largest one"""
+    body, *rest = parts(c, xy)
+    return ([k for k in rest if xy[k][:, 1].min() > xy[body][:, 1].max()],
+            [k for k in rest if xy[k][:, 1].max() < xy[body][:, 1].min()])
+
+
 def relative(xy, k):
     x0 = xy[k][:, 0].min()
     return [(int(x - x0), int(y)) for x, y in xy[k]]
@@ -169,6 +179,12 @@ def targets(font, face, g, rule, sizes, stored):
         want = h.copy()
         if rule == 'lift':
             want[np.concatenate(acc)] += 1
+        elif rule == 'clear':
+            above, below = around(c, xy)
+            for k in above:
+                want[k] += sizes[px][0]
+            for k in below:
+                want[k] -= sizes[px][1]
         elif rule == 'drawn':
             want = xy[:, 1] * px / 1000.
             want = want + (round(want.min()) - want.min())
@@ -283,7 +299,7 @@ def repaired(key, data):
         t = targets(font, face, g, rule, sizes, stored)
         if isinstance(t, str):
             problems.append(t)
-        elif rule in ('placed', 'heights'):
+        elif rule in ('placed', 'heights', 'clear'):
             base[g], aim[g], shift[g] = mv, {px: w for px, (_, w) in t.items()}, {px: w - h for px, (h, w) in t.items()}
             continue
         else:
@@ -319,6 +335,33 @@ def apply(path):
     return problems
 
 
+def resting(path, sizes=range(9, 37)):
+    """{glyph: {px: (up, down)}}: letters whose marks above or below rest on them (under 1/4 px, drawn at least .3 px) and could
+    move a pixel within the line (usWinAscent, usWinDescent)"""
+    font, face = TTFont(path), freetype.Face(path)
+    names = {g: chr(c) for c, g in font.getBestCmap().items()}
+    os2, out = font['OS/2'], {}
+    for gid, g in enumerate(font.getGlyphOrder()):
+        letter = g.endswith('.sc') or '.loc' in g or g in names and unicodedata.category(names[g])[0] == 'L'
+        if not letter or getattr(font['glyf'][g], 'numberOfContours', 0) < 2:
+            continue
+        c, xy = contours(font, g)
+        body, y0 = parts(c, xy)[0], xy[:, 1]
+        above, below = around(c, xy)
+        if not (above or below) or np.ptp(y0[body]) < 350:
+            continue
+        above, below = [np.concatenate(k) if k else None for k in (above, below)]
+        for px in sizes:
+            y, e, move = P.heights(face, gid, px), px / 1000, [0, 0]
+            if above is not None and (y0[above].min() - y0[body].max()) * e >= .3 and y[above].min() - y[body].max() < .25:
+                move[0] = int(np.floor(os2.usWinAscent * e) - y[above].max() >= .7)
+            if below is not None and (y0[body].min() - y0[below].max()) * e >= .3 and y[body].min() - y[below].max() < .25:
+                move[1] = int(np.floor(os2.usWinDescent * e) + y[below].min() >= .7)
+            if any(move):
+                out.setdefault(g, {})[px] = tuple(move)
+    return out
+
+
 def check(path):
     """At each listed size every listed glyph has the heights (within 1/16 px) that the tables give when its repair is
     made afresh from the font's own unrepaired hinting; returns the problems. A point the autohinter leaves to the
@@ -339,4 +382,5 @@ def check(path):
             off = np.abs(P.heights(a, done.getGlyphID(g), px) - P.heights(b, want.getGlyphID(g), px)).max()
             if off > 1 / 16:
                 problems.append(f'{g} at {px} px: off by {off:.3f} px')
+    problems += [f'{g}: a mark rests on the letter at ' + ' '.join(map(str, sizes)) + ' px' for g, sizes in resting(path).items()]
     return problems

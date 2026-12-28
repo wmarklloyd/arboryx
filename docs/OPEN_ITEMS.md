@@ -1,6 +1,6 @@
 # Arboryx: open items
 
-Checked against the fonts of version 3.200 (2026-12-28). What has been fixed is in [`CHANGELOG.md`](../CHANGELOG.md).
+Checked against the fonts of version 3.300 (2026-12-28). What has been fixed is in [`CHANGELOG.md`](../CHANGELOG.md).
 This is a list of known faults, not a review of every character.
 
 ## Spacing (Arboryx, the proportional family)
@@ -19,10 +19,12 @@ This is a list of known faults, not a review of every character.
 
 ## Small sizes
 
-- At 9 to 36 pixels, 256 cases remain in the eight fonts where one character at one size loses a stroke or a gap (860
-  in version 3.111). Most are at 9 to 12 pixels, in accented small capitals, small raised letters and Greek capitals with
-  several marks, where there are too few pixels. The 44 at 13 pixels and larger include Ħ and the small-capital þ at 13,
-  and the small-capital w of Arboryx Mono Italic at 33.
+- Accents that still rest on their letter because the line has no room above or below: about 980 cases of one character at
+  one size, mostly capitals such as Ã, Å and Ñ at 9 and 10 pixels.
+- Seven cases at 9 to 12 pixels are still counted as losing a stroke or a gap (257 in version 3.200); all look right in
+  enlarged pictures. The count leaves out characters that lose a single small stroke or gap at one size, about 2,500 cases;
+  about 100 of these were looked at, and they read well.
+- The marks moved in version 3.300 were checked by a script and by a random sample of about 320 pictures, not one by one.
 - Not tested in a systematic way: word processors, printing, and light text on a dark background in Windows.
 
 ## Not checked by a native reader
