@@ -45,7 +45,8 @@ REL = os.path.join(ROOT, 'fonts', 'ttf', 'Arboryx-BoldItalic.ttf')
 SET = 'abdpqnmhucfjysNWZ'
 THIN = 72                       # top and bottom of a bowl; an arch is 4 heavier
 BOWL, ARCH, EM = 22, 20, 14     # counters wider than the released ones: bowls, n h u, each of the m's
-UP, LOW, SPRING = 100, 372, 262  # where the counter meets the stem: bowl (as a b, two ends), arch
+SIDE = 9                        # a bowl's round side is this much thinner than the o's (owner, 2026-12-28: a b d p q looked dark)
+UP, LOW, SPRING = 88, 384, 262  # where the counter meets the stem: bowl (as a b, two ends), arch
 C_WIDTH = 434                   # the c's reference width for its advance; it is drawn 440 wide
 HOOKS = {'f': 93, 'j': 126, 'y': 38}      # shift from the drawing's zero to the letter's place
 W_FIT = .97                     # capital_w.py narrows the W this much after hinting: it is drawn that much wider before
@@ -53,6 +54,9 @@ S_WIDTH, S_ADVANCE, S_LEFT = 404, 24, -7    # the s's width, what its advance gr
 MONO_BOWL, MONO_ARCH = 12, 8                # the 573 cell: at the widths above neighbours crowd each other
 MONO_M = 92, 90                             # stems and halves of the Mono m
 MONO_C, MONO_S = 450, 424
+# c and s a little heavier than in Arboryx: they looked light in the cell (owner, 2026-12-28)
+MONO_C_WEIGHT = dict(top=(.392, 378, 140), O=148, it=461, ib=60, br=62)
+MONO_S_WEIGHT = dict(a=133, b=139, upper=342, lower=189, foot=50, it=473, ib=47)
 MONO_EXT = {'f': 50.25, 'j': 28.3, 'ȷ': 28.3}                                  # reach of the hooks, as mono.py gave them
 # where each drawing's zero stands in the cell
 MONO_AT = {'a': 50, 'b': 63, 'd': 44, 'p': 63, 'q': 39, 'n': 75, 'h': 76, 'u': 65, 'm': 71, 'c': 66, 'f': 149, 'j': 272, 'y': 82, 's': 68, 'ȷ': 272}
@@ -62,6 +66,7 @@ LIFT, NECK = 13, 238            # j y: the ball stands this much above the hook'
 def _bowl(p, S, right):
     q = copy.copy(p)
     q.A = THIN
+    q.O = p.O - SIDE
     W = right - S
     outer, inner = kit.bowl(q, S, right, yi=LOW, ye=UP)
     outer[-1] = (S + .29 * W, -12, S + .13 * W, -3, S, 13)      # curves into the stem's corner, no step
@@ -282,9 +287,9 @@ def _mono(ch, p):
         with rule(q) as q:
             return PLAIN[ch](q)
     if ch == 'c':
-        return _c(MONO_C, (.385, 378, 140)), 0, MONO_C, 0
+        return _c(MONO_C, **MONO_C_WEIGHT), 0, MONO_C, 0
     if ch == 's':
-        return _s(MONO_S), 0, MONO_S, 0
+        return _s(MONO_S, **MONO_S_WEIGHT), 0, MONO_S, 0
     q = copy.copy(p)
     q.ext = MONO_EXT.get(ch, 0)
     ref = PLAIN[ch](q)[2]

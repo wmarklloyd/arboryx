@@ -614,23 +614,58 @@ def _flip(ops, start):
     return out
 
 
+TIP_ROUND = 0.36         # the corners of the C's lower end, rounded over this share of the end's width
+
+
+def _split(p0, p1, p2, p3, t):
+    """The cubic cut at t: its two halves."""
+    mix = lambda a, b: (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+    a, b, c = mix(p0, p1), mix(p1, p2), mix(p2, p3)
+    d, e = mix(a, b), mix(b, c)
+    m = mix(d, e)
+    return (p0, a, d, m), (m, e, c, p3)
+
+
+def _tail(bot, ibot, ib, end, w):
+    """The C's lower right (owner, 2026-12-27: near the top curve, not curving up at the end, the tip rounded): one
+    steady arc, a parabola, from the lowest point (bot, -OV) to its low end; the stroke thins to w there. Returns
+    (start point, the outer edge run back to the lowest point, the inner edge from (ibot, ib) and round the tip)."""
+    d, h = end[0] - bot, end[1] + OV
+    n = (d * d + 4 * h * h) ** 0.5
+    ux, uy = d / n, 2 * h / n                             # the direction of the stroke at its end
+    ei = (end[0] - w * uy, end[1] + w * ux)
+    outer = ((bot, -OV), (bot + d / 3, -OV), (bot + 2 * d / 3, -OV + h / 3), end)
+    xc = ei[0] - (ei[1] - ib) * ux / uy                   # where the inner edge's two end directions meet
+    inner = ((ibot, ib), (ibot + 0.667 * (xc - ibot), ib), (ei[0] + 0.667 * (xc - ei[0]), ei[1] + 0.667 * (ib - ei[1])), ei)
+    r = TIP_ROUND * w
+
+    def shorten(c):
+        lo, hi = 0.5, 1.0
+        for _ in range(40):
+            t = (lo + hi) / 2
+            q = _split(*c, t)[0][3]
+            lo, hi = (t, hi) if ((q[0] - c[3][0]) ** 2 + (q[1] - c[3][1]) ** 2) ** 0.5 > r else (lo, t)
+        return _split(*c, lo)[0]
+    outer, inner = shorten(outer), shorten(inner)
+
+    def corner(p, c, q):
+        """From p round the corner c to q: exactly one TrueType curve."""
+        return [('C', (p[0] + 2 / 3 * (c[0] - p[0]), p[1] + 2 / 3 * (c[1] - p[1])),
+                 (q[0] + 2 / 3 * (c[0] - q[0]), q[1] + 2 / 3 * (c[1] - q[1])), q)]
+    cut = lambda f, g: (f[0] + r * (g[0] - f[0]) / w, f[1] + r * (g[1] - f[1]) / w)
+    round_tip = corner(inner[3], ei, cut(ei, end)) + ([('L', cut(end, ei))] if r < 0.49 * w else []) + corner(cut(end, ei), end, outer[3])
+    return outer[3], [('C', outer[2], outer[1], outer[0])], [('C',) + tuple(inner[1:])] + round_tip
+
+
 def _C(o_left=44, bot=358, top_x=355, notch=(548, 672), beak=(578, 594, 570), i_top=(364, 655), i_left=142,
-       ibot=366, end_out=(606, 158), end_in=(568, 178), tipw=34, k=(0.6, 0.5), ib=44):
-    """The C: the upper terminal a vertical beak whose underside is the capital serif's curve; the lower one clean,
-    as Georgia's and Noto Serif's (owner, 2026-12-15, after trying a second beak there): the stroke rises and thins
-    to a short cut square to it (end_in to end_out, about 43; the bottom is 56)."""
-    dx, dy = end_out[0] - end_in[0], end_out[1] - end_in[1]
-    n = (dx * dx + dy * dy) ** 0.5
-    ux, uy = -dy / n, dx / n                          # along the stroke at its end, pointing out of the letter
-    if uy < 0:
-        ux, uy = -ux, -uy
-    return ([('M', end_out),
-             ('C', (end_out[0] - 62 * ux, end_out[1] - 62 * uy), (bot + 0.42 * (end_out[0] - bot), -OV), (bot, -OV)),
-             ('C', (bot - 0.6 * (bot - o_left), -OV), (o_left, 140), (o_left, 348))]
+       ibot=366, end=(606, 74), endw=43, tipw=34, k=(0.6, 0.5), ib=44):
+    """The C: the upper terminal a vertical beak whose underside is the capital serif's curve; the lower one clean:
+    one steady arc from the lowest point to a low end with a rounded tip (_tail)."""
+    start, back, on = _tail(bot, ibot, ib, end, endw)
+    return ([('M', start)] + back
+            + [('C', (bot - 0.6 * (bot - o_left), -OV), (o_left, 140), (o_left, 348))]
             + _top(o_left, top_x, notch, beak, i_top, i_left, tipw, k)
-            + [('C', (i_left, 170), (ibot - 0.57 * (ibot - i_left), ib), (ibot, ib)),
-               ('C', (ibot + 0.45 * (end_in[0] - ibot), ib), (end_in[0] - 56 * ux, end_in[1] - 56 * uy), end_in),
-               ('L', end_out)])
+            + [('C', (i_left, 170), (ibot - 0.57 * (ibot - i_left), ib), (ibot, ib))] + on)
 
 
 def _G(o_left=42, bot=358, top_x=349, notch=(522, 668), beak=(548, 564, 570), i_top=(358, 655), i_left=144,
@@ -652,34 +687,27 @@ def _G(o_left=42, bot=358, top_x=349, notch=(522, 668), beak=(548, 564, 570), i_
                ('C', (bot - 0.6 * (bot - o_left), -OV), (o_left, 140), (o_left, 348))])
 
 
-def _Schwa(o_left=44, right=619, w=98, wl=102, bar=(322, 379), bot=358, ibot=366, end_out=(606, 158),
-           end_in=(568, 178), lift=(-10, -25), k=0.57, ki=0.56, ib=44):
+def _Schwa(o_left=44, right=619, w=98, wl=102, bar=(322, 379), bot=358, ibot=366, end=(596, 74), endw=43,
+           k=0.57, ki=0.56, ib=44):
     """Ə: the turned e at capital height. Its upper half is the C's lower half turned over (the clean cut, as the e's
     terminal is the c's), its lower half a closed bowl of the O's curve, the bar across the middle at the O's thin
     weight (a bar inside a closed bowl, as Θ e). The outer left edge rises to the bar's top and turns into it, the
-    e's corner turned over. lift: (dx, dy) moves the terminal's cut along the curve, in the C's coordinates (down = shorter stroke, a wider aperture)."""
+    e's corner turned over."""
     X = o_left + right                                    # the C turned about the middle of the letter's width
     rot = lambda p: (X - p[0], CAP - p[1])
-    eo, ei = (end_out[0] + lift[0], end_out[1] + lift[1]), (end_in[0] + lift[0], end_in[1] + lift[1])
-    dx, dy = eo[0] - ei[0], eo[1] - ei[1]
-    n = (dx * dx + dy * dy) ** 0.5
-    ux, uy = -dy / n, dx / n
-    if uy < 0:
-        ux, uy = -ux, -uy
+    turn = lambda ops: [(op,) + tuple(rot(p) for p in pts) for op, *pts in ops]
+    start, back, on = _tail(bot, ibot, ib, end, endw)
     cx = (o_left + right) / 2
     i_r = right - w                                       # the right side's inner edge (the C's i_left turned)
     il = o_left + wl
     icx = (il + i_r) / 2
     b0, b1 = bar
-    outer = [('M', rot(eo)),
-             ('C', rot((eo[0] - 62 * ux, eo[1] - 62 * uy)), rot((bot + 0.42 * (eo[0] - bot), -OV)), rot((bot, -OV))),
+    outer = ([('M', rot(start))] + turn(back) + [
              ('C', rot((bot - 0.6 * (bot - o_left), -OV)), rot((o_left, 140)), (right, 350)),
              ('C', (right, 350 - k * (350 + OV)), (cx + k * (right - cx), -OV), (cx, -OV)),
              ('C', (cx - k * (cx - o_left), -OV), (o_left, b1 - k * (b1 + OV)), (o_left, b1)),
              ('L', (i_r, b1)),
-             ('C', (i_r, b1 + 0.55 * (CAP - ib - b1)), rot((ibot - 0.57 * (ibot - (o_left + w)), ib)), rot((ibot, ib))),
-             ('C', rot((ibot + 0.45 * (ei[0] - ibot), ib)), rot((ei[0] - 56 * ux, ei[1] - 56 * uy)), rot(ei)),
-             ('L', rot(eo))]
+             ('C', (i_r, b1 + 0.55 * (CAP - ib - b1)), rot((ibot - 0.57 * (ibot - (o_left + w)), ib)), rot((ibot, ib)))] + turn(on))
     inner = [('M', (il, b0)),
              ('C', (il, b0 - ki * (b0 - ib)), (icx - ki * (icx - il), ib), (icx, ib)),
              ('C', (icx + ki * (i_r - icx), ib), (i_r, b0 - ki * (b0 - ib)), (i_r, b0)),
@@ -750,7 +778,7 @@ DRAWN_MONO = {'J': _J(353, 170, 63, 200, 263, (100, 107), 52, (245, 46), 200),
               'B': _B(98, 49, 308, (477, 521), (418, 378), (508, 202), 318, (403, 638, 298, 388), (66, 341, 321, 414)),
               'D': _D(82, 94, 46, 292, 527, 285, 431),
               'U': _U(69, 93, 434, 73, 46, ((223, 51, 290), 227), (218, 287, 222)),
-              'C': _C(53, 319, 316, (474, 664), (504, 518, 570), (323, 655), 149, 325, (528, 156), (492, 176), 34, (0.3, 0.5)),
+              'C': _C(53, 319, 316, (474, 664), (504, 518, 570), (323, 655), 149, 325, (528, 74), 41, 34, (0.3, 0.5)),
               'G': _G(50, 300, 307, (446, 668), (476, 490, 570), (307, 655), 151, 300, (397, 491), (300, 80, 56), 100, 34, (0.45, 0.35)),
               'O': _O((48, 525), (149, 424)),
               'K': _K(74, 49, ((178, 352), -0.705, 80), ((500, 40), 0.515, 101), 43, 24, 43, 24),
@@ -768,7 +796,7 @@ DRAWN_MONO = {'J': _J(353, 170, 63, 200, 263, (100, 107), 52, (245, 46), 200),
               'E': _E(97, 50, 499, 560, 402, (340, 404), 519, 140, 96),
               'F': _F(101, 50, (54, 54), 523, 560, 436, (330, 394), 96),
               'T': _T(240, 57, 517, 560, 103, 96),
-              'Ə': _Schwa(53, 520, 96, 100, (322, 379), 319, 325, (528, 156), (492, 176), (-10, -25))}
+              'Ə': _Schwa(53, 520, 96, 100, (322, 379), 319, 325, (520, 74), 41)}
 
 
 APPROVED = 'BCDEFGHIJKLMNOPQSTUVWXYZƏ'    # approved by the owner (2026-12-15; Ə 2026-12-17); only these go into a build (regular.py)

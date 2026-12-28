@@ -3,7 +3,8 @@
 hintedges.json and hintnudges.json steer ttfautohint; what it still got wrong is repaired here afterwards: single edges moved
 by a quarter to a whole pixel at single sizes, added to a glyph's own instructions just before its last IUP[y]. Every
 other glyph keeps its bytes. The repairs were computed by the truetype-hinting skill (patch.py, run on the release of 3.107)
-and are kept in hintpatches.json, with the sizes that were rejected by eye.
+and are kept in hintpatches.json, with the sizes that were rejected by eye. The repairs chosen by hand are in handhints.py,
+which writes its glyphs itself, so --take does not wipe them.
 
 A repair fits one outline and the heights ttfautohint gave it. If either changes, the glyph is skipped and named: run
 patch.py again on the new build and take over its report:
@@ -122,6 +123,7 @@ def height_mark(face, gid, sizes):
 
 def apply(path):
     """repairs the finished font in place; returns the glyphs whose repair no longer fits"""
+    import handhints                                   # its glyphs are written by handhints.apply, which follows
     sys.path.insert(0, os.path.dirname(HERE))
     import hint
     hint._set_interpreter(40)
@@ -130,6 +132,8 @@ def apply(path):
     with open(path, 'rb') as f:
         face = freetype.Face(f)
         for g, r in sorted(kept.items()):
+            if g in handhints.table(face_key(path)):
+                continue
             sizes = sorted({px for n in r['nudges'] for px in n['sizes']})
             if g not in font['glyf'].glyphs or fingerprint(font, g) != r['outline'] \
                     or height_mark(face, font.getGlyphID(g), sizes) != r['heights']:
@@ -152,11 +156,15 @@ def take(folder):
         if name.startswith('Arboryx') and name.endswith('.json'):
             r = json.load(open(os.path.join(folder, name), encoding='utf-8'))
             data[name[:-5]] = dict(rejected=r['rejected'], repairs=r['repairs'])
+    write_data(data)
+    print({k: len(v['repairs']) for k, v in data.items()})
+
+
+def write_data(data):
     with open(DATA, 'w', encoding='utf-8', newline='\n') as f:       # one glyph a line
         f.write('{\n' + ',\n'.join(f' {json.dumps(k)}: {{\n  "rejected": {json.dumps(v["rejected"])},\n  "repairs": {{\n'
                 + ',\n'.join(f'   {json.dumps(g)}: {json.dumps(e)}' for g, e in sorted(v['repairs'].items())) + '\n  }}'
                 for k, v in data.items()) + '\n}\n')
-    print({k: len(v['repairs']) for k, v in data.items()})
 
 
 if __name__ == '__main__':

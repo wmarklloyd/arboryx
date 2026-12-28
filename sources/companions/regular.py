@@ -316,6 +316,11 @@ def draft_glyphs(family, plain, lowercase=True):
         names += [n for n in more if n not in names]
         advances.update(widths)
         centre.update(shifts)
+        import redrawn as redrawn_letters                           # ezh, hooked v, ... and the Mono's joined letters (2026-12-27)
+        more, widths, shifts = redrawn_letters.early(draft, 'Regular', mono, assemble)
+        names += [n for n in more if n not in names]
+        advances.update(widths)
+        centre.update(shifts)
         import hooks                                                # hooks, tails, ogoneks, cedillas (2026-12-26)
         more, shifts = hooks.moved(draft, f'{family}-Regular')
         names += [n for n in more if n not in names]
@@ -327,6 +332,12 @@ def draft_glyphs(family, plain, lowercase=True):
     pinned = nines.apply(draft, name[:-4])             # the redrawn 9, its small forms and 1/9 (owner, 2026-12-11)
     names += pinned
     advances.update({n: draft['hmtx'][n][0] for n in pinned})
+    if lowercase:                                       # the hinting reference keeps the old Greek capitals
+        import twins
+        more, shifts = twins.redraw(draft)
+        names += [n for n in more if n not in names]
+        advances.update({n: draft['hmtx'][n][0] for n in more})
+        centre.update(shifts)
     stacked, capitals = greek.redraw(draft, mono, kit.P('R', mono=mono))     # after the new Mono A
     names += stacked
     advances.update({n: draft['hmtx'][n][0] for n in stacked})
@@ -358,6 +369,7 @@ def build(family):
     plain = os.path.join(work, 'dehinted-' + name)
     hintit.dehint(os.path.join(BASE, name), plain)
     draft, names, advances, centre, capitals, cyrillic = draft_glyphs(family, plain)
+    moved_ink = {}                               # how far copies.py moved the middle of a letter's ink
     redrawn = set(names)                         # drawn here: lsb = xMin, as for every new outline
     fixed = repair.repair(draft)                 # notches and steps at the joins of traced parts
     fixed = {n: r for n, r in fixed.items() if r[0]}
@@ -377,7 +389,9 @@ def build(family):
         # have the same scripts as the face (Latin, Cyrillic, small capitals): with a reference that lacks
         # Cyrillic the Cyrillic zones are lost. The redrawn letters (headline.py, letters.py) keep their base outlines in it, as
         # they always did, since ttfautohint reads its alignment zones from them.
+        import copies
         import scfont
+        copies.early(draft, 'Regular', mono, moved_ink)     # capitals made from the present letters, before their small capitals
         if mono:
             print('small capitals', scfont.install_mono(draft, 'Regular'), flush=True)
         else:
@@ -422,10 +436,19 @@ def build(family):
             names += [g] if g not in names else []
             advances[g] = draft['hmtx'][g][0]
     import agreed
+    import copies
+    import geometry
+    import redrawn as redrawn_letters
     refitted = fit.redraw(draft, name, [draft.getBestCmap()[ord(ch)] for ch in [*handlc.DRAWN, *handuc.APPROVED, *handuc.DRAFT]],   # drawn clean
-                          drawn=agreed.glyphs(draft, name[:-4]))
+                          drawn=[*agreed.glyphs(draft, name[:-4]), *redrawn_letters.glyphs(draft, mono)])
     import symbols
     late = symbols.apply(draft, name[:-4]) + agreed.settle(draft, name[:-4])      # symbols; the drawings agreed 2026-12-26
+    late += geometry.apply(draft, 'Regular', mono) + redrawn_letters.late(draft, 'Regular', mono)      # signs drawn anew (2026-12-27)
+    late += copies.late(draft, 'Regular', mono, shifts=moved_ink)      # characters made again from the present letters (2026-12-28)
+    import clearance
+    import twins
+    late += twins.lower(draft, 'Mono' in name)
+    late += clearance.apply(draft)
     names += [n for n in dict.fromkeys(late) if n not in names]
     advances.update({n: draft['hmtx'][n][0] for n in late})
     redrawn.update(late)
@@ -469,10 +492,14 @@ def build(family):
         base['hmtx'][g] = (advances[g], glyph.xMin + lsb_gap.get(g, 0))
     for field in ('maxSizeOfInstructions', 'maxStackElements', 'maxPoints', 'maxContours'):
         setattr(base['maxp'], field, max(getattr(base['maxp'], field), getattr(hinted['maxp'], field)))
+    for g, dx in moved_ink.items():
+        centre[g] = centre.get(g, 0) + dx
     letters.move_anchors(base, centre)
     if not mono:
         move_anchors(base)
         headline.kern(base)
+    import twins
+    twins.anchors(base)
     greek.move_anchors(base, capitals, 0.0)
     added = cyrtables.finish_regular(base, hinted, cyrillic)
     if not mono:

@@ -39,6 +39,9 @@ def _hook(mask, probe):
 # letter: (method, base letter, ...). mask(r) -> rectangles (x0, y0, x1, y1) in the new letter's upright frame,
 # r(y) = the ink runs [(x0, x1), ...] of the new letter at height y. probe = (y, 'L'|'R', run index) for the alignment
 # of the old part: the left or right edge of that run at that height, old letter onto new.
+# Mono Bold and Bold Italic (2026-12-27): the hooks of Ɓ Ɗ Ƥ ran into their stems and the bowls closed; a smaller ball, a
+# wider white, and the narrowed letter gets back only 'relief' of the weight the narrowing took
+OPEN_HOOK = dict(gap=.5, r=.3, drop=.95, thick=.5, relief=.6)
 SPEC = {
     'Ǝ': ('mirror', 'E'), 'Ɔ': ('mirror', 'C'), 'ɔ': ('mirror', 'c'), 'ɘ': ('mirror', 'e'),
     'ǝ': ('turn', 'e'), 'ə': ('turn', 'e'), 'Ʌ': ('turn', 'V'), 'ʌ': ('turn', 'v'), 'Ɯ': ('turn', 'M'),
@@ -46,11 +49,14 @@ SPEC = {
     'ʍ': ('turn', 'w'), 'ɟ': ('turn', 'f'), 'Ʊ': ('turn', 'Ω'), 'Ɐ': ('turn', 'A'), 'Ʃ': ('copy', 'Σ'),
     # stem hooks above the cap line / ascender, in place of the head serif
     'Ɓ': ('curl', 'B', lambda r: [(-INF, 560, r(560)[0][1] - 2, INF)],
-          dict(y=(220, 280), i=0, side='L', top=700, flat=True, weight=(250, 0))),
+          dict(y=(220, 280), i=0, side='L', top=700, flat=True, weight=(250, 0),
+               k_mono_bold=OPEN_HOOK)),
     'Ɗ': ('curl', 'D', lambda r: [(-INF, 560, r(500)[0][1] - 2, INF)],
-          dict(y=(400, 500), i=0, side='L', top=700, flat=True, weight=(400, 0))),
+          dict(y=(400, 500), i=0, side='L', top=700, flat=True, weight=(400, 0),
+               k_mono_bold=OPEN_HOOK)),
     'Ƥ': ('curl', 'P', lambda r: [(-INF, 560, r(500)[0][1] - 2, INF)],
-          dict(y=(400, 500), i=0, side='L', top=700, flat=True, weight=(400, 0))),
+          dict(y=(400, 500), i=0, side='L', top=700, flat=True, weight=(400, 0),
+               k_mono_bold=OPEN_HOOK)),
     'ɓ': ('hook', 'b', lambda r: [(-INF, 565, INF, INF)], (300, 'L', 0)),
     'ɗ': ('hook', 'd', lambda r: [(-INF, 565, INF, INF)], (300, 'R', -1)),
     'ɦ': ('hook', 'h', lambda r: [(-INF, 565, INF, INF)], (300, 'L', 0)),
@@ -63,7 +69,13 @@ SPEC = {
     'Ƙ': ('curl', 'K', lambda r: [(-INF, 560, (r(560)[0][1] + r(560)[1][0]) / 2, INF)],
           dict(y=(520, 560), i=0, side='R', top=712, weight=(520, 0),          # between stem and arm: a smaller hook
                k=dict(gap=.55, r=.45, drop=.95, out=1.5, inn=1.5),
-               k_mono=dict(gap=.5, r=.42, drop=.72, thick=.58, out=1.3, inn=1.3))),
+               k_mono=dict(gap=.5, r=.42, drop=.72, thick=.58, out=1.3, inn=1.3),
+               k_mono_bold=dict(gap=.45, r=.3, thick=.5, drop=.75, relief=.6))),
+    'Ɦ': ('curl', 'H', lambda r: [(-INF, 545, r(545)[-1][0], INF)],            # the hook on the left stem, inside the letter;
+          dict(y=(480, 545), i=0, side='R', top=712, weight=(500, 0),          # the right stem gives up its inner serif
+               k=dict(gap=.55, r=.45, drop=.95, out=1.5, inn=1.5),
+               k_mono=dict(gap=.42, r=.36, drop=.72, thick=.55, out=1.3, inn=1.3),
+               k_mono_bold=dict(gap=.42, r=.22, drop=.8, thick=.5, out=1.2, inn=1.2))),
     'Ƴ': ('curl', 'Y', lambda r: [((r(560)[0][1] + r(560)[1][0]) / 2, 560, INF, INF)],
           dict(y=(480, 560), i=-1, side='R', top=712, weight=(150, 0))),
     'ƴ': ('curl', 'y', lambda r: [((r(400)[0][1] + r(400)[1][0]) / 2, 380, INF, INF)],
@@ -343,6 +355,10 @@ def _condensed(path, italic, stem):
 
 
 def _curl(rn, stroke, W, mono=False):
+    return _curl_parts(rn, stroke, W, mono)[0]
+
+
+def _curl_parts(rn, stroke, W, mono=False):
     """A hook on the end of one stroke of the letter, as a closed path. stroke: dict with y (two heights crossing the
     stroke below its end), i (which ink run), side ('L': curls to the left, 'R': to the right), top (the hook's outer
     extreme), flat (the outer edge meets the top at a corner: a bar runs on from it, as on B D P)."""
@@ -359,6 +375,8 @@ def _curl(rn, stroke, W, mono=False):
     k = dict(CURL_MONO if mono else CURL, **stroke.get('k', {}))
     if mono:
         k.update(stroke.get('k_mono', {}))
+        if W > 120:
+            k.update(stroke.get('k_mono_bold', {}))
     xl = L(top)
     gap = k['gap'] * (94 * W) ** .5                           # the counter between ball and stroke: grows slower than W
     r = k['r'] * W
@@ -394,7 +412,16 @@ def _curl(rn, stroke, W, mono=False):
         else:
             pen.curveTo(*ps)
     pen.closePath()
-    return pathops.simplify(path, clockwise=False)
+    spare = None                                             # the old stroke beside the hook's outer curve: its corner
+    if not stroke.get('flat'):                               # stood out as a nick where the old stroke was cut (2026-12-27)
+        spare = pathops.Path()
+        pen = spare.getPen()
+        hi = max(y1, ys) + 60
+        for j, p in enumerate([(R(ys) - W / 2, ys), (R(ys) + 8, ys), (R(hi) + 8, hi), (R(hi) - W / 2, hi)]):
+            (pen.lineTo if j else pen.moveTo)(m(p))
+        pen.closePath()
+        spare = pathops.simplify(spare)
+    return pathops.simplify(path, clockwise=False), spare
 
 
 def _wide_band(path, lo=60, hi=460):
@@ -471,9 +498,12 @@ def make(ch, spec, new, old_base, old, mono=False, italic=False):
         mask_of, stroke = spec[2], spec[3]
         y, i = stroke['weight']
         W = rn(y)[i][1] - rn(y)[i][0]
-        out = _op(_op(new, _rects(mask_of(rn)), 'DIFFERENCE'), _curl(rn, stroke, W, mono), 'UNION')
+        hook, spare = _curl_parts(rn, stroke, W, mono)
+        out = _op(new, _rects(mask_of(rn)), 'DIFFERENCE')
+        out = _op(_op(out, spare, 'DIFFERENCE') if spare else out, hook, 'UNION')
         if mono:
-            out = _condensed(out, italic, W)
+            share = stroke.get('k_mono_bold', {}).get('relief', 1) if W > 120 else 1
+            out = _condensed(out, italic, W * share)
         return out, None
     if how == 'add':
         probe = spec[2]

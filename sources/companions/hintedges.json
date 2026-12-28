@@ -15,10 +15,10 @@
    },
    "copyright": {
     "lines": [
-     "copyright n 63-64",
-     "copyright n 77-79"
+     "copyright n 60-61",
+     "copyright n 74-76"
     ],
-    "outline": "237c418131f0e012"
+    "outline": "e0db847fb64683d8"
    },
    "g": {
     "lines": [
@@ -79,12 +79,6 @@
      "gdotaccent n 89-91"
     ],
     "outline": "33cb8cfd0e02a5d9"
-   },
-   "onequarter": {
-    "lines": [
-     "onequarter l 0-1"
-    ],
-    "outline": "b28a4e4ce8e4e2c0"
    },
    "percent": {
     "lines": [
@@ -148,12 +142,6 @@
      "uni1EC5 r 50-52"
     ],
     "outline": "424f2ed405111be9"
-   },
-   "uni2084": {
-    "lines": [
-     "uni2084 l 0-1"
-    ],
-    "outline": "0ca57c29d7d86782"
    }
   },
   "Arboryx-BoldItalic": {
@@ -171,11 +159,11 @@
    },
    "copyright": {
     "lines": [
-     "copyright l 78-80",
-     "copyright r 87-89",
+     "copyright l 82-84",
+     "copyright r 94-96",
      "copyright r 0-1, 25"
     ],
-    "outline": "3b67fd6ae07fef20"
+    "outline": "d1dbda274d9e19f0"
    },
    "g": {
     "lines": [
@@ -267,9 +255,9 @@
    },
    "uni1EA3": {
     "lines": [
-     "uni1EA3 n 41-42"
+     "uni1EA3 n 40-41"
     ],
-    "outline": "4fb8d023d1049c0a"
+    "outline": "781b94d1dd04d91d"
    }
   },
   "Arboryx-Italic": {
@@ -352,12 +340,6 @@
     ],
     "outline": "0f3768e26950ffd1"
    },
-   "twothirds": {
-    "lines": [
-     "twothirds l 38-40"
-    ],
-    "outline": "6d8004d88eaafd0d"
-   },
    "uni0123": {
     "lines": [
      "uni0123 l 11-14",
@@ -392,12 +374,12 @@
   "Arboryx-Regular": {
    "copyright": {
     "lines": [
-     "copyright r 46-47",
-     "copyright l 48-49",
-     "copyright l 52-54",
-     "copyright n 60-62"
+     "copyright r 53-54",
+     "copyright l 55-56",
+     "copyright l 59-61",
+     "copyright n 32, 67"
     ],
-    "outline": "7290da02c65073e3"
+    "outline": "25a97464d1c129ed"
    },
    "g": {
     "lines": [
@@ -474,9 +456,9 @@
    },
    "copyright": {
     "lines": [
-     "copyright n 77-79"
+     "copyright n 74-76"
     ],
-    "outline": "c5b14e9886dec176"
+    "outline": "4fde7cae2aea0cd6"
    },
    "g": {
     "lines": [
@@ -593,12 +575,6 @@
     ],
     "outline": "2001e1b55d593971"
    },
-   "uni2070": {
-    "lines": [
-     "uni2070 l 0-1, 15"
-    ],
-    "outline": "22ee1b805941954a"
-   },
    "utilde": {
     "lines": [
      "utilde l 39-41"
@@ -609,22 +585,22 @@
   "ArboryxMono-BoldItalic": {
    "ccedilla": {
     "lines": [
-     "ccedilla l 31 (-40,40)"
+     "ccedilla l 29 (-40,40)"
     ],
-    "outline": "f30498d847bc0e18"
+    "outline": "4eacdb026274621a"
    },
    "cent": {
     "lines": [
-     "cent l 31 (-40,40)"
+     "cent l 29 (-40,40)"
     ],
-    "outline": "6cfa9858685ef4ea"
+    "outline": "ce0001d257a27a8f"
    },
    "copyright": {
     "lines": [
-     "copyright l 78-80",
-     "copyright r 87-89"
+     "copyright l 75-77",
+     "copyright r 84-86"
     ],
-    "outline": "bc5bf55c0cb46a22"
+    "outline": "0507d6e81512194f"
    },
    "g": {
     "lines": [
@@ -676,12 +652,6 @@
     ],
     "outline": "4213475830a4d7c7"
    },
-   "onequarter": {
-    "lines": [
-     "onequarter l 0-1"
-    ],
-    "outline": "11ede03b4c7a7b87"
-   },
    "percent": {
     "lines": [
      "percent r 56-58",
@@ -713,9 +683,9 @@
    },
    "uni1E09": {
     "lines": [
-     "uni1E09 l 31 (-40,40)"
+     "uni1E09 l 29 (-40,40)"
     ],
-    "outline": "157058831323025f"
+    "outline": "86e9ec19c5e40e09"
    },
    "uni1E21": {
     "lines": [
@@ -744,18 +714,6 @@
      "uni1EBB n 51-53"
     ],
     "outline": "494aa8f8870c683d"
-   },
-   "uni2070": {
-    "lines": [
-     "uni2070 r 10-12"
-    ],
-    "outline": "d9947e4956405937"
-   },
-   "uni2080": {
-    "lines": [
-     "uni2080 r 10-12"
-    ],
-    "outline": "66e9708facdca129"
    }
   },
   "ArboryxMono-Italic": {
@@ -840,18 +798,6 @@
     ],
     "outline": "5cf0efcc2142e6a8"
    },
-   "threequarters": {
-    "lines": [
-     "threequarters r 68-70"
-    ],
-    "outline": "c618480d79e90409"
-   },
-   "twothirds": {
-    "lines": [
-     "twothirds l 28-30"
-    ],
-    "outline": "8fbb60d9251f662f"
-   },
    "uni0123": {
     "lines": [
      "uni0123 r 5-7",
@@ -892,12 +838,12 @@
   "ArboryxMono-Regular": {
    "copyright": {
     "lines": [
-     "copyright n 34-36",
-     "copyright r 46-47",
-     "copyright l 48-49",
-     "copyright r 60-62"
+     "copyright n 41-43",
+     "copyright r 53-54",
+     "copyright l 55-56",
+     "copyright r 32, 67"
     ],
-    "outline": "a90450d71803f2d6"
+    "outline": "e74961a9e98f84d8"
    },
    "g": {
     "lines": [
@@ -993,559 +939,190 @@
  },
  "faults": {
   "Arboryx-Bold": {
-   "Aring": 1,
-   "Aringacute": 3,
-   "edieresis.sc": 1,
-   "edotaccent.sc": 1,
-   "hbar.sc": 1,
-   "iacute": 1,
    "registered": 1,
-   "uni0202": 1,
-   "uni0206": 1,
    "uni02E2": 1,
-   "uni0451.sc": 1,
    "uni1D4B": 1,
-   "uni1DA4": 1,
-   "uni1E03.sc": 1,
-   "uni1E0B.sc": 1,
-   "uni1E27.sc": 1,
-   "uni1E59.sc": 1,
-   "uni1E64": 1,
-   "uni1EA2": 1,
-   "uni1EA4": 1,
-   "uni1EBA": 2,
-   "uni1EBE": 2,
-   "uni1EC0": 2,
-   "uni1EC2": 2,
-   "uni1EC8": 2,
-   "uni1EE6": 1,
-   "uni1EF6": 2,
-   "uni1F2E": 1,
-   "uni1F2F": 1,
-   "uni1F3E": 1,
-   "uni1F3F": 1,
-   "uni1F6F": 1,
-   "uni1F7C": 1,
-   "uni1F9E": 2,
-   "uni1F9F": 2,
-   "uni1FAF": 2,
-   "uni1FD2": 1,
-   "uni1FE6": 1,
-   "uni1FE7": 1,
-   "uni1FF2": 1,
-   "uni212B": 1
+   "uni1DA4": 1
   },
   "Arboryx-BoldItalic": {
-   "Aring": 1,
-   "Aringacute": 1,
-   "Egrave": 1,
-   "Ugrave": 1,
-   "Uhungarumlaut": 1,
    "acircumflex.sc": 1,
    "agrave.sc": 1,
-   "edieresis.sc": 1,
    "gcaron.sc": 1,
-   "idieresis.sc": 1,
-   "lacute": 1,
-   "omegatonos": 1,
-   "uni0199.sc": 1,
    "uni01F5.sc": 1,
-   "uni0204": 1,
-   "uni0208": 1,
-   "uni0210": 1,
-   "uni0211": 1,
-   "uni0214": 1,
-   "uni0217": 1,
    "uni02E2": 1,
-   "uni0400": 1,
-   "uni0444.sc": 2,
-   "uni0451.sc": 1,
    "uni04A3.sc": 1,
    "uni04B3.sc": 1,
-   "uni1E1F.sc": 1,
-   "uni1E57.sc": 1,
-   "uni1E59.sc": 1,
-   "uni1E79": 1,
-   "uni1E8D.sc": 1,
-   "uni1EA2": 1,
+   "uni04B9.sc": 1,
    "uni1EA5.sc": 1,
-   "uni1EA6": 1,
    "uni1EA7.sc": 1,
    "uni1EA9.sc": 1,
-   "uni1EAB": 1,
    "uni1EAB.sc": 1,
    "uni1EAD.sc": 1,
    "uni1EB2": 1,
-   "uni1EBA": 2,
-   "uni1EBE": 2,
-   "uni1EC0": 1,
-   "uni1EC2": 2,
-   "uni1EC5": 1,
-   "uni1EC8": 2,
-   "uni1ECE": 1,
-   "uni1ED0": 1,
-   "uni1EE6": 1,
-   "uni1EF6": 2,
-   "uni1EF7": 1,
-   "uni1F7D": 1,
-   "uni1FAF": 1,
-   "uni1FB6": 2,
-   "uni1FB7": 2,
-   "uni1FC6": 4,
-   "uni1FC7": 4,
-   "uni1FE6": 1,
-   "uni212B": 1,
-   "utilde": 1,
-   "zero.slash": 1
+   "uni1F74.sc": 1,
+   "uni1FB8": 1
   },
   "Arboryx-Italic": {
-   "Ecircumflex": 1,
-   "Egrave": 1,
    "Hbar": 2,
-   "Hcircumflex": 1,
-   "Lacute": 1,
-   "Nacute": 1,
-   "Ygrave": 1,
-   "aeacute": 1,
    "aogonek": 2,
    "at": 1,
+   "ccedilla.sc": 1,
    "cedilla": 1,
-   "divide": 1,
-   "eacute": 1,
+   "fiveeighths": 1,
    "gbreve": 1,
-   "hbar.sc": 2,
-   "imacron.sc": 1,
-   "lacute": 2,
-   "omegatonos": 2,
    "registered": 1,
-   "s.sc": 3,
-   "sacute.sc": 3,
-   "scaron.sc": 3,
-   "scedilla.sc": 1,
-   "scircumflex.sc": 3,
    "thorn.sc": 2,
    "uni00B2": 2,
-   "uni0204": 1,
-   "uni0208": 1,
-   "uni0210": 1,
-   "uni0214": 1,
-   "uni0219.sc": 3,
    "uni0229": 1,
    "uni0229.sc": 1,
-   "uni022C": 1,
-   "uni022D.sc": 1,
-   "uni0233.sc": 1,
-   "uni0251.sc": 1,
    "uni029D.sc": 1,
    "uni02E2": 1,
    "uni0327": 1,
-   "uni0400": 1,
-   "uni0451.sc": 1,
-   "uni0455.sc": 1,
-   "uni1E00": 1,
+   "uni049D.sc": 1,
+   "uni1E09.sc": 1,
    "uni1E10": 1,
    "uni1E1C": 1,
    "uni1E1D": 2,
    "uni1E1D.sc": 1,
-   "uni1E39.sc": 1,
-   "uni1E54": 1,
-   "uni1E59.sc": 1,
-   "uni1E61.sc": 3,
-   "uni1E63.sc": 3,
-   "uni1E65.sc": 3,
-   "uni1E67.sc": 3,
-   "uni1E69.sc": 3,
-   "uni1E91.sc": 1,
-   "uni1E93.sc": 1,
-   "uni1E95.sc": 1,
-   "uni1EA2": 2,
-   "uni1EA8": 1,
-   "uni1EAB.sc": 1,
-   "uni1EBA": 2,
-   "uni1EBB": 1,
-   "uni1EBD.sc": 1,
-   "uni1EC0": 1,
-   "uni1EC2": 1,
-   "uni1EC4": 1,
-   "uni1EC5.sc": 1,
-   "uni1EC6": 1,
-   "uni1EC8": 2,
-   "uni1EE1.sc": 2,
-   "uni1EE6": 1,
-   "uni1EF6": 2,
-   "uni1F0E": 1,
-   "uni1F7B": 1,
-   "uni1F7D": 2,
-   "uni1FB6": 1,
-   "uni1FB7": 2,
-   "uni1FF4": 1,
-   "uni2074": 2,
-   "uni2075": 2,
-   "uni2082": 2,
-   "uni2084": 2,
-   "uni2085": 1,
+   "uni1FB7": 3,
+   "uni2075": 1,
    "uni2091": 1,
    "uni2117": 2,
-   "uni221C": 4,
-   "uni2289": 2,
-   "upsilontonos": 1,
-   "z.sc": 1,
-   "zacute.sc": 1,
-   "zcaron.sc": 1,
-   "zdotaccent.sc": 1
+   "uni2156": 4,
+   "uni2289": 2
   },
   "Arboryx-Regular": {
-   "Aringacute": 1,
    "Hbar": 2,
-   "Ohungarumlaut": 1,
-   "Wgrave": 1,
-   "alphatonos.sc": 2,
+   "alpha.sc": 1,
+   "alphatonos.sc": 1,
    "approxequal": 1,
    "at": 1,
-   "divide": 1,
-   "gdotaccent": 1,
    "germandbls.sc": 3,
-   "idieresis": 3,
-   "imacron.sc": 1,
    "registered": 3,
    "ring": 1,
-   "s.sc": 1,
-   "sacute.sc": 1,
-   "scaron.sc": 1,
-   "scircumflex.sc": 1,
    "thorn.sc": 1,
-   "udieresis": 1,
-   "uni0199.sc": 1,
-   "uni01D9": 1,
-   "uni0205": 1,
-   "uni0219.sc": 1,
-   "uni0233.sc": 1,
    "uni02E2": 1,
    "uni030A": 1,
-   "uni0455.sc": 1,
-   "uni0457": 3,
+   "uni0499": 1,
    "uni1D49": 2,
    "uni1D4B": 1,
    "uni1DA4": 1,
-   "uni1E03": 1,
-   "uni1E0B": 2,
-   "uni1E1F": 1,
-   "uni1E23": 2,
+   "uni1E08": 1,
    "uni1E39.sc": 1,
-   "uni1E61.sc": 1,
-   "uni1E63.sc": 1,
-   "uni1E65.sc": 1,
-   "uni1E67.sc": 1,
-   "uni1E69.sc": 1,
-   "uni1E7A": 2,
-   "uni1E7B.sc": 1,
-   "uni1EA2": 1,
-   "uni1EA3": 1,
-   "uni1EAB": 1,
-   "uni1EAB.sc": 1,
-   "uni1EBD.sc": 1,
-   "uni1EC5": 1,
-   "uni1EC5.sc": 2,
-   "uni1ECE": 1,
-   "uni1ED7": 1,
-   "uni1EE1.sc": 2,
-   "uni1F71.sc": 2,
-   "uni1F7A": 1,
-   "uni1FE7": 3,
+   "uni1F00.sc": 1,
+   "uni1F01.sc": 2,
+   "uni1F03.sc": 2,
+   "uni1F04.sc": 2,
+   "uni1F0E": 1,
+   "uni1F0F": 1,
+   "uni1F71.sc": 1,
+   "uni1F80.sc": 1,
+   "uni1F81.sc": 2,
+   "uni1F83.sc": 2,
+   "uni1F84.sc": 2,
+   "uni1F8E": 1,
+   "uni1F8F": 1,
+   "uni1FB0.sc": 1,
+   "uni1FB1.sc": 1,
+   "uni1FB3.sc": 1,
    "uni2091": 1,
    "uni2117": 4,
    "uni24B6": 1
   },
   "ArboryxMono-Bold": {
-   "Aringacute": 1,
-   "Uhungarumlaut": 1,
-   "aring.sc": 1,
-   "aringacute.sc": 1,
-   "edieresis.sc": 1,
-   "edotaccent.sc": 1,
-   "idieresis.sc": 1,
-   "uni01F5": 1,
-   "uni0210": 1,
-   "uni0214": 1,
-   "uni0227.sc": 1,
-   "uni022D.sc": 1,
    "uni02E2": 1,
    "uni044E.sc": 1,
-   "uni0451.sc": 1,
-   "uni0457.sc": 1,
    "uni049B.sc": 1,
    "uni1D4B": 1,
-   "uni1E03.sc": 1,
-   "uni1E27.sc": 1,
-   "uni1E31": 1,
-   "uni1E64": 1,
-   "uni1E79.sc": 1,
-   "uni1E7D.sc": 1,
-   "uni1E8B.sc": 1,
-   "uni1E8D.sc": 1,
-   "uni1E8F.sc": 1,
-   "uni1EA2": 1,
-   "uni1EA3.sc": 1,
-   "uni1EA4": 1,
-   "uni1EBA": 2,
-   "uni1EBE": 2,
-   "uni1EC0": 1,
-   "uni1EC2": 2,
-   "uni1EC8": 2,
-   "uni1EC9.sc": 1,
-   "uni1ED0": 1,
-   "uni1ED7": 1,
-   "uni1EE6": 1,
-   "uni1EF6": 2,
-   "uni1EF7.sc": 1,
-   "uni1EF9.sc": 2,
-   "uring.sc": 1,
-   "utilde.sc": 1,
-   "ydieresis.sc": 1
+   "uni1F7A.sc": 1,
+   "uni1FF7": 1,
+   "uni2116": 1
   },
   "ArboryxMono-BoldItalic": {
-   "Egrave": 2,
    "Nacute": 2,
-   "Uhungarumlaut": 1,
-   "aring.sc": 1,
-   "aringacute.sc": 1,
    "at": 1,
-   "edieresis.sc": 1,
-   "edotaccent.sc": 1,
-   "idieresis.sc": 1,
-   "iotadieresistonos": 1,
-   "omegatonos": 1,
-   "phi.sc": 1,
    "uni01B4.sc": 2,
-   "uni0204": 1,
-   "uni0208": 1,
-   "uni0210": 1,
-   "uni0214": 1,
    "uni02E2": 1,
-   "uni0400": 2,
-   "uni0451.sc": 1,
-   "uni0457.sc": 1,
+   "uni04D0": 1,
    "uni1D4B": 1,
    "uni1DA4": 1,
-   "uni1E03.sc": 1,
-   "uni1E23.sc": 1,
    "uni1E24": 3,
-   "uni1E27.sc": 1,
-   "uni1E2F.sc": 1,
-   "uni1E8D.sc": 1,
-   "uni1EA2": 1,
-   "uni1EA4": 1,
-   "uni1EA6": 1,
-   "uni1EAB": 1,
-   "uni1EAF": 1,
-   "uni1EBA": 2,
-   "uni1EBE": 2,
-   "uni1EC0": 2,
-   "uni1EC2": 2,
-   "uni1EC3.sc": 1,
-   "uni1EC8": 3,
-   "uni1ED0": 1,
-   "uni1EE6": 1,
-   "uni1EF6": 2,
-   "uni1F7D": 1,
-   "uni1FB6": 2,
-   "uni1FB7": 2,
-   "uni1FC6": 2,
-   "uni1FC7": 2,
-   "uni1FD3": 1,
-   "uni1FD7": 1,
-   "uni1FE6": 1,
-   "uni2C73.sc": 2,
-   "uring.sc": 1,
-   "wgrave": 1,
-   "ydieresis.sc": 1
+   "uni1F53.sc": 2,
+   "uni1F88": 2,
+   "uni1F89": 2,
+   "uni1F8A": 2,
+   "uni1F8B": 2,
+   "uni1F8C": 2,
+   "uni1F8D": 2,
+   "uni1F8E": 2,
+   "uni1F8F": 2,
+   "uni2C73.sc": 2
   },
   "ArboryxMono-Italic": {
-   "AEacute": 1,
-   "Eacute": 1,
-   "Ecircumflex": 1,
-   "Egrave": 1,
    "Hbar": 2,
-   "Hcircumflex": 1,
-   "Iacute": 1,
    "Oslash": 3,
    "Oslashacute": 3,
    "Scedilla": 1,
-   "Ugrave": 1,
-   "Wacute": 1,
-   "Wgrave": 1,
-   "Ycircumflex": 1,
-   "Ygrave": 1,
-   "Zacute": 1,
    "aogonek": 1,
    "at": 1,
    "cedilla": 1,
-   "divide": 1,
-   "ebreve.sc": 1,
-   "edieresis.sc": 1,
-   "edotaccent.sc": 1,
    "eogonek": 1,
-   "idieresis.sc": 1,
-   "omegatonos": 1,
-   "phi.sc": 5,
    "registered": 3,
-   "s.sc": 1,
-   "sacute.sc": 1,
-   "scaron.sc": 1,
-   "scircumflex.sc": 1,
    "thorn.sc": 2,
    "uni00B2": 2,
    "uni01B4.sc": 1,
-   "uni0204": 1,
-   "uni0208": 1,
-   "uni0210": 1,
-   "uni0212": 1,
-   "uni0219.sc": 1,
-   "uni0251.sc": 1,
    "uni02E2": 1,
    "uni0327": 1,
-   "uni0400": 1,
-   "uni0403": 1,
-   "uni040D": 1,
-   "uni0451.sc": 1,
-   "uni0455.sc": 1,
-   "uni0457.sc": 1,
+   "uni049D.sc": 1,
    "uni1D49": 1,
    "uni1D4B": 1,
    "uni1DA4": 1,
    "uni1DB6": 1,
-   "uni1E00": 1,
-   "uni1E03.sc": 2,
    "uni1E1D": 1,
-   "uni1E1F.sc": 1,
-   "uni1E54": 1,
-   "uni1E59.sc": 1,
-   "uni1E61.sc": 1,
-   "uni1E63.sc": 1,
-   "uni1E65.sc": 1,
-   "uni1E67.sc": 1,
-   "uni1E69.sc": 1,
-   "uni1E7B.sc": 1,
    "uni1E87.sc": 1,
    "uni1E89.sc": 1,
-   "uni1E91.sc": 1,
-   "uni1E93.sc": 1,
-   "uni1E95.sc": 1,
-   "uni1EA2": 3,
-   "uni1EA8": 1,
    "uni1EAB.sc": 1,
-   "uni1EAF": 1,
-   "uni1EBA": 2,
-   "uni1EBD.sc": 1,
-   "uni1EC0": 1,
-   "uni1EC4": 3,
-   "uni1EC6": 1,
-   "uni1EC8": 2,
-   "uni1ED6": 1,
-   "uni1EE6": 1,
-   "uni1EF6": 2,
-   "uni1F2E": 1,
-   "uni1F3E": 1,
-   "uni1F7B": 1,
-   "uni1F7D": 1,
-   "uni1FD6": 1,
-   "uni1FF4": 1,
-   "uni2074": 2,
-   "uni2075": 2,
-   "uni2079": 1,
-   "uni2082": 2,
-   "uni2084": 1,
-   "uni2085": 1,
+   "uni1FE0.sc": 1,
+   "uni1FE1.sc": 1,
+   "uni2075": 1,
+   "uni2116": 1,
    "uni2117": 1,
-   "uni2124": 1,
-   "uni2189": 1,
    "uni2289": 2,
    "uni2C73.sc": 2,
-   "upsilontonos": 1,
-   "uring.sc": 1,
+   "upsilon.sc": 1,
+   "upsilondieresis.sc": 1,
    "w.sc": 1,
    "wacute.sc": 1,
    "wcircumflex.sc": 1,
    "wdieresis.sc": 1,
-   "wgrave.sc": 1,
-   "z.sc": 1,
-   "zacute.sc": 1,
-   "zcaron.sc": 1,
-   "zdotaccent.sc": 2
+   "wgrave.sc": 1
   },
   "ArboryxMono-Regular": {
-   "Ecaron": 1,
-   "Ecircumflex": 1,
    "Hbar": 1,
-   "Oslashacute": 1,
-   "Phi": 4,
-   "Wgrave": 1,
    "abreve.sc": 2,
    "acircumflex.sc": 2,
    "adieresis.sc": 2,
    "alphatonos.sc": 2,
    "approxequal": 1,
-   "aringacute.sc": 1,
    "at": 1,
-   "atilde.sc": 1,
-   "divide": 1,
-   "edieresis.sc": 1,
-   "edotaccent.sc": 2,
    "eng.sc": 2,
-   "gdotaccent": 1,
-   "idieresis": 2,
-   "lacute": 2,
-   "onequarter": 2,
    "registered": 2,
    "ring": 1,
-   "s.sc": 1,
-   "sacute.sc": 1,
-   "scaron.sc": 1,
-   "scircumflex.sc": 1,
-   "threequarters": 2,
-   "udieresis": 1,
    "uni01CE.sc": 2,
    "uni01DF.sc": 2,
    "uni01E1.sc": 2,
-   "uni01F5": 1,
    "uni0201.sc": 2,
-   "uni020B": 1,
-   "uni020C": 1,
-   "uni0211": 1,
-   "uni0219.sc": 1,
-   "uni021E": 1,
-   "uni0227.sc": 1,
    "uni0228": 1,
-   "uni022D.sc": 1,
    "uni02E2": 1,
    "uni030A": 1,
-   "uni0451.sc": 1,
-   "uni0455.sc": 1,
-   "uni0457": 2,
+   "uni04D1.sc": 2,
    "uni1D49": 1,
    "uni1D4B": 2,
    "uni1DB6": 1,
-   "uni1E01.sc": 1,
-   "uni1E03": 1,
-   "uni1E03.sc": 1,
-   "uni1E0B": 2,
+   "uni1E08": 2,
    "uni1E1C": 1,
-   "uni1E1D.sc": 1,
-   "uni1E1F.sc": 1,
-   "uni1E23": 2,
-   "uni1E27.sc": 1,
-   "uni1E2E": 1,
-   "uni1E61.sc": 1,
-   "uni1E63.sc": 1,
-   "uni1E65.sc": 1,
-   "uni1E67.sc": 1,
-   "uni1E69.sc": 1,
-   "uni1E7B.sc": 1,
-   "uni1EA2": 1,
-   "uni1EA3": 1,
    "uni1EA5.sc": 2,
    "uni1EA9.sc": 2,
-   "uni1EAB": 1,
    "uni1EAB.sc": 2,
    "uni1EAD.sc": 2,
    "uni1EAF.sc": 2,
@@ -1553,32 +1130,10 @@
    "uni1EB3.sc": 2,
    "uni1EB5.sc": 2,
    "uni1EB7.sc": 2,
-   "uni1EBB": 1,
-   "uni1EBD.sc": 1,
-   "uni1EC2": 1,
-   "uni1EC5": 1,
-   "uni1EC9": 1,
-   "uni1ED7": 1,
-   "uni1EE1.sc": 1,
-   "uni1EF7": 1,
-   "uni1F02.sc": 1,
-   "uni1F03.sc": 1,
-   "uni1F06.sc": 1,
-   "uni1F3F": 1,
    "uni1F71.sc": 2,
-   "uni1F7A": 1,
-   "uni1F82.sc": 1,
-   "uni1F83.sc": 1,
-   "uni1F86.sc": 1,
-   "uni1FB6": 1,
-   "uni1FC6": 2,
-   "uni1FC7": 2,
-   "uni1FD7": 2,
-   "uni1FE6": 1,
-   "uni1FE7": 1,
-   "uni210D": 2,
-   "uni2117": 1,
-   "ydieresis.sc": 1
+   "uni1FB0.sc": 2,
+   "uni2116": 1,
+   "uni2117": 1
   }
  }
 }

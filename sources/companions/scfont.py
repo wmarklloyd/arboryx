@@ -65,11 +65,11 @@ def sc_anchors(p, ch, shape, ref):
 
 
 def apostrophe(p, cp):
-    """ď ľ ť: the apostrophe-shaped caron stands beside the letter, at the small capital's top."""
+    """ľ: the apostrophe-shaped caron stands beside the letter, at the small capital's top."""
     base = Cmp.APOSTROPHE[cp]
     shape, lsb, ref, rsb = sc.SC[base](p)
     s = kit.Shape(shape)
-    left = {'d': ref, 'l': p.SC * sc.SX_W + 20, 't': ref * .5 + 20}[base] + p.v(40, 34, 38, 32)
+    left = p.SC * sc.SX_W + 20 + p.v(40, 34, 38, 32)
     size = p.v(92, 112, 88, 108) * .92
     mark = M._comma(p, left + size / 2, sc.SC_H + 34, size)
     s.add(mark)
@@ -80,8 +80,14 @@ def apostrophe(p, cp):
 def glyph_of(p, cp):
     """(shape, lsb, ref, rsb, anchors) of the small capital of the lowercase letter cp."""
     ch = chr(cp)
-    if cp in Cmp.APOSTROPHE:
+    if cp in Cmp.APOSTROPHE and Cmp.APOSTROPHE[cp] == 'l':
         return apostrophe(p, cp)
+    if cp in Cmp.APOSTROPHE:            # a small capital D or T has the capital's shape: the caron stands above, as on Ď Ť
+        Cmp.anchors = sc_anchors
+        try:
+            return Cmp.compose(p, None, sc.SC, (Cmp.APOSTROPHE[cp], [0x30C]))
+        finally:
+            Cmp.anchors = _original_anchors
     if ch in sc.SOURCE:
         shape, lsb, ref, rsb = sc.SC[ch](p)
         return shape, lsb, ref, rsb, sc_anchors(p, ch, shape, ref)

@@ -31,7 +31,7 @@ from kit import drop, meet, on  # noqa: E402
 
 DATA = os.path.join(HERE, 'nines.json')
 SMALLS = {'9': (0x39, 0x2079, 0x2089, 0x2151), '6': (0x36, 0x2076, 0x2086, 0x2159, 0x215A)}
-CODEPOINTS = SMALLS['9'] + SMALLS['6']
+CODEPOINTS = (0x39, 0x36)              # the small forms are drawn by smallfigs.py since 2026-12-27
 FACES = ['%s-%s' % (f, s) for f in ('Arboryx', 'ArboryxMono') for s in ('Regular', 'Bold', 'Italic', 'BoldItalic')]
 TOLERANCE = 3
 THIN_REGULAR = 58          # hairline of the Regular 9 and 6 (0, 3, 8 of the Regulars: 54-61; the italics' 45-48)
@@ -121,7 +121,7 @@ def apply(font, face):
         g = _glyph(data[str(cp)])
         font['glyf'][name] = g
         g.recalcBounds(font['glyf'])
-        font['hmtx'][name] = (font['hmtx'][name][0], g.xMin)
+        font['hmtx'][name] = (data[str(cp)].get('adv', font['hmtx'][name][0]), g.xMin)
         names.append(name)
     return names
 

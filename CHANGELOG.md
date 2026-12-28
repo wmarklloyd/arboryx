@@ -3,6 +3,53 @@
 Dates are the days the work was done. The family was named Arbor, Jaspera and Jaspara before Arboryx; older entries use
 the name of the day. Every release is installed from a build the owner has reviewed; the sources are in `sources/`.
 
+## Version 3.200 (2026-12-28): cleaner small sizes, older characters redrawn
+
+Version 3.2. It also brings everything listed under 3.109, 3.110 and 3.111 below, which were not published separately.
+
+- Small sizes: 256 cases remain in the eight fonts where one character at one size (9 to 36 pixels) loses a stroke or a
+  gap; there were 860. At 13 pixels and larger 44 remain, from 426. No character lost a stroke at a size where 3.111 was sound.
+- The double-struck letters (ℕ ℤ ℚ ℝ …) of the Regular and Italic fonts have a clear white line inside.
+- 31 older characters are redrawn from the present letters in the styles where they no longer matched, among them ℃ ℉ ₸ κ ẞ ⓐ
+  ℓ ŉ ⁇ Ⅱ Ⅲ, the Kelvin sign, and ¥ € in the Regulars. Accents typed separately follow the new shapes.
+- Arboryx: some of these characters, mostly ℃ ℉ ⁇ Ⅱ Ⅲ ŉ, are wider than before. In Arboryx Mono every width is unchanged.
+- Arboryx Mono: f and g stand closer together in "fg".
+
+## Version 3.111 (2026-12-28): signs, fractions, arrows and a more even Bold Italic
+
+- Arboryx Bold Italic and Arboryx Mono Bold Italic: a b d p q are a little lighter, and the Mono c and s a little heavier,
+  so that the letters look even together. Accented and related letters follow; widths are unchanged.
+- All eight fonts: the raised and lowered figures and the 18 vulgar fractions are one matched set, and the figures no longer
+  run into the slash.
+- Arrows have open heads. ≪ ≫ ≮ ≯, the currency signs ₦ ₩ ₿ ₴ ₫ ₹ ₺ ₪ and the letterlike ℵ ℘ are redrawn on the fonts' own
+  letters and weights.
+- The double-struck ℂ ℍ ℕ ℙ ℝ ℤ follow one rule: the heavy stroke is two lines with white between them.
+- Ʒ ʒ Ƹ ƹ ʋ Ʋ ϱ ϖ ʊ ɒ, the phonetic small capitals and the Roman numerals match the present letters.
+- Arboryx: the Greek capital Φ has the same drawing as the Cyrillic Ф; it was narrower and darker than its neighbours.
+- Arboryx Mono: Æ Œ æ œ use the whole cell, without the dark joins.
+- Small sizes: the changed characters are repaired again. Some, such as ⅝, ⅜, ǯ and ắ, lose a little more detail at one to
+  three sizes than in 3.110. All other letters, the spacing and the Mono widths are as in 3.110.
+
+## Version 3.110 (2026-12-27): a new C, matching Greek capitals, more Cyrillic
+
+- All eight fonts: the capital C is redrawn, with the end of its lower curve closer to the upper one. Ç, the other accented
+  forms, the Cyrillic С and Є, Ɔ, № and © follow.
+- Greek capitals that share a Latin shape (Α Β Ε Ζ Η Ι Κ Μ Ν Ο Ρ Τ Υ Χ) now have the Latin drawing in every style, also with
+  accents, and the small omicron is the Latin o.
+- 36 more Cyrillic letters, with small capitals, so that Google Fonts' Cyrillic Plus set is complete: Ҕ Ҙ Ҝ Ҡ Ҥ Ҫ
+  Ҹ Ӏ Ӕ and accented letters such as Ӑ Ӗ Ӝ Ӟ Ӥ Ӧ Ӱ Ӳ Ӵ. No Cyrillic reader has reviewed them yet.
+- ∬ and ∭ are redrawn with curled ends like ∫. In the Bold, Italic and Bold Italic fonts the fractions such as ⅖, ⅜ and ⅚ have
+  larger figures.
+- Small sizes: repairs for the redrawn characters. A few fractions, such as ↉ and ⅘, are more crowded at the smallest sizes.
+
+## Version 3.109 (2026-12-27): kerning for every script
+
+- Arboryx, all four styles: kerning for the letters that had none: Greek in the Regular, accented (polytonic) Greek,
+  accented small capitals, and the accented and rarer Latin letters. The spacing of the basic Latin letters is unchanged.
+- No two letters, figures or punctuation marks touch any more: about 9,600 pairs that touched or nearly touched are opened,
+  such as ΥΤ, Tĩ, f}, %J and \j.
+- Letter shapes and hinting are as in 3.108. Arboryx Mono is unchanged apart from the version number.
+
 ## Version 3.108 (2026-12-27): cleaner small sizes
 
 - Hinting only, all eight fonts: 439 characters repaired at single pixel sizes, where a stroke or a gap was lost. Most are

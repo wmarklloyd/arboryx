@@ -1,46 +1,37 @@
 # Arboryx: open items
 
-Checked against the released fonts, version 3.108 (2026-12-27). What has been fixed is in [`CHANGELOG.md`](../CHANGELOG.md).
+Checked against the fonts of version 3.200 (2026-12-28). What has been fixed is in [`CHANGELOG.md`](../CHANGELOG.md).
 This is a list of known faults, not a review of every character.
 
-## Letter pairs that touch (Arboryx, the proportional family)
+## Spacing (Arboryx, the proportional family)
 
-Measured on about 114,000 pairs per style: Latin, Greek and Cyrillic letters, figures and punctuation, with kerning on.
-Pairs whose outlines overlap: Regular 262, Bold Italic 119, Italic 90, Bold 42. Two plain Latin letters overlap only in
-Bold Italic, where i and l just touch a following J.
-
-- **Greek, Regular:** capital Υ runs into the next letter, as in ΥΤ, ΥΧ, ΥΣ, ΥΥ, so capitals such as ΑΥΤΟΣ show it. Υ before ϊ ΐ and λ too.
-- **Y, T, V, F and f beside ï ĩ ĭ ī î, Regular:** for example Ýï, Tĩ, ïŤ.
-- **j and J:** `\j` in all four styles; Ąj and Ęj in the Regular; ¿j in the bold styles; ¡j in Bold and the italics; `%J` in Bold and the italics.
-- **f before a symbol or a tall sign:** `f\` in all four styles; `f%` in Bold and the italics; `f}` in Regular and Bold; `f]` and `f!` in the Regular.
-- **Others in the Regular:** `k"`, `&*`, Ą and ľ before a closing bracket.
-- **Ukrainian ї** before a capital in the italics, as in їУ and їЧ.
-- **Ŧ, ŧ and ſ** beside several letters, in all styles.
+- The kerning of Greek in the Regular, polytonic Greek and the rarer Latin letters is computed by a rule fitted to the basic
+  Latin letters (version 3.109). It has not been judged by a Greek reader.
 
 ## Drawings
 
-- By a rough count, about 340 of the 1,801 characters in each Bold, Italic and Bold Italic font still have their earlier
-  shapes. Most are mathematical signs, arrows and symbols; the rest are mainly phonetic and Greek letters. The Regulars
+- Some characters in every font still have their earlier shapes (about 340 in each Bold, Italic and Bold Italic font by a
+  rough count in version 3.110, fewer since 3.111 and 3.200). Those that clearly did not match the present letters have
+  been redrawn. Most of the rest are mathematical signs and symbols, or phonetic and Greek letters. The Regulars
   have such characters too; they have not been counted reliably.
-- The Greek capital Α is narrower than the Latin A in all four Arboryx styles, and drawn differently from it in every font
-  but Arboryx Mono Regular.
-- Arboryx Mono: Æ, Œ, æ and œ are narrow and dense, because each fits two letters into one cell. The Greek capitals with
+- Arboryx Mono: Æ, Œ, æ and œ are narrow, because each fits two letters into one cell. The Greek capitals with
   several accents are narrow for the same reason.
-- Arboryx Bold Italic: a b d p q are a little darker than c e n o.
-- Arboryx Mono Bold Italic: c and s look a little light beside their neighbours.
-- Arboryx Mono: the pair fg looks open.
 
 ## Small sizes
 
-- At 9 to 36 pixels, 750 cases remain in the eight fonts where one character at one size loses a stroke or a gap (1,322
-  in version 3.107). Many are at the smallest sizes, in accented letters and symbols, where there are too few pixels.
+- At 9 to 36 pixels, 256 cases remain in the eight fonts where one character at one size loses a stroke or a gap (860
+  in version 3.111). Most are at 9 to 12 pixels, in accented small capitals, small raised letters and Greek capitals with
+  several marks, where there are too few pixels. The 44 at 13 pixels and larger include Ħ and the small-capital þ at 13,
+  and the small-capital w of Arboryx Mono Italic at 33.
 - Not tested in a systematic way: word processors, printing, and light text on a dark background in Windows.
 
-## Waiting for a native reader
+## Not checked by a native reader
 
-- **Greek**, including polytonic: not yet reviewed by a Greek reader. The polytonic letters have no kerning.
+The scripts below were checked by eye against other typefaces, not by people who read them.
+
+- **Greek**, including polytonic: not yet reviewed by a Greek reader.
 - **Cyrillic**, including the Bulgarian, Serbian, Macedonian and Bashkir forms: not yet reviewed by a Cyrillic reader. The
-  Bashkir forms are unverified.
+  Bashkir forms and the 36 letters added in version 3.110 are unverified.
 - **Small capitals** in Greek and Cyrillic: not yet reviewed either.
 
 ## Google Fonts

@@ -20,6 +20,7 @@ import shutil
 import subprocess
 import sys
 import time
+from multiprocessing import Pool
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -33,6 +34,10 @@ import bi_set  # noqa: E402
 import agreed  # noqa: E402
 import capkern  # noqa: E402
 import hintpatch  # noqa: E402
+import handhints  # noqa: E402
+import cellfit  # noqa: E402
+import pairgap  # noqa: E402
+import twins  # noqa: E402
 from paths import BASE, ROOT  # noqa: E402
 
 OUT = os.path.abspath(os.environ.get('ARBORYX_COMPANION_DIR') or os.path.join(ROOT, 'build', 'companions'))
@@ -52,6 +57,34 @@ def check_base():
 def step(script, *args):
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', PYTHONIOENCODING='utf-8', PYTHONHASHSEED='0')
     subprocess.run([sys.executable, os.path.join(HERE, script), *args], check=True, env=env)
+
+
+def wrong_bearings(font):
+    """Glyphs with contours whose left sidebearing in hmtx is not their xMin."""
+    glyf, hmtx = font['glyf'], font['hmtx']
+    return [n for n in font.getGlyphOrder() if glyf[n].numberOfContours and hmtx[n][1] != glyf[n].xMin]
+
+
+def set_bearings(path):
+    """lsb = xMin for every glyph with contours, and hhea's bearing extremes with it; glyf is left byte for byte (it is
+    read from a second copy of the font and never compiled)."""
+    with TTFont(path) as read:
+        glyf = read['glyf']
+        boxes = {n: (glyf[n].xMin, glyf[n].xMax) for n in read.getGlyphOrder() if glyf[n].numberOfContours}
+    font = TTFont(path, recalcTimestamp=False, recalcBBoxes=False)
+    hmtx, hhea = font['hmtx'], font['hhea']
+    off = [n for n, (x0, _) in boxes.items() if hmtx[n][1] != x0]
+    if off:
+        for n in off:
+            hmtx[n] = (hmtx[n][0], boxes[n][0])
+        hhea.minLeftSideBearing = min(x0 for x0, _ in boxes.values())
+        hhea.minRightSideBearing = min(hmtx[n][0] - x1 for n, (_, x1) in boxes.items())
+        hhea.xMaxExtent = max(x1 for _, x1 in boxes.values())
+        font.save(path + '.tmp')
+    font.close()
+    if off:
+        os.replace(path + '.tmp', path)
+    return off
 
 
 def package():
@@ -80,16 +113,25 @@ def package():
     for style in ('Regular',) + STYLES:          # the spacing of the Latin letters, as agreed 2026-12-11
         rhythm.apply(os.path.join(ttf, f'Arboryx-{style}.ttf'), f'Arboryx-{style}')
         capkern.apply(os.path.join(ttf, f'Arboryx-{style}.ttf'), f'Arboryx-{style}')   # the drawn capitals
+        twins.space(os.path.join(ttf, f'Arboryx-{style}.ttf'))
+    jobs = [subprocess.Popen([sys.executable, os.path.join(HERE, 'morekern.py'), os.path.join(ttf, f'Arboryx-{style}.ttf'),
+                              f'Arboryx-{style}']) for style in ('Regular',) + STYLES]
+    if any([job.wait() for job in jobs]):        # kerning of the other letter groups, then no pair may touch (pairgap.py)
+        raise SystemExit('morekern.py failed')
     for family in FAMILIES:                      # last: the hint repairs of the finished fonts (hintpatch.py)
         for style in ('Regular',) + STYLES:
             hintpatch.apply(os.path.join(ttf, f'{family}-{style}.ttf'))
+            handhints.apply(os.path.join(ttf, f'{family}-{style}.ttf'))   # the repairs chosen by hand
+            if family == 'ArboryxMono':
+                cellfit.apply(os.path.join(ttf, f'{family}-{style}.ttf'))     # f and g closer; sideways only, hinting untouched
+            set_bearings(os.path.join(ttf, f'{family}-{style}.ttf'))      # hmtx only: lsb = xMin
     return ttf
 
 
 def outline_checks(ttf):
     """Release gate: no serif humps on flat edges in any face (humps.py; they came from the traced Regulars'
-    smooth-union brackets, 2026-12-11) the agreed 7 and the redrawn 9 in every face (sevens.py, nines.py), the agreed Bold Italic letters (bi_set.py) and the agreed
-    letter spacing in the proportional faces (rhythm.py), and no glyph with more strokes broken by hinting
+    smooth-union brackets, 2026-12-11), every left side bearing equal to the glyph's xMin, the agreed 7 and the redrawn 9 in every face (sevens.py, nines.py), the agreed Bold Italic letters (bi_set.py) and the agreed
+    letter spacing in the proportional faces (rhythm.py), no pair of characters that touches (pairgap.py), no mark that touches its letter (clearance.py), and no glyph with more strokes broken by hinting
     than recorded (hintedges.py). Returns the number of failures."""
     import humps
     import sevens
@@ -103,6 +145,20 @@ def outline_checks(ttf):
             bad += len(found)
             print(f'{name}: ' + (f'{len(found)} glyphs with humps on flat edges: ' + ' '.join(sorted(found)[:30])
                                  if found else 'no humps on flat edges'))
+            off = wrong_bearings(TTFont(os.path.join(ttf, name)))
+            bad += len(off)
+            if off:
+                print(f'{name}: {len(off)} glyphs whose left side bearing is not their xMin: ' + ' '.join(off[:20]))
+            import clearance
+            import twins
+            off = twins.check(TTFont(os.path.join(ttf, name)))
+            bad += len(off)
+            if off:
+                print(f'{name}: {len(off)} accented letters differ from their plain letter (twins.py): ' + ' '.join(off[:20]))
+            off = clearance.check(TTFont(os.path.join(ttf, name)))
+            bad += len(off)
+            if off:
+                print(f'{name}: {len(off)} letters with a mark too close (clearance.py): ' + '; '.join(off[:12]))
             off = sevens.check(TTFont(os.path.join(ttf, name)), f'{family}-{style}')
             if off is None or off > sevens.TOLERANCE:
                 bad += 1
@@ -111,11 +167,22 @@ def outline_checks(ttf):
             if off is None or off > nines.TOLERANCE:
                 bad += 1
                 print(f'{name}: the 9 forms are not the pinned drawing (nines.py; off by {off})')
-            off = agreed.check(TTFont(os.path.join(ttf, name)), f'{family}-{style}')
+            off = handhints.check(os.path.join(ttf, name))
+            bad += len(off)
+            if off:
+                print(f'{name}: {len(off)} hand hint repairs missing (handhints.py): ' + '; '.join(off[:12]))
+            drawn = TTFont(os.path.join(ttf, name))
+            if family == 'ArboryxMono':
+                drawn = cellfit.undone(os.path.join(ttf, name))               # the pins hold the f and g as drawn
+                off = cellfit.check(os.path.join(ttf, name))
+                bad += len(off)
+                if off:
+                    print(f'{name}: ' + '; '.join(off))
+            off = agreed.check(drawn, f'{family}-{style}')
             bad += len(off)
             print('\n'.join(off) or f'{name}: the letters and symbols of 2026-12-26 are as agreed (agreed.py)')
             if style == 'BoldItalic':
-                off = bi_set.check(TTFont(os.path.join(ttf, name)), family != 'Arboryx')
+                off = bi_set.check(drawn, family != 'Arboryx')
                 bad += len(off)
                 print('\n'.join(off) or f'{name}: the agreed letters are as pinned (bi_set.py)')
             if family == 'Arboryx':
@@ -123,6 +190,12 @@ def outline_checks(ttf):
                 bad += len(loose)
                 print(f'{name}: ' + (f'{len(loose)} letters or pairs not spaced as pinned (rhythm.py): '
                                      + ' '.join(loose[:20]) if loose else 'letter spacing as pinned'))
+    paths = [os.path.join(ttf, f'Arboryx-{style}.ttf') for style in ('Regular',) + STYLES]
+    with Pool(len(paths)) as pool:
+        for path, near in zip(paths, pool.map(pairgap.check, paths, chunksize=1)):
+            bad += len(near)
+            print(f'{os.path.basename(path)}: ' + (f'{len(near)} pairs too close (pairgap.py): ' + ' '.join(near[:20])
+                                                   if near else 'no touching pairs'))
     known = hintedges.load()['faults']            # strokes and gaps that hinting breaks at 9-36 px (hintedges.py)
     faces = [os.path.join(ttf, f'{family}-{style}.ttf') for family in FAMILIES for style in ('Regular',) + STYLES]
     for key, now in hintedges.all_faults(faces).items():

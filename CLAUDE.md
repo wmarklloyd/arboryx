@@ -17,14 +17,14 @@ to be elegant enough for academic writing and robust enough for terminals and co
 - Four styles: **Regular** (400), **Bold** (700), **Italic** and **Bold Italic** (true cursive italics,
   10°, v1.400). Static TTFs in `fonts/ttf/`.
 - **Arboryx** (v2.000): the proportional companion family, four styles, built from the same sources (§5.6).
-- **1,811 glyphs per style, 1,797 code points** (Arboryx: 1,830 and 1,795). Every spacing glyph advances exactly 573 units
+- **2,397 glyphs per style, 1,837 code points** (Arboryx: 2,423 and 1,837; small capitals included). Every spacing glyph advances exactly 573 units
   (UPM 1000, the advance of Noto Serif Mono; v2.200, see §5.7); the 36 combining marks are zero-width.
 - Coverage: complete Basic Latin, Latin-1, Latin Extended-A; Latin Extended Additional (Vietnamese,
   scholarly transliteration) 246/256; Latin Extended-B essentials; monotonic Greek + math variants;
   common IPA; combining diacritics with GPOS mark positioning; mathematical operators; arrows;
   letterlike symbols (ℕℤℚℝℂ…); super/subscripts; fractions; currency; complete box drawing; block
   elements; geometric shapes. Full list: `docs/COVERAGE.md`.
-- Cyrillic: GF_Cyrillic_Core and ten more letters (124), with localized forms. Fully covers Google Fonts **GF_Latin_Core** (list in `docs/gf_latin_core.txt`) and **GF_Latin_African** (557/557).
+- Cyrillic: GF_Cyrillic_Core and GF_Cyrillic_Plus (164 letters), with localized forms. Fully covers Google Fonts **GF_Latin_Core** (list in `docs/gf_latin_core.txt`) and **GF_Latin_African** (557/557).
 - License intent: **SIL OFL 1.1**. Goal: publish on GitHub and onboard to **Google Fonts**.
 
 The project directory is `monoserif`; the font's family name is currently **"Arboryx Mono"** (see §2,
@@ -33,6 +33,9 @@ naming).
 ---
 
 ## 2. Owner's goals, preferences and decisions (from the design conversation)
+
+**Google Fonts is stopped (owner, 2026-12-28):** do not work toward it, run its checks (fontspector), report on it, or update its files and notes. The passages
+about it below are history, not tasks.
 
 Treat these as requirements unless the owner changes them.
 
@@ -312,7 +315,34 @@ with the release (`build/y-tail/rows.py`); the checks do not see it.
 finished fonts by `hintpatch.py` (last step of `build.package()`), from `hintpatches.json`; broken glyph-sizes 1,321 -> 749, recorded in `hintedges.json`. The repairs come from the
 skill `truetype-hinting` (`patch.py` on the release, with the owner's earlier rejections). A glyph that is redrawn or hinted otherwise loses its repair with a message in the build log:
 run `patch.py` on the new build and take over its reports (`hintpatch.py --take DIR`). All checks passed (fontspector 0 FAIL, 24 / 27 WARN; pedantic 0).
-**Known, for one later batch** (owner's word needed): the proportional Bold Italic a b d p q still look darker than c e n o (join weight 110; study with a lighter option: `build/bi-review-2026-12-24/bowls.py`); in Mono Bold Italic c and s look light beside their neighbours (their weights match the Bold's); in the Mono, "fg" looks open because the f is empty at its lower right and the g's top bowl is small with a long ear (`build/v3103/fg.py`; needs wider drawings, not a shift). Choose shapes from drawn pictures first, then build and repair hinting once. **Cheap hint repair after a small outline change:** move the old lines and nudges onto the new points (`build/v3103/carry53.py`) instead of searching again.
+**Version 3.109** (2026-12-27, owner: "Fix the pairs", "do all the kerning", "Build and install"; built by `build/bi-build/check109.sh` into `build/bi-build/v3109/ttf`;
+installed by `build/bi-build/install109.py`, 3.108 files in `build/bi-build/replaced-3109/20261227-145002/`): kerning only. `morekern.py` kerns every letter group of the proportional family that had
+none (Greek in the Regular, polytonic Greek, accented small capitals, rarer Latin) by an optical rule calibrated on the pinned Latin pairs, in class lookups of its own; accented letters
+follow their base letter. Then `pairgap.py` opens every pair closer than 12 units to 20 (25 after the Regular's Υ); `build.py` refuses `--install` while any pair touches. Both measure the
+finished outlines, so a redrawn letter needs no new data. Pairs pinned in `rhythm.json` are untouched. Shapes, hinting and Mono as 3.108. All checks passed (fontspector 0 FAIL, 25 / 27 WARN: the
+Regular now also passes 1 MB). **The owner expects kerning, hinting and repairs to cover the whole font: report any group left out at once.**
+**Version 3.110** (2026-12-27, owner: "Replace and build", then "ok" to installing with the flagged characters as they are; built by `build/bi-build/all110.sh` into `build/bi-build/v3110/ttf`;
+installed by `build/bi-build/install110.py`, 3.109 files in `build/bi-build/replaced-3110/20261227-192012/`; zip refreshed, readme picture unchanged: it has no changed character): the new capital C, Greek capitals and ο
+drawn as their Latin twins (`twins.py`), 36 Cyrillic letters (6 Bashkir, 30 that complete GF_Cyrillic_Plus: fontspector's `shape_languages` fails when a set is mostly but not wholly covered), ∬ ∭ (`signs.py`), larger figures in the
+vulgar fractions (⅐ ⅑ ⅙ ⅚ ⅞ and ⅖ ⅗ ⅜ re-pinned). **ttfautohint reads the Greek and small-capital stroke widths from Ο, ο and omicron.sc while it computes instructions**: `hintmodel.py` + `hintmodel.json` keep the 3.109 outlines
+of those three in place during hinting; writing the widths back afterwards is too late (flattened accents); `hintit.check_widths` stops the build if they change. Hand-chosen repairs (ỹ, ⅖, dots on small capitals) are in
+`hintpatches.json`, made by `build/bi-build/handfix.py`; `hintpatch.py --take` overwrites them, so run it again after a full rebuild. fontspector 0 FAIL, pedantic 0. 52 characters had more lost strokes than the earlier record: all looked at (ten as in 3.109), accepted by the owner and recorded in `hintedges.json`.
+**Version 3.111** (2026-12-28, owner: "do the new version so they are done now", then "Install 3.111"; built by `build/bi-build/all111.sh` into `build/bi-build/v3111/ttf`;
+installed by `build/bi-build/install111.py` and `install111-resume.py` (Windows held Arboryx-Regular.ttf open; the file was moved aside), 3.110 files in
+`build/bi-build/replaced-3111/20261228-072907/`; zip and readme picture refreshed): in both Bold Italics the bowls of a b d p q are 9 lighter than the o's heavy side (`bi_set.SIDE`, joins 88 / 384), the Mono c and s
+heavier (`MONO_C_WEIGHT`, `MONO_S_WEIGHT`), and ɖ ɡ ǥ ɠ ɑ (Mono also ɔ ƈ) are pinned again in `agreed.json`; study `build/bi-weight-2026-12-28/`. In all faces: `redrawn.py` (currency, letterlike and double-struck signs, phonetic and Greek
+letters, Roman numerals, Mono Æ Œ), `smallfigs.py` (raised and lowered figures, fractions), `geometry.py` (arrows, ≪ ≫ ≮ ≯), `signs.py` (№, ™, end-of-proof square), `handhints.py` + `handhints.json` (hint repairs chosen by hand, applied last).
+All small-size repairs come from the skill `truetype-hinting`. 17 characters-in-a-font lose more strokes than recorded: all looked at, accepted by the owner. **`fonts/ttf` is not what Windows uses:** Windows has its own copies
+(C:\Windows\Fonts and the user's font folder, versions 3.101 and 2.100 on 2026-12-28); never change them without the owner's word.
+**Version 3.112** (2026-12-28, owner: "fix everything", then "Install 3.112"; built by `build/bi-build/again112c.sh` and `finish112c.sh` into `build/bi-build/v3112c/ttf`; installed by
+`build/bi-build/install112.py`, 3.111 files in `build/bi-build/replaced-3112/20261228-112331/`; zip and readme picture refreshed): `copies.py` rebuilds 31 older characters from the present letters (`early` before the
+small capitals are made, `late` after fitting; `shifts` moves their accent anchors); double-struck letters of the Regulars and Italics with a clear white line; `cellfit.py` moves the Mono f and g sideways in
+the finished fonts (compare pinned letters through `cellfit.undone`); `handheights.json` holds hand-chosen stroke heights for single glyph-sizes, applied last by `handhints.py` ("heights" rule), keyed to
+the outline: a redrawn glyph is named in the build log and needs new ones (`build/all-2026-12-28/heal.py`, look at the sheet, `keep.py`). Broken glyph-sizes 860 -> 256, at 13 px and up 426 -> 44.
+The count misses gaps under 0.9 px (the bars of a first new ₸ had merged unseen): always look at redrawn characters at 9 to 16 px beside the installed fonts.
+**Version 3.200** (2026-12-28, owner: "Make this version 3.2 commit and push"; `build/bi-build/renumber32.py`, 3.112 files in `build/bi-build/replaced-32/20261228-112555/`): the 3.112 fonts with the number raised
+(`polish.VERSION`); only the name and head tables differ. Committed together with 3.109 to 3.111, which were never pushed on their own.
+**Known, for one later batch** (owner's word needed): the Mono "fg" is closer since 3.112 (`cellfit.py`). Choose shapes from drawn pictures first, then build and repair hinting once. **Cheap hint repair after a small outline change:** move the old lines and nudges onto the new points (`build/v3103/carry53.py`) instead of searching again.
 **Finishing the open items** (2026-12-17, owner: "Finish them all"; scratch build `build/harmonize-2026-12-16/draft21/ttf`):
 the Mono IJ drawn in the hand style (`handkit.narrow_IJ`, via `latin.ij`; approved by the owner); the Mono italic ĳ keeps its i clear of the j;
 Mono ł Ɨ ɨ take their base letter's fit (`mono.SAME_AS`); `repair.clean_font`, run by `fit.redraw` in every face, closes
@@ -917,6 +947,11 @@ FAIL under the same profile. Reuse its practice:
 - **v3.102** (2026-12-24, installed) — Mono Regular and Bold w and v redrawn (wider feet, new vertex); edge repairs for ŵ and ẁ.
 - **v3.103** (2026-12-25, installed) — drawn curves kept in Bold and the italics; heavier Bold Italic joins; Regular u; wider Mono italic i and l.
 - **v3.104** (2026-12-25, installed) — lighter Mono Bold Italic a b d p q bowls.
+- **v3.200** (2026-12-28, installed) — 3.112 renumbered.
+- **v3.112** (2026-12-28, installed) — 31 older characters redrawn (`copies.py`), Mono fg closer (`cellfit.py`), small-size repairs by hand (`handheights.json`).
+- **v3.111** (2026-12-28, installed) — more even Bold Italic a b d p q (Mono c s); signs, fractions, arrows, double-struck letters.
+- **v3.110** (2026-12-27, installed) — new C, Greek capitals as their Latin twins (`twins.py`), 36 Cyrillic letters, ∬ ∭, vulgar fractions, Greek hinting widths (`hintmodel.py`).
+- **v3.109** (2026-12-27, installed) — kerning for every letter group (`morekern.py`), no touching pairs (`pairgap.py`).
 - **v3.108** (2026-12-27, installed) — hint repairs for 439 glyphs, written into the finished fonts (`hintpatch.py`).
 - **v3.107** (2026-12-27, installed) — smoother, shorter y.
 - **v3.106** (2026-12-26, installed) — the c of the four bold faces heavier in its turns, to match b and d.

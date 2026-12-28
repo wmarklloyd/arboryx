@@ -37,7 +37,7 @@ def glyph(contours):
     pen = TTGlyphPen(None)
     q = Cu2QuPen(pen, max_err=1.0, reverse_direction=False)
     for c in contours:
-        cur = c[0][1]
+        cur = tuple(round(v) for v in c[0][1])             # the start rounded as the ends are, or the start is stored twice
         q.moveTo(cur)
         for op, *p in c[1:]:
             if op == 'L':

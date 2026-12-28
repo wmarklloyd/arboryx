@@ -623,6 +623,8 @@ def clean(font, names):
 
 def apply(font, face):
     import hooks
-    names = list(dict.fromkeys(hooks.late(font, face) + _repairs(font, face) + _eta_and_angles(font, face)))
+    import signs                                         # numero, end-of-proof square, trademark (2026-12-27)
+    names = list(dict.fromkeys(signs.redraw(font, 'Mono' in face, face.split('-')[1]) + hooks.late(font, face) + _repairs(font, face) + _eta_and_angles(font, face)))
     clean(font, names)
-    return names
+    import twins
+    return list(dict.fromkeys(names + twins.again(font)))       # the Greek capitals exactly as the Latin ones

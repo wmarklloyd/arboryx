@@ -225,6 +225,9 @@ class Shape:
                 cur.append((*args[0], *args[1], *args[2]))
             elif op == 'qCurveTo':
                 pts = list(args)
+                if pts[-1] is None:                       # a contour without a point on the curve: start halfway
+                    pts[-1] = ((pts[-2][0] + pts[0][0]) / 2, (pts[-2][1] + pts[0][1]) / 2)
+                    cur = [pts[-1]]
                 p0 = cur[-1][-2:]
                 for i in range(len(pts) - 1):
                     q = pts[i]

@@ -22,7 +22,7 @@ sys.path.insert(0, HERE)
 import kit  # noqa: E402     (puts skia-pathops on the path)
 import sc  # noqa: E402
 from fontTools.misc.transform import Transform  # noqa: E402
-from fontTools.pens.basePen import decomposeQuadraticSegment  # noqa: E402
+from fontTools.pens.basePen import BasePen, decomposeQuadraticSegment  # noqa: E402
 from fontTools.pens.recordingPen import RecordingPen  # noqa: E402
 from fontTools.pens.transformPen import TransformPen  # noqa: E402
 from pathops import simplify, LineCap, LineJoin, Path, PathOp, PathPen, op  # noqa: E402
@@ -30,6 +30,7 @@ from pathops import simplify, LineCap, LineJoin, Path, PathOp, PathPen, op  # no
 CAP_H = 700.0
 GROW = {'R': 3.5, 'B': 5.0, 'I': 3.5, 'BI': 5.0}       # outline offset per side
 MITER = 4.0
+CELL_LEFT, CELL_RIGHT = 22.0, 555.0                  # the edges of the ink in the Mono cell (18 and a mitred corner)
 SELF = {0x298}              # caseless letters of full capital height whose small capital is their own reduction (the profile
                             # expects smcp to change ʘ: Nǁng and ǃXoon)
 NEWER_PAIRS = {0xDF: 0x1E9E,                # ß: its small capital is the one of the capital sharp s (not Unicode 16: the case pair is one-way)
@@ -153,6 +154,124 @@ def _apart(path, r, gap=16):
     return out, lift
 
 
+def _lowered(path, r, lean, gap=17):
+    """The iota subscript, dot or line below a reduced capital, moved down until `gap` is left once the outline has grown by r
+    on every side (it ran into the letter, 2026-12-27)."""
+    parts = [Path(c) for c in path.contours]
+    low = [c for c in parts if c.bounds[3] < 40]
+    if not low or len(low) == len(parts):
+        return path
+    letter = np.concatenate([_rim(c, lean) for c in parts if c.bounds[3] >= 40])
+    own = np.concatenate([_rim(c, lean) for c in low])
+    drop = 0
+    while drop < 60 and math.sqrt(((own[:, None, :] - (0, drop) - letter[None, :, :]) ** 2).sum(-1).min()) - 2 * r < gap:
+        drop += 1
+    out = Path()
+    for c in parts:
+        c.draw(TransformPen(PathPen(out), Transform(1, 0, 0, 1, 0, -drop if c.bounds[3] < 40 else 0)))
+    return out
+
+
+def _stacked(font, cap_name):
+    """Whether the glyph is a letter with two accents (breathing and tone, circumflex or breve and tone)."""
+    marks = {0x300, 0x301, 0x302, 0x303, 0x306, 0x309, 0x313, 0x314, 0x342}
+    return any(name == cap_name and sum(ord(m) in marks for m in ud.normalize('NFD', chr(cp))[1:]) > 1
+               for cp, name in font.getBestCmap().items())
+
+
+class _Points(BasePen):
+    """The outline as straight pieces (takes contours of off-curve points only, as the round capitals have)."""
+
+    def __init__(self):
+        super().__init__(None)
+        self.pieces = []
+
+    def _moveTo(self, p):
+        self.first = p
+
+    def _lineTo(self, p):
+        self.pieces.append((*self._getCurrentPoint(), *p))
+
+    def _curveToOne(self, b, c, d):
+        a = self._getCurrentPoint()
+        t = np.linspace(0, 1, 9)[:, None]
+        q = (1 - t) ** 3 * np.array(a) + 3 * (1 - t) ** 2 * t * np.array(b) + 3 * (1 - t) * t * t * np.array(c) \
+            + t ** 3 * np.array(d)
+        self.pieces += [(*u, *v) for u, v in zip(q, q[1:])]
+
+    def _closePath(self):
+        if tuple(self._getCurrentPoint()) != tuple(self.first):
+            self._lineTo(self.first)
+
+
+def _rim(part, lean):
+    """Points a few units apart along the contours of a path, leaned as the finished glyph is."""
+    pen = _Points()
+    part.draw(pen)
+    out = []
+    for x0, y0, x1, y1 in pen.pieces:
+        for t in np.linspace(0, 1, max(2, int(math.hypot(x1 - x0, y1 - y0) / 2))):
+            y = y0 + (y1 - y0) * t
+            out.append((x0 + (x1 - x0) * t + lean * (y - kit.SHEAR_Y), y))
+    return np.array(out)
+
+
+def _spread(path, r, lean, gap=17):
+    """Accents of a reduced capital that would run together once the outline has grown by r on every side are moved
+    apart until `gap` is left: side by side, the outer one moves sideways; stacked, the upper one moves up."""
+    parts = [c for c in (Path(c) for c in path.contours) if min(c.bounds[2] - c.bounds[0], c.bounds[3] - c.bounds[1]) > 8]
+    letter = max(parts, key=lambda c: (c.bounds[2] - c.bounds[0]) * (c.bounds[3] - c.bounds[1]))
+    middle = (letter.bounds[0] + letter.bounds[2]) / 2
+
+    def inside(a, b):
+        return a.bounds[0] >= b.bounds[0] and a.bounds[1] >= b.bounds[1] and a.bounds[2] <= b.bounds[2] \
+            and a.bounds[3] <= b.bounds[3]
+    marks = [c for c in parts if c is not letter and not inside(c, letter)
+             and c.bounds[3] > sc.SC_H / 2]                                     # not the iota subscript
+    marks = [c for c in marks if not any(o is not c and inside(c, o) for o in marks)]
+    rims = [_rim(c, lean) for c in marks]
+    moved = [[0.0, 0.0] for _ in marks]
+    body = _rim(letter, lean)
+
+    def beside(k):                                               # left of a capital, not over it
+        return marks[k].bounds[1] < sc.SC_H - 20 and (marks[k].bounds[0] + marks[k].bounds[2]) / 2 < middle
+
+    def near(i, j):
+        a, b = rims[i] + moved[i], body if j is None else rims[j] + moved[j]
+        return math.sqrt(((a[:, None, :] - b[None, :, :]) ** 2).sum(-1).min()) - 2 * r
+    for _ in range(200):
+        close = [(i, j) for i in range(len(marks)) for j in range(i + 1, len(marks)) if near(i, j) < gap]
+        crowded = [i for i in range(len(marks)) if beside(i) and near(i, None) < gap - 3]
+        if crowded:                                              # a mark against the letter moves out
+            moved[crowded[0]][0] -= 2
+            continue
+        if not close:
+            break
+        i, j = close[0]
+        a, b = ([v + moved[k][n % 2] for n, v in enumerate(marks[k].bounds)] for k in (i, j))
+        if min(a[3], b[3]) - max(a[1], b[1]) > .3 * min(a[3] - a[1], b[3] - b[1]):         # side by side
+            if beside(i) and beside(j):                          # beside a capital: the outer one moves out
+                k, step = (i, -2) if a[0] + a[2] < b[0] + b[2] else (j, -2)
+            else:                                                # over it: the smaller one (the tone) moves away
+                k, o = (i, j) if abs(marks[i].area) < abs(marks[j].area) else (j, i)
+                step = 2 if rims[k][:, 0].mean() + moved[k][0] > rims[o][:, 0].mean() + moved[o][0] else -2
+                moved[k][1] += 1
+            moved[k][0] += step
+        else:
+            moved[i if a[1] > b[1] else j][1] += 2
+    if not any(dx or dy for dx, dy in moved):
+        return path
+    shift = {id(c): m for c, m in zip(marks, moved)}
+    held = {}                                                    # the counters of a mark travel with it
+    for c in (Path(c) for c in path.contours):
+        outer = next((m for m in marks if inside(c, m)), None)
+        held[len(held)] = (c, shift[id(outer)] if outer is not None else (0.0, 0.0))
+    out = Path()
+    for c, (dx, dy) in held.values():
+        c.draw(TransformPen(PathPen(out), Transform(1, 0, 0, 1, dx, dy)))
+    return out
+
+
 def build(font, p, cap_name, style, mono=False):
     """-> dict(contours (upright, unshifted), shift, adv, sx) for the small capital of the glyph cap_name."""
     r = GROW[style]
@@ -168,6 +287,10 @@ def build(font, p, cap_name, style, mono=False):
     lift = 0.0
     if mono:
         path, lift = _apart(path, r)
+    path = _lowered(path, r, tan)
+    narrow = path
+    if _stacked(font, cap_name):
+        path = _spread(path, r, tan)
     band = Path(path)
     band.stroke(2 * r, LineCap.BUTT_CAP, LineJoin.MITER_JOIN, MITER)
     band.convertConicsToQuads()
@@ -177,7 +300,12 @@ def build(font, p, cap_name, style, mono=False):
     cs = contours_of(grown)
     if mono:                                    # the cell is fixed: the small capital keeps the capital's centre
         cx = (bounds[0] + bounds[2]) / 2
-        return dict(contours=cs, shift=(1 - sx) * cx, adv=adv0, sx=sx, offset=0, lift=lift)
+        shift = (1 - sx) * cx
+        if path is not narrow:                   # accents pushed out to the left: the letter gives way to the right
+            old, new = (np.concatenate([_rim(Path(c), tan) for c in q.contours])[:, 0] for q in (narrow, path))
+            short = max(old.min() - new.min(), CELL_LEFT - (new.min() - r + shift))
+            shift += float(np.clip(short, 0, max(0.0, CELL_RIGHT - (new.max() + r + shift))))
+        return dict(contours=cs, shift=shift, adv=adv0, sx=sx, offset=0, lift=lift)
     zl, zr, dl, dr = sc.measure(flatten(cs))
     # sidebearings of the capital, in the upright design, then as for a small capital (sc.small)
     if p.italic:

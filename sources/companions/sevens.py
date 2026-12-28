@@ -25,7 +25,7 @@ from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphCoordinates
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, 'sevens.json')
-CODEPOINTS = (0x37, 0x2077, 0x2087, 0x2150, 0x215E)
+CODEPOINTS = (0x37,)                   # its small forms are drawn from it by smallfigs.py since 2026-12-27
 FACES = ['%s-%s' % (f, s) for f in ('Arboryx', 'ArboryxMono') for s in ('Regular', 'Bold', 'Italic', 'BoldItalic')]
 TOLERANCE = 3          # units: the hump flattening of humps.py may move a point of the top bar's face
 
@@ -56,7 +56,7 @@ def apply(font, face):
         g = _glyph(data[str(cp)])
         font['glyf'][name] = g
         g.recalcBounds(font['glyf'])
-        font['hmtx'][name] = (font['hmtx'][name][0], g.xMin)
+        font['hmtx'][name] = (data[str(cp)].get('adv', font['hmtx'][name][0]), g.xMin)
         names.append(name)
     return names
 

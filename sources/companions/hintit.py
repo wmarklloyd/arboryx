@@ -19,11 +19,13 @@ from fontTools.ttLib import TTFont  # noqa: E402
 from paths import BASE  # noqa: E402
 import hint  # noqa: E402
 import hintedges  # noqa: E402
+import hintmodel  # noqa: E402
 import cyrtables  # noqa: E402
 import sevens  # noqa: E402
 import nines  # noqa: E402
 
 assert os.path.abspath(hint.CONTROL_DIR).startswith(VDIR), 'control files would leave the draft folder'
+hintmodel.on()
 STYLES = ('Bold', 'Italic', 'BoldItalic')
 SMALLCAPS = os.environ.get('ARBORYX_SMALLCAPS', '1') == '1'      # small capitals (proportional faces only), see scfont.py
 
@@ -78,6 +80,8 @@ def kinned(path, base, mono, italic):
     import phonetic                              # the full-size epsilon, gamma and glottal stops (2026-12-19)
     import regular
     centre.update(phonetic.apply(font, code, mono, regular.assemble)[2])
+    import redrawn                               # ezh, hooked v, ... and the Mono's joined letters (2026-12-27)
+    centre.update(redrawn.early(font, style, mono, regular.assemble)[2])
     import hooks                                 # hooks, tails, ogoneks on the redrawn letters (2026-12-26)
     centre.update(hooks.moved(font, ('ArboryxMono-' if mono else 'Arboryx-') + style)[1])
     letters.move_anchors(font, centre)
@@ -104,14 +108,37 @@ def redraw(path, label):
     import agreed
     face = ('ArboryxMono-' if 'Mono' in tag else 'Arboryx-') + style
     drawn += agreed.glyphs(font, face)                   # and the letters agreed on 2026-12-26, in every accented form
+    import copies
+    import letters
+    shifts = {}
+    import geometry
+    import redrawn
+    drawn += redrawn.glyphs(font, 'Mono' in face)
     fit.redraw(font, label, drawn=drawn)
     if tag in ('BoldItalic', 'BoldItalic-Mono'):         # the agreed letters exactly as pinned (bi_set.py)
         import bi_set
         print(f'agreed Bold Italic letters put in {bi_set.settle(font, tag != 'BoldItalic')} glyphs', flush=True)
     import symbols
     print(f'symbols cleaned in {face}: {len(symbols.apply(font, face))}; agreed drawings: {len(agreed.settle(font, face))}', flush=True)
+    signs = geometry.apply(font, style, 'Mono' in face) + redrawn.late(font, style, 'Mono' in face) + copies.late(font, style, 'Mono' in face, shifts=shifts)
+    letters.move_anchors(font, shifts)
+    print(f'signs drawn anew in {face}: {len(signs)}', flush=True)
+    import clearance
+    import twins
+    print(f'accented letters given their plain letter in {face}: {len(twins.lower(font, 'Mono' in face))}', flush=True)
+    print(f'marks moved clear of their letters in {face}: {len(clearance.apply(font))}', flush=True)
     font.save(path)
     font.close()
+
+
+def check_widths(font, face):
+    """The usual stroke widths of the Greek letters and the small capitals must stay those of 3.108 (hintwidths.json); other ones
+    move the hinting of hundreds of letters. hintmodel.py keeps them: ttfautohint reads them from Ο, ο and the small capital ο."""
+    import json
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hintwidths.json'), encoding='utf8') as f:
+        wrong = {i: (v, font['cvt '].values[int(i)]) for i, v in json.load(f)[face].items() if font['cvt '].values[int(i)] != v}
+    if wrong:
+        raise SystemExit(f'{face}: stroke widths for hinting have changed (hintmodel.py): {wrong}')
 
 
 def run(family):
@@ -136,6 +163,14 @@ def run(family):
         kinned(src, os.path.join(BASE, f'{live}-{style}.ttf'), mono, 'Italic' in style)   # IPA, African (kin.py)
         flatten(src, base)                         # before the small capitals, which are made from the capitals
         if SMALLCAPS:
+            import copies
+            font = TTFont(src)
+            import letters
+            shifts = {}
+            copies.early(font, style, mono, shifts)     # capitals made from the present letters, before their small capitals
+            letters.move_anchors(font, shifts)
+            font.save(src)
+            font.close()
             add_smallcaps(src, style, mono)
             flatten(src, base)
         import dq
@@ -151,6 +186,7 @@ def run(family):
         tmp = tempfile.NamedTemporaryFile(suffix='.ttf', delete=False).name
         hint.autohint(src, tmp, reference=reference, control_file=hint.control_path(src))
         t = TTFont(tmp)
+        check_widths(t, f'{live}-{style}')
         cyrtables.layout(t)      # after hinting: ttfautohint assigns styles by GSUB coverage, and a cyrl
         t['head'].flags |= 1 << 3                       # script there moves a few Latin glyphs' hints
         if SMALLCAPS:

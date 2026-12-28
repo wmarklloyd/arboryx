@@ -33,15 +33,23 @@ from mono import CELL, Mono, inside
 CORE = ('ЁЂЄІЇЈЉЊЋЎЏАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюяёђєіїјљњћўџ'
         'ҐґҒғҖҗҚқҢңҮүҰұҲҳҶҷҺһӘәӢӣӨөӮӯ')
 BULGARIAN = 'ѢѣѪѫ'                                 # yat and big yus (2026-12-06): the auxiliary letters of Google Fonts' Bulgarian
-LETTERS = ''.join(sorted(set(CORE) | set('ЀЃЅЌЍѐѓѕќѝ') | set(BULGARIAN)))
+BASHKIR = 'ҘҙҠҡҪҫ'                                 # the letters Bashkir adds (2026-12-27)
+# what Google Fonts' Cyrillic Plus has besides (2026-12-27): with the six Bashkir letters the fonts cover enough of that set for
+# fontspector to ask for every language in it (Chuvash, Komi, Udmurt, Mari, Sakha, Kabardian ...)
+PLUS = 'ҔҕҜҝҤҥҸҹӀӏӐӑӔӕӖӗӜӝӞӟӤӥӦӧӰӱӲӳӴӵ'
+LETTERS = ''.join(sorted(set(CORE) | set('ЀЃЅЌЍѐѓѕќѝ') | set(BULGARIAN) | set(BASHKIR) | set(PLUS)))
 HOMOGLYPHS = dict(zip('АВЕКМНОРСТХІЈЅҮаеорсухіјѕһЁёЇїЀѐ', 'ABEKMHOPCTXIJSYaeopcyxijshËëÏïÈè'))
-ITALIC_HOMOGLYPHS = dict(zip('ипт' 'йӣѝ', 'unm' 'ŭūù'))
+HOMOGLYPHS.update(zip('Ҫҫ' 'ӀӏӐӑӔӕӖӗӦӧӱ', 'Çç' 'IIĂăÆæĔĕÖöÿ'))
+ITALIC_HOMOGLYPHS = dict(zip('ипт' 'йӣѝӥ', 'unm' 'ŭūùü'))
 ACCENTED = {'Ѓ': ('Г', 0x301), 'Ќ': ('К', 0x301), 'Ѝ': ('И', 0x300), 'Й': ('И', 0x306), 'Ӣ': ('И', 0x304),
             'Ў': ('У', 0x306), 'Ӯ': ('У', 0x304), 'ѓ': ('г', 0x301), 'ќ': ('к', 0x301), 'ѝ': ('и', 0x300),
-            'й': ('и', 0x306), 'ӣ': ('и', 0x304), 'ў': ('у', 0x306), 'ӯ': ('у', 0x304)}
+            'й': ('и', 0x306), 'ӣ': ('и', 0x304), 'ў': ('у', 0x306), 'ӯ': ('у', 0x304),
+            'Ӝ': ('Ж', 0x308), 'ӝ': ('ж', 0x308), 'Ӟ': ('З', 0x308), 'ӟ': ('з', 0x308), 'Ӥ': ('И', 0x308), 'ӥ': ('и', 0x308),
+            'Ӱ': ('У', 0x308), 'Ӵ': ('Ч', 0x308), 'ӵ': ('ч', 0x308), 'Ӳ': ('У', 0x30B), 'ӳ': ('у', 0x30B)}
 # the Latin letters of the Regular whose own accents its accented Cyrillic letters take
 DONORS = {(0x300, True): 'Ù', (0x301, True): 'Ú', (0x304, True): 'Ū', (0x306, True): 'Ŭ',
-          (0x300, False): 'ù', (0x301, False): 'ú', (0x304, False): 'ū', (0x306, False): 'ŭ'}
+          (0x300, False): 'ù', (0x301, False): 'ú', (0x304, False): 'ū', (0x306, False): 'ŭ',
+          (0x308, True): 'Ü', (0x308, False): 'ü', (0x30B, True): 'Ű', (0x30B, False): 'ű'}
 LANGUAGES = {'BGR ': 'BGR', 'BSH ': 'BSH', 'MKD ': 'SRB', 'SRB ': 'SRB'}
 REGULAR_STEM = 88
 PARTED = 'їЇʼïÏ'                                # see part_dots (the Latin ï and Ï have the same wide dots)

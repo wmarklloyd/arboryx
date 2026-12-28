@@ -148,6 +148,9 @@ def build(style, outdir, mono=False, chars=None):
         status.update(dict.fromkeys(added, 'cyrillic'))
         live = TTFont(os.path.join(BASE, f'{family}-{style}.ttf'))
         C.set_anchors(p, f, bases, heights, live)
+        import twins                                 # Greek capitals that are Latin letters (2026-12-27)
+        for name in twins.redraw(f)[0]:
+            status[name] = 'redrawn'
         for name in greek.redraw(f, mono, p)[0]:
             status[name] = 'composed'
         if not mono:

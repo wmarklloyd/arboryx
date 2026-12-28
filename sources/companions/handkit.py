@@ -263,10 +263,9 @@ def _C(p):
     x = lambda v: x0 + (v - x0) * k
     t = c.tt / 57
     tip = 34 * _ratio(p, 50, 66, 46, 62)
-    eo, ei = (x(606), 158), (x(606) - (606 - 568) * t, 158 + 20 * t)
     with weight(p, c):
         ops = H._C(x0, x(358), x(355), (x(548), 672), (x(578), x(594), 570), (x(364), 712 - 57 * t), x0 + o,
-                   x(366), eo, ei, tip, ib=-12 + 56 * t)
+                   x(366), (x(606), 74), 43 * t, tip, ib=-12 + 56 * t)
     return _shape(ops, -x0), c.sbr, x(606) - x0, p.v(26, 20, 18, 16)
 
 
@@ -279,10 +278,9 @@ def _Schwa(p):
     x = lambda v: x0 + (v - x0) * kc
     t = c.tt / 57
     bt = 57 * t
-    eo, ei = (x(606), 158), (x(606) - (606 - 568) * t, 158 + 20 * t)
     with weight(p, c):
         ops = H._Schwa(x0, x0 + 575 * ko, 98 * c.O / 100, 102 * c.O / 100, (350.5 - bt / 2, 350.5 + bt / 2),
-                       x(358), x(366), eo, ei, ib=-12 + 56 * t)
+                       x(358), x(366), (x(596), 74), 43 * t, ib=-12 + 56 * t)
     return _shape(ops, -x0), c.sbr, 575 * ko, c.sbr
 
 

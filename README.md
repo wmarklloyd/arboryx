@@ -28,8 +28,8 @@ small capitals (`smcp`, `c2sc`: Latin, Greek, Cyrillic; Turkish i becomes a dott
 
 ## Status
 
-Arboryx is released and still being improved. Known faults, mainly some character pairs that touch in the
-proportional family and older drawings among the symbols, are listed in
+Arboryx is released and still being improved. Known faults, mainly older drawings among the
+symbols, are listed in
 [`docs/OPEN_ITEMS.md`](docs/OPEN_ITEMS.md).
 
 ## Build

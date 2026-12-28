@@ -1,6 +1,8 @@
 """Accented letters from the redrawn bases and the new marks, plus the matching GPOS anchors."""
 import unicodedata as ud
 
+import numpy as np
+
 import marks as M
 from kit import TAN, SHEAR_Y, Shape, move
 
@@ -12,6 +14,35 @@ APOSTROPHE = {0x10F: 'd', 0x13E: 'l', 0x165: 't', 0x13D: 'L'}
 SPACING = {0xB4: 0x301, 0x2C6: 0x302, 0x2C7: 0x30C, 0x2D8: 0x306, 0x2D9: 0x307, 0x2DA: 0x30A,
            0x2DB: 0x328, 0x2DC: 0x303, 0x2DD: 0x30B, 0xA8: 0x308, 0xAF: 0x304, 0xB8: 0x327}
 GLYPH_ORIGIN = {'top': (0, 580), 'dot': (0, 580)}        # height at which a combining glyph keeps its origin
+
+
+APART = 17          # white between two accents, or a letter and its comma caron (fitting and rounding take a unit or two)
+
+
+def _outline(p, contours):
+    """Points along cubic contours, a few units apart, leaned as the finished glyph is."""
+    out = []
+    for c in contours:
+        p0 = c[0]
+        for s in list(c[1:]) + [c[0]]:
+            end = s[-2:]
+            t = np.linspace(0, 1, 60)[:, None]
+            if len(s) == 2:
+                out.append(np.array(p0) + (np.array(end) - p0) * t)
+            else:
+                out.append((1 - t) ** 3 * np.array(p0) + 3 * (1 - t) ** 2 * t * np.array(s[0:2])
+                           + 3 * (1 - t) * t * t * np.array(s[2:4]) + t ** 3 * np.array(end))
+            p0 = end
+    out = np.vstack(out).astype(float)
+    if p.italic:
+        out[:, 0] += (out[:, 1] - SHEAR_Y) * TAN
+    return out
+
+
+def _gap(p, a, b):
+    """Least distance between two groups of contours that do not cross (near 0 where they do)."""
+    a, b = _outline(p, a), _outline(p, b)
+    return float(np.sqrt(((a[:, None, :] - b[None, :, :]) ** 2).sum(-1).min()))
 
 
 def mark_x(p):
@@ -102,6 +133,10 @@ def compose(p, cp, drawn, parts=None):
         size = p.v(92, 112, 88, 108)
         top = {'t': 718, 'L': 700}.get(base, 750)
         mark = M._comma(p, left + size / 2, top, size)
+        if base == 't':                 # the bold t: the comma's tail touched the crossbar
+            body = shape.contours()
+            while _gap(p, body, [mark]) < APART - 3:        # upwards first: in the Mono there is little room to the right
+                mark = move(mark, 0, 1) if max(v for q in mark for v in q[1::2]) < 760 else move(mark, 1, 0)
         s.add(mark)
         right = max(bounds(s)[2], ref)
         if base == 'd':
@@ -135,14 +170,21 @@ def compose(p, cp, drawn, parts=None):
                 side = -1 if m == 0x300 else 1
                 k = .78
                 mark = [(op, [tuple(v * k for v in q) for q in c]) for op, c in mark]
-                _place(s, cuts, mark, top_x + side * (prev[2] * .46 + 22), prev[1] + prev[3] * .52)
-                level = max(level, prev[1] + prev[3] * .52 + h * k + 18)
+                x, y = top_x + side * (prev[2] * .46 + 22), prev[1] + prev[3] * .52
+                tone = [c for _, c in mark]
+                while _gap(p, hat, [move(c, x, y) for c in tone]) < APART:      # clear of the circumflex
+                    x, y = x + (side if not p.mono else -2 * TAN if p.italic else 0), y + 2
+                _place(s, cuts, mark, x, y)
+                level = max(level, y + h * k + 18)
             else:
                 if prev and case:
                     mark = [(op, [tuple(v * (.84 if i % 2 else 1) for i, v in enumerate(q)) for q in c])
                             for op, c in mark]
                     h *= .84
-                _place(s, cuts, mark, top_x, level)
+                extra = 4 if case and prev and prev[0] == 0x306 and m in (0x300, 0x301) else 0      # capital breve
+                _place(s, cuts, mark, top_x, level + extra)
+                level += extra
+                hat = [move(c, top_x, level) for op, c in mark if op != 'cut']
                 prev = (m, level, max(xs) - min(xs), h)
                 level += h + (12 if case else 20)
         elif kind == 'horn':

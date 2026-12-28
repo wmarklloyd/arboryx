@@ -530,7 +530,7 @@ def Dje(p):
     c = C(p)
     x0 = p.v(116, 112, 112, 108)
     s = Shape()
-    short, clear = ((18, 8) if p.mono else (10, 5)) if p.bold else (0, 0)     # the ball stays clear of
+    short, clear = ((32, 18) if p.mono else (10, 5)) if p.bold else (0, 0)     # the ball stays clear of
     tshe_top(p, c, s, x0, short)                                                # the left stem's foot
     x2 = yat_leg(p, c, s, x0, p.v(272, 258, 262, 250), True, clear)
     return s, p.v(22, 18, 24, 20), x2, p.v(52, 42, 48, 38)
@@ -594,9 +594,9 @@ def Yu(p):
 
 
 def ukr_e(p, c):
-    """C with a middle bar (Є); mirrored it is Э."""
-    w = p.v(556, 590, 538, 572)
-    s = Shape(_arc_C(p, c, w, p.v(500, 482, 500, 482), p.v(104, 116, 102, 114)))
+    """The hand-drawn C with a middle bar (Є); mirrored it is Э (2026-12-27: the earlier ones kept an older C)."""
+    import handkit                                        # here: handkit imports the modules that import this one
+    s, _, w, _ = handkit._C(p)
     th = c.th - p.v(4, 6, 4, 6)
     s.add(rect(c.O - 12, 356 - th / 2, w * .70, 356 + th / 2))
     return s, w
@@ -805,10 +805,10 @@ def El_bgr(p):
 @glyph('З')
 def Ze(p):
     c = C(p)
-    W = p.v(468, 504, 452, 488)
+    W = p.v(468, 512, 452, 496)                              # bold strokes as heavy as the C's (2026-12-27)
     it, ib = 712 - c.tt, -12 + c.tt
     body = reversed_e(W, 12, 371, p.v(345, 336, 345, 336), p.v(397, 406, 393, 402), p.v(152, 158, 146, 152), 373,
-                      W - 26, p.v(90, 134, 88, 130), p.v(98, 144, 96, 140), it, ib, 712, p.v(506, 498, 506, 498),
+                      W - 26, p.v(90, 149, 88, 143), p.v(98, 156, 96, 150), it, ib, 712, p.v(506, 498, 506, 498),
                       p.v(188, 194, 188, 194), p.v(53, 64, 50, 60), p.v(55, 68, 52, 64))
     return Shape(body), p.v(36, 30, 32, 28), W, p.v(42, 34, 36, 30)
 
@@ -1195,10 +1195,10 @@ def zhedesc(p):
 
 @glyph('з')
 def ze(p):
-    W = p.v(390, 428, 376, 414)
+    W = p.v(390, 436, 376, 422)
     it, ib = 532 - p.tt + 2, -12 + p.tb - 2
     body = reversed_e(W, 10, 275, p.v(251, 244, 251, 244), p.v(299, 308, 295, 304), p.v(128, 134, 122, 128), 275,
-                      W - 22, p.v(80, 116, 78, 112), p.v(88, 126, 86, 122), it, ib, 532, p.v(398, 392, 398, 392),
+                      W - 22, p.v(80, 133, 78, 133), p.v(88, 140, 86, 140), it, ib, 532, p.v(398, 392, 398, 392),
                       p.v(124, 130, 124, 130), p.v(52, 62, 48, 58), p.v(55, 66, 51, 62))
     return Shape(body), p.v(28, 24, 26, 22), W, p.v(34, 28, 30, 24)
 
@@ -1206,11 +1206,11 @@ def ze(p):
 @local('з', 'BGR')
 def ze_bgr(p):
     """Bulgarian ze: the lower bowl drops below the line and ends in a ball."""
-    W = p.v(392, 428, 378, 414)
+    W = p.v(392, 436, 378, 422)
     it = 532 - p.tt + 2
     wt = p.v(52, 62, 48, 58)
     ur = W - 22
-    bu, bl = p.v(80, 116, 78, 112), p.v(88, 124, 86, 120)
+    bu, bl = p.v(80, 133, 78, 133), p.v(88, 140, 86, 140)
     mb, mt = p.v(236, 228, 236, 228), p.v(286, 294, 282, 290)
     br = p.v(48, 64, 46, 62)
     floor = -240
@@ -1898,3 +1898,165 @@ def Yus(p):
 def yus_low(p):
     s, W = yus(p, False)
     return s, p.v(30, 26, 26, 22), W, p.v(30, 26, 26, 22)
+
+
+# ---------------------------------------------------------------- Bashkir (2026-12-27; Ҫ ҫ are copies of Ç ç, cyrtables.py)
+def _with_cedilla(p, ch, draw):
+    """The letter with the font's own cedilla, as Ҫ has it: the hook under Ҙ ҙ."""
+    import compose
+    return compose.compose(p, None, {ch: draw}, (ch, [0x327]))[:4]
+
+
+@glyph('Ҙ')
+def Zedesc(p):
+    return _with_cedilla(p, 'З', Ze)
+
+
+@glyph('ҙ')
+def zedesc(p):
+    return _with_cedilla(p, 'з', ze)
+
+
+@glyph('Ҡ')
+def Kabashkir(p):
+    """The K with the hard sign's arm: the bar runs from the top of the stem to a hanging beak at the left."""
+    c = C(p)
+    shape, lsb, W, rsb = latin(p, 'K')
+    x0, th = p.v(140, 134, 136, 130), c.th
+    shape.cut(rect(-300, 400, 0, 760))                       # the stem's own serif gives way to the bar
+    s = Shape(moved(shape, x0))
+    s.add(rect(26, 700 - th, x0 + 4, 700), cap_left_beak(c, 6, th, p.v(538, 530, 542, 534)))
+    return s, p.v(22, 18, 26, 22), W + x0, rsb
+
+
+@glyph('ҡ')
+def kabashkir(p):
+    t = bar_t(p)
+    k = Shape()
+    w = _ka(p, k)
+    x0 = p.v(100, 96, 96, 92)
+    k.cut(rect(-300, 300, 0, 600))                           # the head's flag likewise; the stem's top is level
+    k.cut(rect(-300, 520, p.S + 4, 620))
+    s = Shape(moved(k, x0))
+    s.add(rect(26, 520 - t, x0 + p.S - 2, 520), left_beak(8, 520, t, p.v(62, 66, 60, 64), t * .62, t * .62 + 10))
+    return s, p.v(18, 14, 22, 18), w + x0, p.v(32, 26, 20, 16)
+
+
+# ================================================================ the rest of Google Fonts' Cyrillic Plus (2026-12-27)
+def _hooked_leg(p, c, s):
+    """The middle hook of Ҕ: the leg of Dje, springing from the stem of the Г."""
+    S = c.S
+    return yat_leg(p, c, s, 0, p.v(286, 262, 276, 254), True, p.v(2, 10, 2, 10) + (12 if p.mono and p.bold else 0))
+
+
+@glyph('Ҕ', 'H')
+def Ghemidhook(p):
+    c = C(p)
+    S, th = c.S, c.th
+    s = Shape()
+    stem(p, c, s, 0, tr=0, br=c.r - p.v(16, 30, 16, 30) - (12 if p.mono and p.bold else 0))
+    top = S + p.v(318, 308, 304, 296)
+    s.add(rect(S - 2, 700 - th, top - 20, 700), beak_down(c, top, 700 - th, p.v(566, 556, 570, 560)))
+    x2 = _hooked_leg(p, c, s)
+    return s, c.sb, x2, p.v(44, 34, 40, 30)
+
+
+@glyph('ҕ', 'n')
+def gemidhook(p):
+    S, cn, t = p.S, p.v(204, 178, 196, 172), bar_t(p)
+    x1, x2 = S + cn, 2 * S + cn
+    s = Shape()
+    lstem(p, s, 0, top=(None, 0), bot=(None, p.reach - 6), flagged=False)
+    top = S + p.v(236, 226, 226, 218)
+    s.add(rect(S - 2, 520 - t, top - 16, 520), arm_beak(top, 520, t, p.v(52, 50, 50, 48)))
+    high = p.v(352, 356, 350, 354)
+    s.add(arch(p, S, x1, x2, top=high, thin=t - 2, ys=high - 60, yi=high - 136, drop=p.v(150, 140, 146, 136), base=10))
+    s.add(hung_hook(p, x1, x2, 60, -236, S + p.v(26, 10, 22, 6), p.v(44, 58, 42, 56)))
+    return s, p.sb_st, x2, p.v(34, 26, 30, 22)
+
+
+def _barred_ka(p, s, x, dx, reach, top, y0, jy, hr, hl, arm_serif, leg_serif, T, k, t, stroke, tall):
+    """Arm and leg of a Ka that stand dx to the right of x, on a bar that a short vertical stroke crosses. The bar's floor is
+    the arm's lower corner, and the arm's upper edge runs on into the bar, so that the join is no blunt end."""
+    s.add(moved(side(p, reach, top, y0, jy, hr, hl, arm_serif, leg_serif, T, k), x + dx))
+    ax = reach - (6 if p.italic and top < 600 else 30 * (1 if top > 600 else .75))
+    m = ax / (top - y0)
+    high = hr * p.hx / m
+    end = x + dx
+    s.add(poly((end + 3, y0), (end + 3, y0 + high + 3 / m), (end - (high - t) * m, y0 + t), (end - (high - t) * m, y0)))
+    s.add(rect(x - 4, y0, end + 2, y0 + t))
+    mid = x + (dx - (high - t) * m) / 2 + 2
+    s.add(rect(mid - stroke / 2, y0 + t / 2 - tall, mid + stroke / 2, y0 + t / 2 + tall))
+    return x + dx + reach
+
+
+@glyph('Ҝ', 'H')
+def Kavertical(p):
+    c = C(p)
+    s = Shape()
+    stem(p, c, s, 0, tr=c.r - (24 if p.mono else 12), br=c.r - (24 if p.mono else 12))
+    tight = p.mono and p.bold                              # in the cell the small stroke needs air on both sides
+    reach = p.v(366, 372, 352, 358) - (90 if tight else 40 if p.mono else 0)
+    w = _barred_ka(p, s, c.S, p.v(158, 172, 152, 166) + (96 if tight else 30 if p.mono else 0), reach, 700, 272, 400, c.hr / p.hx + 6, c.hl / p.hx - (20 if tight else 6), (30, 28), (24, 24), c.T, 16,
+                   c.th - p.v(4, 14, 4, 14), p.v(54, 70, 50, 66) - (8 if tight else 0), 128)
+    return s, c.sb, w, p.v(16, 12, 12, 8)
+
+
+@glyph('ҝ', 'n')
+def kavertical(p):
+    s, S = Shape(), p.S
+    lstem(p, s, 0, top=(p.reach - 6, p.reach - 12), bot=(p.reach - 3, p.reach - 12))
+    tight = p.mono and p.bold
+    reach = p.v(300, 306, 290, 296) - (34 if tight else 20 if p.mono else 0)
+    w = _barred_ka(p, s, S, p.v(130, 144, 124, 138) + (36 if tight else 14 if p.mono else 0), reach, 520, 196, 304, 68, p.v(98, 150, 94, 144) - (14 if tight else 0),
+                   (30, 28), (26, 20), p.v(40, 54, 40, 54), p.v(13, 18, 12, 17), bar_t(p) - p.v(4, 12, 4, 12),
+                   p.v(46, 60, 42, 56), 96)
+    return s, p.sb_st, w, p.v(32, 26, 20, 16)
+
+
+@glyph('Ҥ', 'H')
+def Enghe(p):
+    c = C(p)
+    S, th = c.S, c.th
+    x1 = S + p.v(340, 312, 328, 302) - (30 if p.mono else 0)
+    s = Shape()
+    stem(p, c, s, 0, tr=c.r - 6, br=c.r - 6)
+    stem(p, c, s, x1, tl=c.r - 6, bl=c.r - 6, tr=0)
+    s.add(rect(S - 2, 346 - (th - 64) / 2, x1 + 2, 412 + (th - 64) / 2))
+    top = x1 + S + p.v(232, 222, 222, 214) + (56 if p.mono else 0)
+    s.add(rect(x1 + S - 2, 700 - th, top - 20, 700), beak_down(c, top, 700 - th, p.v(540, 530, 544, 534)))
+    return s, c.sb, top, p.v(30, 22, 24, 18)
+
+
+@glyph('ҥ', 'n')
+def enghe(p):
+    S, t = p.S, bar_t(p)
+    x1 = en_x(p) - p.v(8, 4, 8, 4)
+    s = Shape()
+    lstem(p, s, 0, top=(None, p.reach - 12), bot=(None, p.reach - 10))
+    lstem(p, s, x1, top=(p.reach - 12, 0), bot=(p.reach - 10, None), flagged=False)
+    s.add(rect(S - 2, 270 - t / 2, x1 + 2, 270 + t / 2))
+    top = x1 + S + p.v(170, 162, 162, 156) + (24 if p.mono else 0)
+    s.add(rect(x1 + S - 2, 520 - t, top - 16, 520), arm_beak(top, 520, t, p.v(72, 74, 70, 72)))
+    return s, p.sb_st, top, p.v(24, 18, 20, 14)
+
+
+@glyph('Ҹ', None, 'H')
+def Chevertical(p):
+    c = C(p)
+    s = Shape()
+    x1 = che(p, c, s)
+    m, y = (c.S + x1) / 2 + p.v(10, 8, 10, 8), 270 + c.th / 2
+    w = p.v(54, 70, 50, 66)
+    s.add(rect(m - w / 2, y - 128, m + w / 2, y + 138))
+    return s, c.sb - p.v(22, 18, 20, 16), x1 + c.S, c.sb
+
+
+@glyph('ҹ', None, 'n')
+def chevertical(p):
+    s = Shape()
+    x1 = _che(p, s)
+    m, y = (p.S + x1) / 2 + p.v(8, 6, 8, 6), 190 + bar_t(p) / 2
+    w = p.v(46, 60, 42, 56)
+    s.add(rect(m - w / 2, y - 98, m + w / 2, y + 106))
+    return s, p.sb_st - p.v(16, 14, 16, 14), x1 + p.S, p.sb_st
